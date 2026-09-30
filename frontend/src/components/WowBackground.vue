@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
     <!-- Ambient Glowing Orbs -->
     <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-cyan-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>

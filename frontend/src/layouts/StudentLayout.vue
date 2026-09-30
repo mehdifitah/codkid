@@ -25,7 +25,7 @@
             'flex items-center rounded-full px-3 py-1.5 shadow-sm font-bold',
             theme === 'kids' ? 'bg-[#4b8499]/40 text-white border border-[#6ba3b8]/30 backdrop-blur-md' : 'bg-slate-800 border border-slate-700'
           ]">
-            <span class="text-sm ltr:mr-1 rtl:ml-1">🌐</span>
+            <span class="text-sm ltr:me-1 rtl:ml-1">🌐</span>
             <select v-model="locale" @change="changeLanguage" :class="[
               'bg-transparent border-none text-xs font-bold focus:ring-0 cursor-pointer outline-none appearance-none',
               theme === 'kids' ? 'text-white' : 'text-slate-300'
@@ -34,7 +34,7 @@
               <option value="ar" class="text-slate-800">العربية</option>
             </select>
           </div>
-          <span v-if="theme === 'kids'" class="text-white font-extrabold text-sm ml-2 hidden sm:inline-block">
+          <span v-if="theme === 'kids'" class="text-white font-extrabold text-sm ms-2 hidden sm:inline-block">
             {{ auth.user?.name.split(' ')[0] || 'Student' }}
           </span>
           <div :class="[

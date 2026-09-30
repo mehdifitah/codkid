@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 h-full pb-32">
+  <div class="min-h-full pb-32">
     <div v-if="loading" :class="[
       'text-center font-bold text-xl py-20',
       theme === 'kids' ? 'text-purple-400' : 'text-slate-500 font-mono text-sm animate-pulse'
@@ -8,7 +8,7 @@
       <span v-else>Fetching parameters...</span>
     </div>
 
-    <div v-else-if="challenge" class="h-full flex flex-col space-y-6">
+    <div v-else-if="challenge" class="flex flex-col space-y-6 min-h-full">
       
       <!-- Top Bar -->
       <div class="flex items-center">

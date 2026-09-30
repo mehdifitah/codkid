@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="h-full flex flex-col overflow-hidden relative transition-colors duration-500" :class="theme === 'kids' ? 'bg-sky-50' : 'bg-slate-950'">
     
     <!-- Header -->
@@ -10,23 +10,31 @@
         'font-bold text-sm flex items-center px-3 py-1.5 rounded-full transition-colors',
         theme === 'kids' ? 'text-blue-600 bg-blue-50 hover:bg-blue-100' : 'text-slate-300 bg-slate-800 hover:bg-slate-700 hover:text-white'
       ]">
-        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        <svg class="w-4 h-4 me-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
         Back
       </button>
       
       <div :class="[
-        'font-black text-lg absolute left-1/2 transform -translate-x-1/2 tracking-tight',
+        'hidden md:block font-black text-lg absolute left-1/2 transform -translate-x-1/2 tracking-tight',
         theme === 'kids' ? 'text-slate-800' : 'text-slate-100'
       ]">
-        Code Lab
+        {{ $t("code_lab") }}
       </div>
       
-      <button @click="handleReset" :class="[
-        'font-bold text-sm px-3 py-1.5 rounded-full transition-colors',
-        theme === 'kids' ? 'text-slate-500 bg-slate-100 hover:bg-slate-200' : 'text-slate-400 bg-slate-800 hover:bg-slate-700 hover:text-white'
-      ]">
-        Reset
-      </button>
+            <div class="flex items-center gap-2">
+        <button id="btn-help" @click="showHowToPlay = true" :class="[
+          'font-bold text-sm px-3 py-1.5 rounded-full transition-colors flex items-center shadow-sm',
+          theme === 'kids' ? 'bg-yellow-400 text-yellow-900 hover:bg-yellow-300' : 'bg-indigo-600 text-white hover:bg-indigo-500'
+        ]">
+          <span class="sm:mr-1">❓</span><span class="hidden sm:inline"> How to Play</span>
+        </button>
+        <button @click="handleReset" :class="[
+          'font-bold text-sm px-3 py-1.5 rounded-full transition-colors',
+          theme === 'kids' ? 'text-slate-500 bg-slate-100 hover:bg-slate-200' : 'text-slate-400 bg-slate-800 hover:bg-slate-700 hover:text-white'
+        ]">
+          <span class="hidden sm:inline">Reset</span><span class="sm:hidden">🔄</span>
+        </button>
+      </div>
     </header>
 
     <!-- Objective Banner -->
@@ -34,28 +42,29 @@
       'px-4 py-2 shrink-0 z-10 transition-all duration-500 shadow-sm relative flex items-center',
       theme === 'kids' ? 'bg-indigo-50 border-b-4 border-indigo-100' : 'bg-indigo-950/50 border-b border-indigo-900/50 backdrop-blur-md'
     ]">
-      <span :class="['mr-2 text-lg', theme === 'kids' ? '' : 'text-indigo-400']">ðŸŽ¯</span>
+      <span :class="['me-2 text-lg', theme === 'kids' ? '' : 'text-indigo-400']">🎯</span>
       <div>
-        <h3 :class="['text-[10px] font-black uppercase tracking-widest', theme === 'kids' ? 'text-indigo-800' : 'text-indigo-400']">{{ theme === 'kids' ? 'Mission' : 'Objective' }}</h3>
+        <h3 :class="['text-[10px] font-black uppercase tracking-widest', theme === 'kids' ? 'text-indigo-800' : 'text-indigo-400']">{{ theme === 'kids' ? $t('mission') : $t('objective') }}</h3>
         <p :class="['text-sm font-bold', theme === 'kids' ? 'text-indigo-600' : 'text-indigo-200']">{{ challenge.title }}</p>
       </div>
     </div>
 
     <!-- Main Workspace Area -->
-    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative z-0">
+    <div class="flex-1 flex flex-col-reverse md:flex-row overflow-y-auto md:overflow-hidden relative z-0">
       
       <!-- Left: Editor / Blocks -->
-      <div class="flex-1 flex flex-col relative md:border-r border-slate-300 dark:border-slate-800">
+      <div id="codelab-editor" class="w-full flex-none min-h-[400px] md:min-h-0 md:flex-1 flex flex-col relative md:border-e border-slate-300 dark:border-slate-800">
+      
         <!-- Tabs -->
         <div class="flex bg-slate-200 dark:bg-slate-900 shrink-0 border-b border-slate-300 dark:border-slate-700 p-1 space-x-1">
           <button @click="editorMode = 'blocks'" :class="[
             'flex-1 py-1.5 text-xs font-bold rounded-md transition-all',
             editorMode === 'blocks' ? (theme === 'kids' ? 'bg-white shadow text-blue-600' : 'bg-slate-700 text-white') : 'text-slate-500 hover:bg-slate-300 dark:hover:bg-slate-800'
-          ]">Blocks</button>
+          ]">{{ $t("blocks") }}</button>
           <button @click="editorMode = 'code'" :class="[
             'flex-1 py-1.5 text-xs font-bold rounded-md transition-all',
             editorMode === 'code' ? (theme === 'kids' ? 'bg-white shadow text-blue-600' : 'bg-slate-700 text-white') : 'text-slate-500 hover:bg-slate-300 dark:hover:bg-slate-800'
-          ]">Text Code</button>
+          ]">{{ $t("text_code") }}</button>
         </div>
         
         <!-- Editor Containers -->
@@ -63,7 +72,7 @@
           <div v-show="editorMode === 'blocks'" ref="blocklyDiv" class="absolute inset-0"></div>
           <div v-show="editorMode === 'code'" class="absolute inset-0 flex">
             <!-- Line Numbers -->
-            <div class="w-10 bg-slate-100 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 text-right pr-2 py-4 font-mono text-xs text-slate-400 select-none overflow-hidden" ref="lineNumbersDiv">
+            <div class="w-10 bg-slate-100 dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 text-end pe-2 py-4 font-mono text-xs text-slate-400 select-none overflow-hidden" ref="lineNumbersDiv">
               <div v-for="line in codeLines" :key="line" :class="{'text-blue-500 font-bold': activeLine === line}">{{ line }}</div>
             </div>
             <!-- Textarea -->
@@ -75,75 +84,101 @@
               spellcheck="false"
             ></textarea>
             <!-- Highlight overlay for active line -->
-            <div v-if="activeLine > 0" class="absolute left-10 right-0 h-5 bg-blue-500/20 pointer-events-none" :style="{ top: `calc(1rem + ${(activeLine - 1) * 20}px - ${scrollTop}px)` }"></div>
+            <div v-if="activeLine > 0" class="absolute start-10 end-0 h-5 bg-blue-500/20 pointer-events-none" :style="{ top: `calc(1rem + ${(activeLine - 1) * 20}px - ${scrollTop}px)` }"></div>
           </div>
         </div>
       </div>
 
       <!-- Right: Game & Output (Mobile needs tabs, but we'll stack them for simplicity and let them flex) -->
-      <div class="flex-1 flex flex-col max-w-full md:max-w-md bg-slate-100 dark:bg-slate-950 border-t md:border-t-0 border-slate-300 dark:border-slate-800">
+        <div id="codelab-canvas" class="w-full flex-none h-auto md:flex-1 flex flex-col max-w-full md:max-w-md bg-slate-100 dark:bg-slate-950 border-b md:border-b-0 md:border-t-0 border-slate-300 dark:border-slate-800 overflow-visible md:overflow-hidden">
         
         <!-- Top: Execution Area (Game) -->
-        <div class="h-1/2 flex flex-col shrink-0 relative bg-gradient-to-b from-sky-100 to-sky-50 dark:from-slate-900 dark:to-slate-950 border-b-4 border-sky-200 dark:border-slate-800 p-4">
+        <div class="flex-none h-auto md:h-1/2 flex flex-col shrink-0 relative bg-gradient-to-b from-sky-100 to-sky-50 dark:from-slate-900 dark:to-slate-950 border-b-4 border-sky-200 dark:border-slate-800 p-4">
           
           <div class="flex justify-between items-center mb-2">
             <div :class="['text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-white dark:bg-slate-800 text-blue-600 dark:text-indigo-400 shadow-sm']">
-              <span :class="['mr-1 inline-block h-2 w-2 rounded-full', statusColorClass]"></span> {{ status }}
+              <span :class="['me-1 inline-block h-2 w-2 rounded-full', statusColorClass]"></span> {{ status }}
             </div>
             <div class="text-[10px] font-bold tracking-widest uppercase text-sky-500 dark:text-slate-500">Step {{ currentStep }}</div>
           </div>
 
-          <!-- Grid -->
-          <div class="flex-1 flex items-center justify-center min-h-0">
-            <div :class="[
-              'grid shadow-xl relative transition-all',
-              theme === 'kids' ? 'gap-1 bg-white p-2 rounded-2xl border-4 border-sky-200 shadow-sky-900/10' : 'gap-[1px] bg-slate-800 p-[1px] rounded-xl border border-slate-700 shadow-black/50 overflow-hidden'
-            ]" :style="{ gridTemplateColumns: `repeat(${world.width}, minmax(0, 1fr))` }">
-               <div v-for="y in world.height" :key="'row'+y" class="contents">
-                 <div v-for="x in world.width" :key="`cell-${x-1}-${y-1}`" 
-                      :class="[
-                        'flex items-center justify-center text-xl relative transition-colors duration-300 w-8 h-8 sm:w-12 sm:h-12',
-                        theme === 'kids' ? 'rounded-lg' : '',
-                        isObstacle(x-1, y-1) 
-                          ? (theme === 'kids' ? 'bg-orange-400 border-b-4 border-orange-500' : 'bg-slate-900') 
-                          : (theme === 'kids' ? 'bg-sky-50 border-b-4 border-sky-100' : 'bg-slate-900/50')
-                      ]">
-                      
-                      <!-- Target -->
-                      <span v-if="world.target.x === x-1 && world.target.y === y-1" class="drop-shadow-md">ðŸŽ¯</span>
-                      
-                      <!-- Collectibles -->
-                      <span v-if="world.collectibles && world.collectibles.some(c => c.x === x-1 && c.y === y-1)" class="drop-shadow-md text-sm">â­</span>
+                      <!-- Grid -->
+            <div class="flex-1 flex items-center justify-center min-h-0 relative">
+              <div :class="[
+                'shadow-xl relative transition-all block',
+                theme === 'kids' ? 'bg-sky-100/50 p-2 rounded-2xl border-4 border-sky-200 shadow-sky-900/10' : 'bg-slate-800 p-1 rounded-xl border border-slate-700 shadow-black/50 overflow-hidden'
+              ]">
+                <div class="relative grid" :style="{ gridTemplateColumns: `repeat(${world.width}, minmax(0, 1fr))` }">
+                   
+                   <!-- Cells -->
+                   <div v-for="y in world.height" :key="'row'+y" class="contents">
+                     <div v-for="x in world.width" :key="`cell-${x-1}-${y-1}`" 
+                          :class="[
+                            'flex items-center justify-center text-lg sm:text-2xl transition-colors duration-300 w-7 h-7 min-[400px]:w-9 min-[400px]:h-9 lg:w-12 lg:h-12 relative border border-transparent bg-clip-padding',
+                            theme === 'kids' ? 'rounded-lg' : 'rounded-sm',
+                            isObstacle(x-1, y-1) 
+                              ? (theme === 'kids' ? 'bg-orange-400 border-b-4 border-orange-500 shadow-inner' : 'bg-slate-900') 
+                              : (theme === 'kids' ? 'bg-white border-b-4 border-sky-50 shadow-sm' : 'bg-slate-900/50')
+                          ]">
+                          
+                          <!-- Obstacle emoji -->
+                          <span v-if="isObstacle(x-1, y-1)" class="drop-shadow-md z-0">🧱</span>
 
-                      <!-- Player -->
-                      <div v-if="engineState.position.x === x-1 && engineState.position.y === y-1"
-                           class="absolute transition-transform duration-300 z-10 drop-shadow-lg"
-                           :style="{ transform: getRotation(engineState.direction) }">
-                        <span v-if="theme === 'kids'">ðŸš€</span>
-                        <span v-else class="text-indigo-400">â–²</span>
-                      </div>
-                 </div>
-               </div>
+                          <!-- Target -->
+                          <span v-if="world.target.x === x-1 && world.target.y === y-1" class="drop-shadow-md z-0">🎯</span>
+                          
+                          <!-- Collectibles -->
+                          <span v-if="world.collectibles && world.collectibles.some(c => c.x === x-1 && c.y === y-1)" class="drop-shadow-md text-sm z-0">⭐</span>
+                     </div>
+                   </div>
+
+                   <!-- Player Overlay (Absolute positioned relative to the inner grid) -->
+                   <div class="absolute transition-all duration-300 ease-in-out z-20 flex items-center justify-center pointer-events-none"
+                        :style="{
+                          insetInlineStart: `calc(${((bumpState?.x ?? engineState.position.x) / world.width) * 100}%)`,
+                          top: `calc(${((bumpState?.y ?? engineState.position.y) / world.height) * 100}%)`,
+                          width: `calc(${100 / world.width}%)`,
+                          height: `calc(${100 / world.height}%)`
+                        }">
+                        
+                        <div class="transition-transform duration-300 drop-shadow-xl text-2xl sm:text-3xl"
+                             :style="{ transform: getRotation(engineState.direction) }">
+                          <span v-if="theme === 'kids'">🚀</span>
+                          <span v-else class="text-indigo-400">▲</span>
+                        </div>
+
+                        <!-- Ouch popup -->
+                        <div v-if="status === 'ERROR' && lastError" class="absolute -top-8 bg-red-500 text-white text-[10px] px-2 py-1 rounded-lg font-bold shadow-lg whitespace-nowrap z-50 flex items-center animate-bounce">
+                          Ouch! 🧱
+                        </div>
+                   </div>
+                </div>
+              </div>
             </div>
           </div>
 
-        </div>
-
         <!-- Middle: Variables Panel -->
         <div class="h-auto shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 p-2 overflow-x-auto flex space-x-4 items-center px-4">
-          <div class="text-[10px] font-black uppercase text-slate-400 mr-2">Memory</div>
+          <div class="text-[10px] font-black uppercase text-slate-400 me-2">{{ $t("memory") }}</div>
           <div v-for="(val, key) in engineState.variables" :key="key" class="flex items-center bg-slate-100 dark:bg-slate-800 rounded px-2 py-1">
-            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 mr-2">{{ key }}</span>
+            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 me-2">{{ key }}</span>
             <span class="text-xs font-mono font-black text-blue-600 dark:text-indigo-400">{{ val }}</span>
           </div>
-          <div v-if="Object.keys(engineState.variables).length === 0" class="text-xs text-slate-400 italic">No variables</div>
+          <div v-if="Object.keys(engineState.variables).length === 0" class="text-xs text-slate-400 italic">{{ $t("no_variables") }}</div>
         </div>
 
         <!-- Bottom: Terminal Output -->
-        <div class="flex-1 flex flex-col bg-[#0d1117] overflow-hidden">
+        <div class="flex-none h-[180px] md:flex-1 flex flex-col bg-[#0d1117] overflow-hidden">
           <div class="bg-[#161b22] px-3 py-1 flex justify-between items-center shrink-0">
-            <span class="text-[10px] font-mono font-bold text-green-400 uppercase tracking-widest">CodeKid Terminal</span>
-            <button @click="terminalEvents = []" class="text-[10px] text-slate-500 hover:text-white">Clear</button>
+            <span class="text-[10px] font-mono font-bold text-green-400 uppercase tracking-widest">{{ $t("terminal") }}</span>
+            <div class="flex items-center gap-3">
+                <select v-model="executionSpeed" class="text-[10px] bg-[#0d1117] text-slate-300 border border-slate-700 rounded px-1 outline-none">
+                  <option :value="800">🐢 Slow</option>
+                  <option :value="400">🚶 Normal</option>
+                  <option :value="150">🚀 Fast</option>
+                </select>
+                <button @click="terminalEvents = []" class="text-[10px] text-slate-500 hover:text-white">Clear</button>
+            </div>
           </div>
           <div class="flex-1 p-3 overflow-y-auto font-mono text-xs space-y-1" ref="terminalDiv">
             <div v-for="evt in terminalEvents" :key="evt.id" :class="[
@@ -154,11 +189,11 @@
               evt.type === 'VARIABLE_CHANGED' ? 'text-blue-400' :
               evt.type === 'CONDITION_CHECKED' ? 'text-orange-300' : 'text-slate-300'
             ]">
-              <span class="opacity-50 select-none mr-2">&gt;</span>
-              <span v-if="evt.line" class="opacity-50 mr-2">L{{evt.line}}</span>
+              <span class="opacity-50 select-none me-2">&gt;</span>
+              <span v-if="evt.line" class="opacity-50 me-2">L{{evt.line}}</span>
               {{ evt.message }}
             </div>
-            <div v-if="terminalEvents.length === 0" class="text-slate-600 italic">Ready for execution...</div>
+            <div v-if="terminalEvents.length === 0" class="text-slate-600 italic">{{ $t("ready_execution") }}</div>
           </div>
         </div>
 
@@ -172,13 +207,13 @@
       theme === 'kids' ? 'bg-white border-t-4 border-slate-100 shadow-xl' : 'bg-slate-950 border-t border-slate-800'
     ]">
       <div class="flex space-x-4">
-        <button @click="handleRun" :disabled="status === 'RUNNING'" :class="[
+        <button id="btn-run" @click="handleRun" :disabled="status === 'RUNNING'" :class="[
           'flex-1 flex items-center justify-center transition-all disabled:opacity-50 group',
           theme === 'kids' 
             ? 'bg-green-500 text-white py-3 rounded-2xl font-black text-lg shadow-[0_4px_0_rgb(22,163,74)] hover:translate-y-1 active:shadow-none' 
             : 'bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl font-bold text-sm shadow-[0_0_15px_rgba(79,70,229,0.3)]'
         ]">
-          â–¶ Run
+          ▶ Run
         </button>
         <button @click="handleStep" :disabled="status === 'RUNNING' || status === 'SUCCESS'" :class="[
           'flex-1 flex items-center justify-center transition-all disabled:opacity-50 group',
@@ -186,12 +221,32 @@
             ? 'bg-orange-400 text-white py-3 rounded-2xl font-black text-lg shadow-[0_4px_0_rgb(234,88,12)] hover:translate-y-1 active:shadow-none' 
             : 'bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-bold text-sm border border-slate-700'
         ]">
-          â¯ Step
+          ⏯ Step
         </button>
       </div>
     </div>
+
+    <TutorialOverlay 
+      :active="tutorialActive"
+      :steps="tutorialSteps"
+      @complete="finishTutorial"
+      @skip="finishTutorial"
+    />
+    <HowToPlayModal 
+      :isOpen="showHowToPlay"
+      @close="showHowToPlay = false"
+      title="How to Play: Code Lab"
+      goal="Complete the objective shown at the top by writing code! Drag blocks or type text commands to control the character."
+      :commands="[
+        { code: 'move()', description: 'Moves forward 1 space.' },
+        { code: 'turnLeft()', description: 'Turns 90 degrees to the left.' },
+        { code: 'turnRight()', description: 'Turns 90 degrees to the right.' },
+        { code: 'repeat(3) { }', description: 'Repeats the code inside 3 times.' }
+      ]"
+    />
   </div>
 </template>
+
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
@@ -206,11 +261,45 @@ import type { World, ExecutionState, CodeKidEvent, Command } from '../coding-eng
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
 import confetti from 'canvas-confetti'
+import TutorialOverlay from '../components/tutorial/TutorialOverlay.vue'
+import HowToPlayModal from '../components/tutorial/HowToPlayModal.vue'
 
 Blockly.setLocale(En)
 
 const route = useRoute()
 const router = useRouter()
+const tutorialActive = ref(false)
+const showHowToPlay = ref(false)
+const tutorialSteps = ref([
+  {
+    target: '#codelab-canvas',
+    title: 'Code Lab',
+    message: 'Welcome to the Code Lab! This is the game world where Robo moves.',
+    action: 'next',
+    position: 'bottom'
+  },
+  {
+    target: '#codelab-editor',
+    title: 'The Editor',
+    message: 'This is where you drag blocks to write your program.',
+    action: 'next',
+    position: 'top'
+  },
+  {
+    target: '#btn-run',
+    title: 'Run Program',
+    message: 'Press <b>RUN</b> to send your code to Robo!',
+    action: 'wait',
+    triggerEvent: 'run_clicked',
+    position: 'top'
+  },
+  {
+    target: '#codelab-canvas',
+    title: 'Good Luck!',
+    message: 'Watch Robo go! If you need help, click the <b>How to Play</b> button at the top.',
+    action: 'finish'
+  }
+])
 const auth = useAuthStore()
 const theme = computed(() => auth.theme)
 
@@ -239,11 +328,11 @@ const blockCount = ref(0)
 const maxBlocks = ref<number | null>(null)
 
 const defaultWorld: World = {
-  width: 5, height: 4,
-  playerStart: { x: 0, y: 1 },
+  width: 6, height: 5,
+  playerStart: { x: 0, y: 2 },
   playerStartDirection: 'EAST',
-  target: { x: 4, y: 1 },
-  obstacles: [ { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 3, y: 1 }, { x: 3, y: 2 } ],
+  target: { x: 5, y: 2 },
+  obstacles: [{x: 0, y: 0}, {x: 0, y: 1}, {x: 0, y: 3}, {x: 0, y: 4}, {x: 1, y: 0}, {x: 1, y: 3}, {x: 1, y: 4}, {x: 2, y: 0}, {x: 2, y: 2}, {x: 2, y: 3}, {x: 2, y: 4}, {x: 3, y: 0}, {x: 3, y: 4}, {x: 4, y: 0}, {x: 4, y: 1}, {x: 4, y: 2}, {x: 4, y: 4}, {x: 5, y: 0}, {x: 5, y: 1}, {x: 5, y: 4}],
   collectibles: []
 }
 
@@ -251,6 +340,10 @@ const world = ref<World>(defaultWorld)
 let engine = new ExecutionEngine(world.value)
 
 const engineState = ref<ExecutionState>(JSON.parse(JSON.stringify(engine.currentState)))
+const bumpState = ref<{x: number, y: number} | null>(null)
+const executionSpeed = ref(400)
+const lastError = ref<{msg: string, x: number, y: number} | null>(null)
+
 const terminalEvents = ref<CodeKidEvent[]>([])
 const status = computed(() => engineState.value.status)
 const currentStep = computed(() => engineState.value.step)
@@ -272,6 +365,8 @@ const getRotation = (dir: string) => {
 }
 
 onMounted(async () => {
+  const tutSeen = localStorage.getItem('tutorial_codelab')
+  if (!tutSeen) tutorialActive.value = true
   defineBlocks()
 
   if (route.query.challenge) {
@@ -334,19 +429,44 @@ const getCommands = (): Command[] => {
 }
 
 const updateEvents = () => {
-  terminalEvents.value = [...engine.events]
-  if (terminalDiv.value) {
-    nextTick(() => { terminalDiv.value!.scrollTop = terminalDiv.value!.scrollHeight })
+    const newEvents = engine.events.slice(terminalEvents.value.length)
+    if (newEvents.length > 0) {
+      terminalEvents.value.push(...newEvents)
+      nextTick(() => {
+        if (terminalDiv.value) {
+          terminalDiv.value.scrollTop = terminalDiv.value.scrollHeight
+        }
+      })
+      
+      // Check for errors to show bump and hint
+      const errEvent = newEvents.find(e => e.type === 'ERROR')
+      if (errEvent && errEvent.data && typeof errEvent.data.targetX === 'number') {
+        const { targetX, targetY } = errEvent.data
+        lastError.value = { msg: errEvent.message, x: targetX, y: targetY }
+        
+        // Calculate halfway bump position for animation
+        const currentX = engineState.value.position.x
+        const currentY = engineState.value.position.y
+        bumpState.value = {
+          x: currentX + (targetX - currentX) * 0.4,
+          y: currentY + (targetY - currentY) * 0.4
+        }
+        
+        // Reset bump visually after short delay
+        setTimeout(() => {
+          bumpState.value = null
+        }, 300)
+      }
+    }
   }
-}
 
 const handleRun = async () => {
+  window.dispatchEvent(new CustomEvent('tutorial-trigger', { detail: 'run_clicked' }))
   handleReset()
   const commands = getCommands()
   if (commands.length === 0) return
 
   engine.loadProgram(commands)
-  engineState.value.status = 'RUNNING'
   updateEvents()
   
   const executeNext = () => {
@@ -355,7 +475,7 @@ const handleRun = async () => {
     updateEvents()
     
     if (engineState.value.status === 'RUNNING') {
-      setTimeout(executeNext, 400) // Slower for visual tracing
+      setTimeout(executeNext, executionSpeed.value) // Slower for visual tracing
     } else {
       checkCompletion()
     }
@@ -381,6 +501,7 @@ const handleReset = () => {
   engine = new ExecutionEngine(world.value)
   engineState.value = JSON.parse(JSON.stringify(engine.currentState))
   terminalEvents.value = []
+    lastError.value = null
 }
 
 const checkCompletion = async () => {
@@ -400,9 +521,18 @@ const checkCompletion = async () => {
     } catch(e) {}
   }
 }
+
+const finishTutorial = () => {
+  tutorialActive.value = false
+  localStorage.setItem('tutorial_codelab', 'true')
+}
 </script>
 
 <style>
 .blocklyToolboxDiv { background-color: #f8fafc !important; border-right: 1px solid #e2e8f0; }
 .blocklyTreeLabel { font-size: 14px !important; font-weight: 700 !important; color: #334155 !important; }
 </style>
+
+
+
+

@@ -12,7 +12,7 @@
       </p>
       
       <div class="mt-4 inline-flex items-center px-4 py-2 rounded-full font-bold text-sm bg-white dark:bg-slate-800 shadow">
-        ⭐ Completed: {{ completedIds.length }} / 28
+        ⭐ {{ $t("completed_count") }}: {{ completedIds.length }} / 28
       </div>
     </div>
 
@@ -64,7 +64,7 @@
             ]"
           >
             <!-- Checkmark Watermark -->
-            <div v-if="isCompleted(lesson.id)" class="absolute -right-4 -bottom-4 text-7xl opacity-10">✅</div>
+            <div v-if="isCompleted(lesson.id)" class="absolute -end-4 -bottom-4 text-7xl opacity-10">✅</div>
 
             <div class="flex justify-between items-start mb-3">
               <span :class="['text-xs font-black px-2 py-1 rounded', theme==='kids'?'bg-blue-100 text-blue-700':'bg-slate-700 text-slate-300']">

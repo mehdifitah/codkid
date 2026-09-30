@@ -53,21 +53,21 @@
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="flex flex-col p-8 bg-[#184554]/60 backdrop-blur-lg rounded-[2.5rem] border-t-2 border-[#29718a] shadow-xl hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group">
-            <div class="absolute -top-12 -right-12 w-32 h-32 bg-[#ffb47b] rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
+            <div class="absolute -top-12 -end-12 w-32 h-32 bg-[#ffb47b] rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
             <div class="h-16 w-16 bg-[#29718a] text-white rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner border border-[#6ba3b8]/30">📚</div>
             <h3 class="font-black text-white text-2xl tracking-tight mb-3 relative z-10">{{ t('learn_concepts') }}</h3>
             <p class="text-base text-[#9ad1de] font-medium leading-relaxed relative z-10">{{ t('learn_desc') }}</p>
           </div>
           
           <div class="flex flex-col p-8 bg-[#184554]/60 backdrop-blur-lg rounded-[2.5rem] border-t-2 border-[#29718a] shadow-xl hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group">
-            <div class="absolute -top-12 -right-12 w-32 h-32 bg-cyan-400 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
+            <div class="absolute -top-12 -end-12 w-32 h-32 bg-cyan-400 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
             <div class="h-16 w-16 bg-[#29718a] text-white rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner border border-[#6ba3b8]/30">🧩</div>
             <h3 class="font-black text-white text-2xl tracking-tight mb-3 relative z-10">{{ t('solve_puzzles') }}</h3>
             <p class="text-base text-[#9ad1de] font-medium leading-relaxed relative z-10">{{ t('solve_desc') }}</p>
           </div>
           
           <div class="flex flex-col p-8 bg-[#184554]/60 backdrop-blur-lg rounded-[2.5rem] border-t-2 border-[#29718a] shadow-xl hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group">
-            <div class="absolute -top-12 -right-12 w-32 h-32 bg-green-400 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
+            <div class="absolute -top-12 -end-12 w-32 h-32 bg-green-400 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700"></div>
             <div class="h-16 w-16 bg-[#29718a] text-white rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-inner border border-[#6ba3b8]/30">🎯</div>
             <h3 class="font-black text-white text-2xl tracking-tight mb-3 relative z-10">{{ t('build_win') }}</h3>
             <p class="text-base text-[#9ad1de] font-medium leading-relaxed relative z-10">{{ t('build_desc') }}</p>

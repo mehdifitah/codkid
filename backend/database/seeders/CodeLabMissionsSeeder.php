@@ -26,12 +26,12 @@ class CodeLabMissionsSeeder extends Seeder
             [
                 'level_id' => $levelId,
                 'title' => 'Mission 1: First Commands',
-                'description' => 'Move Robo to the flag.',
+                'description' => 'Navigate the winding path to reach the flag!',
                 'difficulty' => 'easy',
                 'type' => 'code_lab_mission',
                 'max_blocks' => 5,
-                'goal' => json_encode(['x' => 4, 'y' => 0]),
-                'initial_world' => json_encode(['x' => 0, 'y' => 0, 'dir' => 'EAST'])
+                'goal' => json_encode(['x' => 5, 'y' => 2]),
+                'initial_world' => json_encode(['x' => 0, 'y' => 2, 'dir' => 'EAST'])
             ]
         ];
 

@@ -9,7 +9,7 @@
       <div class="bg-gradient-to-br from-[#ffb47b] to-[#ff7e60] rounded-[2.5rem] p-6 sm:p-8 text-white shadow-[0_15px_30px_rgba(255,126,96,0.3)] relative overflow-hidden">
         
         <!-- Animated 3D Rocket SVG -->
-        <svg viewBox="0 0 200 200" class="absolute -top-10 -right-8 w-44 h-44 drop-shadow-[0_20px_20px_rgba(0,0,0,0.2)] animate-[float_4s_ease-in-out_infinite] origin-center rotate-45 opacity-90 z-0">
+        <svg viewBox="0 0 200 200" class="absolute -top-10 -end-8 w-44 h-44 drop-shadow-[0_20px_20px_rgba(0,0,0,0.2)] animate-[float_4s_ease-in-out_infinite] origin-center rotate-45 opacity-90 z-0">
           <defs>
             <linearGradient id="rocketBody" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
             <linearGradient id="rocketFin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
@@ -31,17 +31,17 @@
           <circle cx="95" cy="80" r="5" fill="#ffffff" opacity="0.6"/>
         </svg>
 
-        <h1 class="text-3xl sm:text-4xl font-black mb-3 drop-shadow-md relative z-10">Hi, {{ firstName }}!</h1>
+        <h1 class="text-3xl sm:text-4xl font-black mb-3 drop-shadow-md relative z-10">{{ $t("hi_name", { name: firstName }) }}</h1>
         <p class="font-bold text-orange-50 text-base sm:text-lg drop-shadow-sm leading-tight flex items-center relative z-10">
-          Your next mission is ready: <br>
+          {{ $t("next_mission_ready") }} <br>
         </p>
         <p class="font-black text-white text-lg sm:text-xl drop-shadow-sm mt-1 relative z-10">"{{ currentLevelName }}"!</p>
       </div>
 
-      <!-- Achievements Stats Board (Dark Teal) -->
+      <!-- {{ $t("achievements") }} Stats Board (Dark Teal) -->
       <div class="bg-[#184554] rounded-[2.5rem] p-6 pb-8 shadow-xl shadow-black/20 border-t-2 border-[#29718a] relative mt-10">
         <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-[#3b9aad] text-white font-black px-6 py-2 rounded-full shadow-lg border border-[#6ba3b8] text-sm tracking-widest uppercase whitespace-nowrap">
-          Achievements
+          {{ $t("achievements") }}
         </div>
         
         <div class="flex justify-around items-end pt-6">
@@ -57,7 +57,7 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ progress?.xp || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">XP</p>
+            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t("xp") }}</p>
           </div>
           
           <div class="text-center group">
@@ -77,7 +77,7 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ progress?.completed_lessons || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">Missions</p>
+            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t('missions') }}</p>
           </div>
           
           <div class="text-center group">
@@ -98,14 +98,14 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ stats?.unlocked_achievements || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">Badges</p>
+            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t("badges") }}</p>
           </div>
         </div>
       </div>
 
       <!-- Level / Map Area -->
       <div class="relative mt-8">
-        <div class="absolute -top-12 left-2 text-4xl font-black text-[#c3e6ed] drop-shadow-md rotate-[-5deg]">Level 1</div>
+        <div class="absolute -top-12 start-2 text-4xl font-black text-[#c3e6ed] drop-shadow-md rotate-[-5deg]">{{ $t('level_1') }}</div>
         
         <div class="bg-[#266b80] rounded-[2.5rem] p-6 shadow-xl shadow-black/20 border-t-2 border-[#3b9aad] relative overflow-hidden flex flex-col sm:flex-row gap-6">
           <!-- Animated Map Image area -->
@@ -115,12 +115,12 @@
                 <path d="M30 120 Q 60 140, 90 100 T 160 50 Q 190 30, 170 80" />
              </svg>
              <!-- Location Marker 1 -->
-             <svg viewBox="0 0 50 70" class="absolute top-4 left-8 w-10 h-10 drop-shadow-lg animate-[float-straight_2s_ease-in-out_infinite]">
+             <svg viewBox="0 0 50 70" class="absolute top-4 start-8 w-10 h-10 drop-shadow-lg animate-[float-straight_2s_ease-in-out_infinite]">
                 <path d="M25,5 C10,5 0,15 0,30 C0,50 25,70 25,70 C25,70 50,50 50,30 C50,15 40,5 25,5 Z" fill="#3b82f6"/>
                 <circle cx="25" cy="25" r="10" fill="#ffffff"/>
              </svg>
              <!-- Location Marker 2 (Active) -->
-             <svg viewBox="0 0 50 70" class="absolute bottom-6 right-8 w-12 h-12 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)] animate-[float-straight_2.5s_ease-in-out_infinite]">
+             <svg viewBox="0 0 50 70" class="absolute bottom-6 end-8 w-12 h-12 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)] animate-[float-straight_2.5s_ease-in-out_infinite]">
                 <path d="M25,5 C10,5 0,15 0,30 C0,50 25,70 25,70 C25,70 50,50 50,30 C50,15 40,5 25,5 Z" fill="#ef4444"/>
                 <circle cx="25" cy="25" r="10" fill="#ffffff"/>
                 <circle cx="25" cy="25" r="4" fill="#ef4444" class="animate-ping"/>
@@ -134,41 +134,39 @@
           </div>
 
           <div class="flex-1 flex flex-col justify-center text-center sm:text-left relative z-10">
-            <p class="text-xs font-black text-[#c3e6ed] uppercase tracking-widest mb-1">Current:</p>
+            <p class="text-xs font-black text-[#c3e6ed] uppercase tracking-widest mb-1">{{ $t('current') }}:</p>
             <h2 class="text-xl sm:text-2xl font-black text-white mb-6 leading-tight">{{ currentLevelName }}</h2>
-            <RouterLink to="/learn" class="w-full text-center py-4 bg-gradient-to-r from-[#36d1dc] to-[#5b86e5] text-white font-black text-xl rounded-full shadow-[0_0_20px_rgba(54,209,220,0.6)] active:scale-95 transition-all transform hover:-translate-y-1 border border-cyan-200">
-              PLAY
-            </RouterLink>
+            <RouterLink to="/learn" class="w-full text-center py-4 bg-gradient-to-r from-[#36d1dc] to-[#5b86e5] text-white font-black text-xl rounded-full shadow-[0_0_20px_rgba(54,209,220,0.6)] active:scale-95 transition-all transform hover:-translate-y-1 border border-cyan-200">{{ $t('play') }}</RouterLink>
           </div>
         </div>
       </div>
 
               <!-- Explore Modules (Horizontal Scrollable List) -->
-        <h3 class="font-black text-white text-xl mt-10 mb-4 tracking-tight px-2 drop-shadow-md">Explore</h3>
+        <h3 class="font-black text-white text-xl mt-10 mb-4 tracking-tight px-2 drop-shadow-md">{{ $t('explore') }}</h3>
         <div class="flex overflow-x-auto gap-4 pb-6 -mx-6 px-6 snap-x hide-scrollbar" style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
           
           <RouterLink to="/code-games" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
             <div class="absolute inset-0 bg-gradient-to-br from-cyan-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <span class="text-5xl mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(34,211,238,0.8)]">🎮</span>
-            <h3 class="font-black text-white text-base relative z-10">Games</h3>
+            <h3 class="font-black text-white text-base relative z-10">{{ $t('games') }}</h3>
           </RouterLink>
           
           <RouterLink to="/projects" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
             <div class="absolute inset-0 bg-gradient-to-br from-pink-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <span class="text-5xl mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(244,114,182,0.8)]">🚀</span>
-            <h3 class="font-black text-white text-base relative z-10">Projects</h3>
+            <h3 class="font-black text-white text-base relative z-10">{{ $t('projects') }}</h3>
           </RouterLink>
           
           <RouterLink to="/challenges" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
             <div class="absolute inset-0 bg-gradient-to-br from-yellow-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <span class="text-5xl mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]">🎯</span>
-            <h3 class="font-black text-white text-base relative z-10">Challenges</h3>
+            <h3 class="font-black text-white text-base relative z-10">{{ $t('challenges') }}</h3>
           </RouterLink>
 
           <RouterLink to="/achievements" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
             <div class="absolute inset-0 bg-gradient-to-br from-purple-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <span class="text-5xl mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)]">🏆</span>
-            <h3 class="font-black text-white text-base relative z-10">Awards</h3>
+            <h3 class="font-black text-white text-base relative z-10">{{ $t('awards') }}</h3>
           </RouterLink>
 
         </div>
@@ -187,7 +185,7 @@
           <h1 class="text-3xl font-extrabold tracking-tighter text-white mb-1">{{ t('welcome_name', { name: firstName }) }}</h1>
           <p class="text-indigo-300 font-medium tracking-wide text-sm">{{ t('system_ready') }}</p>
         </div>
-        <div class="absolute right-0 bottom-0 opacity-10 text-8xl transform translate-x-4 translate-y-4 font-mono font-black select-none pointer-events-none">
+        <div class="absolute end-0 bottom-0 opacity-10 text-8xl transform translate-x-4 translate-y-4 font-mono font-black select-none pointer-events-none">
           {;}
         </div>
       </div>
@@ -196,12 +194,12 @@
       <div class="grid grid-cols-2 gap-4 mt-6">
         <!-- Progress Module -->
         <div class="col-span-2 bg-slate-900/50 backdrop-blur-xl rounded-[2rem] p-6 border border-slate-800 shadow-xl relative overflow-hidden">
-          <div class="absolute top-0 right-0 p-6 opacity-30 ltr:right-0 rtl:left-0">
+          <div class="absolute top-0 end-0 p-6 opacity-30 ltr:end-0 rtl:left-0">
             <svg class="w-12 h-12 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
           </div>
           <div class="relative z-10">
             <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">{{ t('active_module') }}</p>
-            <h2 class="font-bold text-slate-100 text-lg mb-6 truncate pr-12">{{ currentLevelName }}</h2>
+            <h2 class="font-bold text-slate-100 text-lg mb-6 truncate pe-12">{{ currentLevelName }}</h2>
             
             <div class="flex items-end space-x-2 mb-6">
               <span class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">{{ progress?.xp || 0 }}</span>
@@ -222,7 +220,7 @@
             </div>
             <h3 class="font-bold text-slate-200 text-sm tracking-wide">{{ t('games') }}</h3>
           </div>
-          <p class="text-xs font-bold text-orange-400 uppercase tracking-widest mt-2">Play & Learn &rarr;</p>
+          <p class="text-xs font-bold text-orange-400 uppercase tracking-widest mt-2">{{ $t('play_and_learn') }} &rarr;</p>
         </RouterLink>
 
         <RouterLink to="/challenges" class="bg-slate-900/50 backdrop-blur-md hover:bg-slate-800/80 transition-all duration-300 rounded-[1.5rem] p-5 border border-slate-800 shadow-lg group">
@@ -233,7 +231,7 @@
           <p class="text-2xl font-black text-slate-100 mt-1">{{ progress?.completed_challenges || 0 }} <span class="text-xs font-bold text-slate-600 uppercase">{{ t('done') }}</span></p>
         </RouterLink>
 
-        <!-- Achievements Card -->
+        <!-- {{ $t("achievements") }} Card -->
         <div class="bg-slate-900/50 backdrop-blur-md hover:bg-slate-800/80 transition-all duration-300 rounded-[1.5rem] p-5 border border-slate-800 shadow-lg group">
           <div class="h-10 w-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-yellow-400 mb-4 group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(250,204,21,0.2)]">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
@@ -294,7 +292,7 @@ const progress = ref<any>(null)
 const stats = ref<any>(null)
 const currentLevel = ref<any>(null)
 
-const currentLevelName = computed(() => currentLevel.value?.name || 'Level 1: Initialization')
+const currentLevelName = computed(() => t(currentLevel.value?.name || 'Level 1: Programming Foundations'))
 
 onMounted(async () => {
   try {

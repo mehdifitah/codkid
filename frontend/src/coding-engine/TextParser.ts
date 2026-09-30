@@ -1,4 +1,4 @@
-﻿import type { Command } from './types';
+import type { Command } from './types';
 
 export class ParseError extends Error {
   line: number;

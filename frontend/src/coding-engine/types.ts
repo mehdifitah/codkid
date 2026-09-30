@@ -1,4 +1,4 @@
-﻿export type Direction = 'NORTH' | 'EAST' | 'SOUTH' | 'WEST';
+export type Direction = 'NORTH' | 'EAST' | 'SOUTH' | 'WEST';
 export type ExecutionStatus = 'READY' | 'RUNNING' | 'SUCCESS' | 'FAILED' | 'ERROR';
 
 export interface Position {

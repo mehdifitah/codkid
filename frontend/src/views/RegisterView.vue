@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#22576b] to-[#0b1f2b] flex items-center justify-center p-4 relative overflow-hidden font-sans dir-aware">
     <!-- Language Switcher -->
-    <div class="absolute top-4 right-4 sm:top-8 sm:right-8 z-50">
+    <div class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
       <select v-model="locale" @change="changeLanguage" class="bg-white/80 backdrop-blur-md border border-slate-200 text-[#c3e6ed] text-sm rounded-lg focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
         <option value="en">🇺🇸 English</option>
         <option value="ar">🇸🇦 العربية</option>

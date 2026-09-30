@@ -66,6 +66,7 @@ export class ExecutionEngine {
 
     if (this.currentState.step === 0) {
       this.emitEvent('PROGRAM_STARTED', 'Program started');
+      this.currentState.status = 'RUNNING';
     }
 
     // Process stack
@@ -242,12 +243,12 @@ export class ExecutionEngine {
     }
 
     if (x < 0 || x >= this.world.width || y < 0 || y >= this.world.height) {
-      this.fail('Moved out of bounds', 'OUT_OF_BOUNDS');
+      this.fail('Moved out of bounds', 'OUT_OF_BOUNDS', { targetX: x, targetY: y });
       return;
     }
 
     if (this.world.obstacles.some(o => o.x === x && o.y === y)) {
-      this.fail('Hit an obstacle', 'OBSTACLE_COLLISION');
+      this.fail('Hit an obstacle', 'OBSTACLE_COLLISION', { targetX: x, targetY: y });
       return;
     }
 
@@ -292,10 +293,11 @@ export class ExecutionEngine {
     }
   }
 
-  private fail(realMsg: string, friendlyCode: string) {
+  private fail(realMsg: string, friendlyCode: string, data?: any) {
     this.currentState.status = 'ERROR';
     this.currentState.errorMessage = realMsg;
     this.currentState.friendlyError = ErrorMessages[friendlyCode] || friendlyCode;
-    this.emitEvent('ERROR', this.currentState.friendlyError);
+    this.emitEvent('ERROR', this.currentState.friendlyError, undefined, data);
   }
 }
+

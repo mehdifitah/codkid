@@ -160,7 +160,7 @@
           <div class="text-6xl mb-6">🎮</div>
           <h2 class="text-4xl font-black mb-4">{{ activeStep.title }}</h2>
           <p class="text-xl mb-10 opacity-80 text-center max-w-lg">{{ activeStep.body }}</p>
-          <RouterLink :to="activeStep.game === 'lab' ? '/student/code-lab' : `/code-games/${activeStep.game}`"
+          <RouterLink :to="activeStep.game === 'lab' ? '/code-lab' : `/code-games/${activeStep.game}`"
             class="px-10 py-5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-2xl font-black rounded-[2rem] shadow-xl hover:scale-105 active:scale-95 transition">
             Launch {{ activeStep.game === 'lab' ? 'Code Lab' : 'Game' }}
           </RouterLink>
@@ -333,3 +333,4 @@ onMounted(async () => {
   to { opacity: 1; transform: translateY(0); }
 }
 </style>
+

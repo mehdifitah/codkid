@@ -1,6 +1,6 @@
 <template>
   <div :class="[
-    'px-4 md:px-6 py-6 max-w-7xl mx-auto min-h-[calc(100vh-8rem)] flex flex-col',
+    'px-4 md:px-6 py-6 w-full max-w-7xl mx-auto h-full overflow-y-auto flex flex-col pb-safe',
     theme === 'kids' ? 'text-slate-800' : 'text-slate-100'
   ]">
     
@@ -33,13 +33,18 @@
           {{ lvl.id }}
         </button>
       </div>
+      <!-- Help Button -->
+      <button id="btn-help" @click="showHowToPlay = true" class="ml-auto flex items-center px-4 py-2 bg-yellow-400 text-yellow-900 font-black rounded-full hover:bg-yellow-300 transition shadow">
+        <span class="mr-2"></span> How to Play
+      </button>
     </div>
 
     <!-- Main Game Area -->
     <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6" v-if="currentLevel">
       
       <!-- Left: Game World -->
-      <div class="lg:col-span-8 flex flex-col gap-6">
+        <div id="cube-board" class="lg:col-span-8 flex flex-col gap-6">
+          <LearningGoal :concepts="['Variables', 'Changing Values']" />
         
         <!-- Level Info -->
         <div :class="[
@@ -92,7 +97,7 @@
               >
                 <!-- Target Indicator -->
                 <div v-if="cellX === currentLevel.targetX" class="absolute top-2 text-2xl animate-bounce">
-                  ⭐
+                  
                 </div>
                 <!-- Number Label -->
                 <span class="font-black text-lg opacity-30">{{ cellX }}</span>
@@ -134,7 +139,7 @@
       </div>
 
       <!-- Right: Programming Panel -->
-      <div class="lg:col-span-4 flex flex-col gap-6">
+      <div id="cube-editor" class="lg:col-span-4 flex flex-col gap-6">
         
         <!-- Controls -->
         <div :class="[
@@ -145,13 +150,13 @@
           
           <!-- Add Blocks -->
           <div class="grid grid-cols-2 gap-3 mb-6">
-            <button @click="addCommand('INCREMENT')" 
+            <button id="btn-inc" @click="addCommand('INCREMENT')" 
               class="py-4 rounded-2xl font-mono text-xl font-black shadow-md hover:-translate-y-1 active:translate-y-0 transition-all border-b-4"
               :class="theme === 'kids' ? 'bg-green-500 text-white border-green-700' : 'bg-slate-800 text-emerald-400 border-slate-700 hover:border-emerald-500'"
             >
               x++
             </button>
-            <button @click="addCommand('DECREMENT')" 
+            <button id="btn-dec" @click="addCommand('DECREMENT')" 
               class="py-4 rounded-2xl font-mono text-xl font-black shadow-md hover:-translate-y-1 active:translate-y-0 transition-all border-b-4"
               :class="theme === 'kids' ? 'bg-red-500 text-white border-red-700' : 'bg-slate-800 text-rose-400 border-slate-700 hover:border-rose-500'"
             >
@@ -189,19 +194,19 @@
 
           <!-- Execution Controls -->
           <div class="grid grid-cols-3 gap-2">
-            <button @click="runAll" :disabled="state.status === 'RUNNING' || commands.length === 0"
+            <button id="btn-run" @click="runAll" :disabled="state.status === 'RUNNING' || commands.length === 0"
               class="col-span-3 py-4 rounded-2xl font-black text-white text-lg uppercase tracking-widest shadow-lg transition-transform active:scale-95 disabled:opacity-50 disabled:active:scale-100"
               :class="theme === 'kids' ? 'bg-blue-600 shadow-blue-600/30' : 'bg-indigo-600 shadow-indigo-600/30'"
             >
               ▶ Run
             </button>
-            <button @click="step" :disabled="commands.length === 0 || state.status === 'SUCCESS' || state.status === 'FAILED'"
+            <button id="btn-step" @click="step" :disabled="commands.length === 0 || state.status === 'SUCCESS' || state.status === 'FAILED'"
               class="col-span-2 py-3 rounded-2xl font-bold uppercase tracking-widest transition-transform active:scale-95 disabled:opacity-50"
               :class="theme === 'kids' ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
             >
               Step
             </button>
-            <button @click="handleReset"
+            <button id="btn-reset" @click="handleReset"
               class="col-span-1 py-3 rounded-2xl font-bold uppercase tracking-widest transition-transform active:scale-95 text-red-500"
               :class="theme === 'kids' ? 'bg-red-50 hover:bg-red-100' : 'bg-rose-900/20 hover:bg-rose-900/40'"
             >
@@ -216,6 +221,32 @@
 
       </div>
     </div>
+    <TutorialOverlay 
+      :active="tutorialActive"
+      :steps="tutorialSteps"
+      @complete="finishTutorial"
+      @skip="finishTutorial"
+    />
+    <HowToPlayModal 
+      :isOpen="showHowToPlay"
+      @close="showHowToPlay = false"
+      title="How to Play: Cube Counter"
+      goal="Learn how a <b>variable</b> changes its value! Move the cube to match the target <b>x</b> position."
+      :commands="[{ code: 'x++', description: 'Adds 1 to x, moving the cube forward.' }, { code: 'x--', description: 'Subtracts 1 from x, moving the cube backward.' }]"
+    />
+    <TutorialOverlay 
+      :active="tutorialActive"
+      :steps="tutorialSteps"
+      @complete="finishTutorial"
+      @skip="finishTutorial"
+    />
+    <HowToPlayModal 
+      :isOpen="showHowToPlay"
+      @close="showHowToPlay = false"
+      title="How to Play: Cube Counter"
+      goal="Learn how a <b>variable</b> changes its value! Move the cube to match the target <b>x</b> position."
+      :commands="[{ code: 'x++', description: 'Adds 1 to x, moving the cube forward.' }, { code: 'x--', description: 'Subtracts 1 from x, moving the cube backward.' }]"
+    />
   </div>
 </template>
 
@@ -228,11 +259,70 @@ import { CUBE_LEVELS } from '../games/cube-counter/levels'
 import { useCubeEngine } from '../games/cube-counter/CubeExecutionEngine'
 import type { CubeLevel } from '../games/cube-counter/types'
 import confetti from 'canvas-confetti'
+import TutorialOverlay from '../components/tutorial/TutorialOverlay.vue'
+import LearningGoal from '../components/tutorial/LearningGoal.vue'
+import HowToPlayModal from '../components/tutorial/HowToPlayModal.vue'
 
 const auth = useAuthStore()
 const theme = computed(() => auth.theme)
 
 const completedLevels = ref<number[]>([])
+const tutorialActive = ref(false)
+const showHowToPlay = ref(false)
+const tutorialSteps = ref([
+  {
+    target: '#cube-board',
+    title: 'Cube Counter',
+    message: 'Welcome! Your mission is to learn how a <b>variable</b> changes.',
+    action: 'next',
+    position: 'bottom'
+  },
+  {
+    target: '#cube-board',
+    title: 'The Variable',
+    message: 'See <b>x = 0</b>? <br><br><b>x</b> is a variable that remembers the cube\'s position.',
+    action: 'next',
+    position: 'bottom'
+  },
+  {
+    target: '#btn-inc',
+    title: 'Change the Variable',
+    message: '<b>x++</b> adds 1 to x.<br><br>Click the <b>x++</b> button now!',
+    action: 'wait',
+    triggerEvent: 'cmd_inc',
+    position: 'top'
+  },
+  {
+    target: '#btn-run',
+    title: 'Run Program',
+    message: 'Now press <b>Run</b> to execute your code!',
+    action: 'wait',
+    triggerEvent: 'run_clicked',
+    position: 'top'
+  },
+  {
+    target: '#cube-board',
+    title: 'Success!',
+    message: 'The cube moved! You just changed a variable.<br><br>If you need to move it back, you can use <b>x--</b>.',
+    action: 'next',
+    position: 'bottom'
+  },
+  {
+    target: '#btn-reset',
+    title: 'Reset',
+    message: 'Press <b>Reset</b> to clear the board and try the real mission.',
+    action: 'wait',
+    triggerEvent: 'reset_clicked',
+    position: 'top'
+  },
+  {
+    target: '#cube-editor',
+    title: 'Your Turn',
+    message: 'Now add enough <b>x++</b> commands to make x reach the target! Good luck!',
+    action: 'finish'
+  }
+])
+
 
 const {
   state,
@@ -333,6 +423,11 @@ onMounted(() => {
   loadProgress()
   loadLevel(CUBE_LEVELS[0])
 })
+
+function finishTutorial() {
+  tutorialActive.value = false
+  localStorage.setItem('tutorial_cubecounter', 'true')
+}
 </script>
 
 <style scoped>
@@ -351,3 +446,8 @@ onMounted(() => {
   scrollbar-width: none;
 }
 </style>
+
+
+
+
+

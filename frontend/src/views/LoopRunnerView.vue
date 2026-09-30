@@ -1,6 +1,6 @@
 <template>
   <div :class="[
-    'px-4 md:px-6 py-6 max-w-7xl mx-auto min-h-[calc(100vh-8rem)] flex flex-col',
+    'px-4 md:px-6 py-6 w-full max-w-7xl mx-auto h-full overflow-y-auto flex flex-col pb-safe',
     theme === 'kids' ? 'text-slate-800' : 'text-slate-100'
   ]">
     
@@ -33,13 +33,17 @@
           {{ lvl.id }}
         </button>
       </div>
+      <!-- Help Button -->
+      <button id="btn-help" @click="showHowToPlay = true" class="ml-auto flex items-center px-4 py-2 bg-yellow-400 text-yellow-900 font-black rounded-full hover:bg-yellow-300 transition shadow">
+        <span class="mr-2">❓</span> How to Play
+      </button>
     </div>
-
     <!-- Main Game Area -->
     <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6" v-if="currentLevel">
       
       <!-- Left: Game Board -->
-      <div class="lg:col-span-7 flex flex-col gap-4">
+      <div id="loop-board" class="lg:col-span-7 flex flex-col gap-4">
+        <LearningGoal :concepts="['Sequences', 'Loops', 'Optimization']" />
         <div :class="[
           'p-6 rounded-[2rem] shadow-sm flex-1 flex flex-col items-center justify-center border-b-[6px]',
           theme === 'kids' ? 'bg-sky-50 border-sky-200' : 'bg-slate-900/50 border-slate-800'
@@ -82,12 +86,12 @@
                   </div>
                 </div>
               </template>
-            </div>
+</div>
           </div>
           
           <!-- Run Controls -->
           <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
-             <button @click="runFull()" :disabled="gameState?.status === 'RUNNING'"
+             <button id="btn-run" @click="runFull()" :disabled="gameState?.status === 'RUNNING'"
                class="px-6 py-3 bg-green-500 hover:bg-green-400 active:bg-green-600 text-white font-black rounded-xl shadow-lg shadow-green-500/30 active:translate-y-1 transition disabled:opacity-50">
                ▶ RUN
              </button>
@@ -103,16 +107,23 @@
         </div>
         
         <!-- Status Panel -->
-        <div v-if="gameState?.status === 'SUCCESS'" class="p-4 bg-green-100 border-l-4 border-green-500 text-green-800 rounded-r-xl font-bold flex items-center shadow-sm animate-pulse">
-          <span class="text-2xl mr-3">🎉</span> Great job! You solved it!
-        </div>
+        <div v-if="gameState?.status === 'SUCCESS'" class="p-4 bg-green-100 border-l-4 border-green-500 text-green-800 rounded-r-xl font-bold flex flex-col shadow-sm">
+            <div class="flex items-center text-xl mb-2"><span class="text-2xl mr-3">🎉</span> MISSION COMPLETE</div>
+            <p class="mb-2">You successfully programmed Robo to reach the flag!</p>
+            <p class="text-sm opacity-80 uppercase tracking-widest mb-1">Concepts used:</p>
+            <ul class="list-disc pl-5 mb-2 text-sm">
+              <li>Sequencing</li>
+              <li v-if="commands.some(c => c.type === 'REPEAT')">Loops & Repetition</li>
+            </ul>
+            <p class="text-green-700 bg-green-200 px-3 py-1 rounded-lg self-start">You just learned how to automate tasks with a program!</p>
+          </div>
         <div v-if="gameState?.status === 'FAILED'" class="p-4 bg-red-100 border-l-4 border-red-500 text-red-800 rounded-r-xl font-bold flex items-center shadow-sm">
           <span class="text-2xl mr-3">💥</span> Oops, that didn't work. Check your code!
         </div>
       </div>
 
       <!-- Right: Programming Area -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
+      <div id="loop-editor" class="lg:col-span-5 flex flex-col gap-4">
         <div :class="[
           'flex-1 rounded-[2rem] p-5 shadow-sm border-b-[6px] flex flex-col',
           theme === 'kids' ? 'bg-white border-slate-200' : 'bg-slate-800 border-slate-700'
@@ -126,10 +137,10 @@
 
           <!-- Available Commands -->
           <div class="flex flex-wrap gap-2 mb-4 p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-700">
-            <button @click="addCommand('MOVE')" class="px-3 py-2 bg-blue-500 text-white font-bold rounded-lg shadow hover:bg-blue-400 active:scale-95 transition text-sm">MOVE ⬆️</button>
-            <button @click="addCommand('TURN_LEFT')" class="px-3 py-2 bg-purple-500 text-white font-bold rounded-lg shadow hover:bg-purple-400 active:scale-95 transition text-sm">TURN LEFT ↩️</button>
-            <button @click="addCommand('TURN_RIGHT')" class="px-3 py-2 bg-purple-500 text-white font-bold rounded-lg shadow hover:bg-purple-400 active:scale-95 transition text-sm">TURN RIGHT ↪️</button>
-            <button @click="addCommand('REPEAT')" class="px-3 py-2 bg-orange-500 text-white font-bold rounded-lg shadow hover:bg-orange-400 active:scale-95 transition text-sm">REPEAT 🔄</button>
+            <button id="btn-move" @click="addCommand('MOVE')" class="px-3 py-2 bg-blue-500 text-white font-bold rounded-lg shadow hover:bg-blue-400 active:scale-95 transition text-sm">MOVE ⬆️</button>
+            <button id="btn-left" @click="addCommand('TURN_LEFT')" class="px-3 py-2 bg-purple-500 text-white font-bold rounded-lg shadow hover:bg-purple-400 active:scale-95 transition text-sm">TURN LEFT ↩️</button>
+            <button id="btn-right" @click="addCommand('TURN_RIGHT')" class="px-3 py-2 bg-purple-500 text-white font-bold rounded-lg shadow hover:bg-purple-400 active:scale-95 transition text-sm">TURN RIGHT ↪️</button>
+            <button id="btn-repeat" @click="addCommand('REPEAT')" class="px-3 py-2 bg-orange-500 text-white font-bold rounded-lg shadow hover:bg-orange-400 active:scale-95 transition text-sm">REPEAT 🔄</button>
           </div>
 
           <!-- Command List -->
@@ -168,8 +179,28 @@
       </div>
 
     </div>
+
+    <TutorialOverlay 
+      :active="tutorialActive"
+      :steps="tutorialSteps"
+      @complete="finishTutorial"
+      @skip="finishTutorial"
+    />
+    <HowToPlayModal 
+      :isOpen="showHowToPlay"
+      @close="showHowToPlay = false"
+      title="How to Play: Loop Runner"
+      goal="Program Robo to navigate the path and reach the flag (🏁). Use the fewest commands possible by using loops!"
+      :commands="[
+        { code: 'MOVE', description: 'Moves Robo forward 1 square in the current direction.' },
+        { code: 'TURN LEFT', description: 'Rotates Robo 90 degrees left.' },
+        { code: 'TURN RIGHT', description: 'Rotates Robo 90 degrees right.' },
+        { code: 'REPEAT (X)', description: 'A LOOP that repeats the blocks inside it X times.' }
+      ]"
+    />
   </div>
 </template>
+
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
@@ -177,6 +208,9 @@ import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import confetti from 'canvas-confetti'
+import TutorialOverlay from '../components/tutorial/TutorialOverlay.vue'
+import LearningGoal from '../components/tutorial/LearningGoal.vue'
+import HowToPlayModal from '../components/tutorial/HowToPlayModal.vue'
 
 import { LOOP_RUNNER_LEVELS } from '../games/loop-runner/levels'
 import type { LRLevel, LRCommand, LRCommandType, LRGameState, Direction } from '../games/loop-runner/types'
@@ -190,11 +224,46 @@ const currentLevel = ref<LRLevel | null>(null)
 const completedLevels = ref<number[]>([])
 
 const commands = ref<LRCommand[]>([])
+const tutorialActive = ref(false)
+const showHowToPlay = ref(false)
+const tutorialSteps = ref([
+  {
+    target: '#loop-board',
+    title: 'Loop Runner',
+    message: 'Welcome! Your mission is to program Robo to reach the finish flag.',
+    action: 'next',
+    position: 'bottom'
+  },
+  {
+    target: '#btn-move',
+    title: 'Code Editor',
+    message: 'Use these blocks to write your program. <br><br>Click <b>MOVE</b> to add a command.',
+    action: 'wait',
+    triggerEvent: 'cmd_added',
+    position: 'bottom'
+  },
+  {
+    target: '#btn-run',
+    title: 'Execute Code',
+    message: 'Now press <b>RUN</b> to see Robo execute your instructions!',
+    action: 'wait',
+    triggerEvent: 'run_clicked',
+    position: 'top'
+  },
+  {
+    target: '#loop-board',
+    title: 'Great Start!',
+    message: 'You ran your first code! If Robo doesn\'t reach the goal, add more blocks or use a <b>Loop</b>.',
+    action: 'finish'
+  }
+])
 const gameState = ref<LRGameState | null>(null)
 let engine: LoopExecutionEngine | null = null
 let runInterval: any = null
 
 onMounted(async () => {
+  const tutSeen = localStorage.getItem('tutorial_looprunner')
+  if (!tutSeen) tutorialActive.value = true
   await fetchProgress()
   selectLevel(LOOP_RUNNER_LEVELS[0])
 })
@@ -249,6 +318,7 @@ const getCommandCount = (cmds = commands.value): number => {
 const generateId = () => Math.random().toString(36).substr(2, 9)
 
 const addCommand = (type: LRCommandType) => {
+  window.dispatchEvent(new CustomEvent('tutorial-trigger', { detail: 'cmd_added' }))
   const newCmd: LRCommand = { id: generateId(), type }
   if (type === 'REPEAT') {
     newCmd.times = 3
@@ -362,6 +432,7 @@ const step = () => {
 }
 
 const runFull = () => {
+  window.dispatchEvent(new CustomEvent('tutorial-trigger', { detail: 'run_clicked' }))
   if (currentLevel.value?.maxCommands && getCommandCount() > currentLevel.value.maxCommands) {
     alert("Too many commands! Try using a loop to use fewer blocks.")
     return
@@ -378,4 +449,13 @@ const runFull = () => {
     }
   }, 500)
 }
+
+const finishTutorial = () => {
+  tutorialActive.value = false
+  localStorage.setItem('tutorial_looprunner', 'true')
+}
 </script>
+
+
+
+

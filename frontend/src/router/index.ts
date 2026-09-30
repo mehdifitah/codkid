@@ -37,11 +37,12 @@ const router = createRouter({
         { path: '/learn/:levelId', name: 'levelDetails', component: LevelDetailsView },
         { path: '/learn/:levelId/lesson/:lessonId', name: 'lessonDetails', component: LessonDetailsView },
         { path: '/challenges', name: 'challenges', component: ChallengesView },
-        { path: 'challenges/:id', name: 'challengeDetails', component: ChallengeDetailsView },
-        { path: 'code-lab', name: 'codeLab', component: CodeLabView },
-        { path: 'projects', name: 'projects', component: ProjectsView },
-        { path: 'projects/:id', name: 'projectEditor', component: ProjectEditorView },
-        { path: 'certificate', name: 'certificate', component: CertificateView },
+        { path: '/challenges/:id', name: 'challengeDetails', component: ChallengeDetailsView },
+        { path: '/code-lab', name: 'codeLab', component: CodeLabView },
+        { path: 'code-lab', redirect: '/code-lab' },
+        { path: '/projects', name: 'projects', component: ProjectsView },
+        { path: '/projects/:id', name: 'projectEditor', component: ProjectEditorView },
+        { path: '/certificate', name: 'certificate', component: CertificateView },
         { path: '/code-games', name: 'codeGames', component: () => import('../views/CodeGamesView.vue') },
         { path: '/code-games/cube-counter', name: 'cubeCounter', component: () => import('../views/CubeCounterView.vue') },
         { path: '/code-games/loop-runner', name: 'loopRunner', component: () => import('../views/LoopRunnerView.vue') },
@@ -103,3 +104,6 @@ router.beforeEach(async (to, _from, next) => {
 })
 
 export default router
+
+
+
