@@ -141,9 +141,29 @@
         </div>
       </div>
 
-              <!-- Explore Modules (Horizontal Scrollable List) -->
-        <h3 class="font-black text-white text-xl mt-10 mb-4 tracking-tight px-2 drop-shadow-md">{{ $t('explore') }}</h3>
-        <div class="flex overflow-x-auto gap-4 pb-6 -mx-6 px-6 snap-x hide-scrollbar" style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+      <!-- Journey Roadmap Card for Kids -->
+      <RouterLink to="/journey" class="block bg-[#184554] rounded-[2.5rem] p-6 shadow-xl border-t-2 border-[#29718a] hover:bg-[#1f5263] transition-all group mt-6 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-black text-[#c3e6ed] uppercase tracking-widest mb-1">🗺️ 12-Level Roadmap</div>
+            <h3 class="text-xl font-black text-white">My Learning Journey</h3>
+            <p class="text-xs text-[#96cdd9] mt-1">See your unlocked levels and earn your official certificate!</p>
+          </div>
+          <div class="text-4xl group-hover:scale-110 transition-transform">
+            🎓
+          </div>
+        </div>
+      </RouterLink>
+
+      <!-- Explore Modules (Horizontal Scrollable List) -->
+      <h3 class="font-black text-white text-xl mt-10 mb-4 tracking-tight px-2 drop-shadow-md">{{ $t('explore') }}</h3>
+      <div class="flex overflow-x-auto gap-4 pb-6 -mx-6 px-6 snap-x hide-scrollbar" style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+        
+        <RouterLink to="/journey" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
+          <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <span class="text-5xl mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_15px_rgba(52,211,153,0.8)]">🗺️</span>
+          <h3 class="font-black text-white text-base relative z-10">Journey</h3>
+        </RouterLink>
           
           <RouterLink to="/code-games" class="min-w-[140px] snap-center bg-[#184554] rounded-[2rem] p-6 border-t-2 border-[#29718a] shadow-xl flex flex-col items-center justify-center group hover:bg-[#1f5263] transition-transform transform hover:-translate-y-2 relative overflow-hidden shrink-0">
             <div class="absolute inset-0 bg-gradient-to-br from-cyan-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -211,6 +231,25 @@
             </RouterLink>
           </div>
         </div>
+
+        <!-- Learning Journey Full Card for Teens -->
+        <RouterLink to="/journey" class="col-span-2 bg-gradient-to-r from-indigo-950/80 via-slate-900 to-slate-900 rounded-[2rem] p-6 border border-indigo-500/40 shadow-xl relative overflow-hidden group hover:border-indigo-400 transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-black uppercase tracking-wider text-cyan-400">Personal Learning Journey</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-cyan-400/10 text-cyan-300 border border-cyan-400/20">
+                  16 Levels
+                </span>
+              </div>
+              <h3 class="text-lg font-black text-white">Full Curriculum Roadmap & Certificate</h3>
+              <p class="text-xs text-slate-400 mt-1">Track sequential progression, capstone requirements, and verified graduation credential.</p>
+            </div>
+            <div class="text-4xl shrink-0 group-hover:scale-110 transition-transform">
+              🗺️
+            </div>
+          </div>
+        </RouterLink>
 
         <!-- Activity Cards -->
         <RouterLink to="/code-games" class="bg-slate-900/50 backdrop-blur-md hover:bg-slate-800/80 transition-all duration-300 rounded-[1.5rem] p-5 border border-slate-800 shadow-lg group flex flex-col justify-between">
@@ -292,7 +331,10 @@ const progress = ref<any>(null)
 const stats = ref<any>(null)
 const currentLevel = ref<any>(null)
 
-const currentLevelName = computed(() => t(currentLevel.value?.name || 'Level 1: Programming Foundations'))
+const currentLevelName = computed(() => {
+  if (currentLevel.value?.name) return currentLevel.value.name
+  return auth.ageGroup === 'teen' ? 'Level 1: How Programs Work' : 'Level 1: What Is Coding?'
+})
 
 onMounted(async () => {
   try {

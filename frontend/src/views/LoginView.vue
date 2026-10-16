@@ -72,11 +72,9 @@ const router = useRouter()
 
 const handleLogin = async () => {
   try {
-    await auth.login({ email: email.value, password: password.value })
+    await auth.login({ email: email.value.trim(), password: password.value })
     if (auth.user?.role === 'admin') {
       router.push('/admin/dashboard')
-    } else if (auth.user?.role === 'teacher') {
-      router.push('/teacher/dashboard')
     } else {
       router.push('/dashboard')
     }

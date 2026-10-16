@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('age_group', ['kids', 'teen'])->default('kids')->after('role');
+            $table->string('age_group', 20)->nullable()->after('role');
         });
     }
 

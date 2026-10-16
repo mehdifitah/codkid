@@ -34,17 +34,27 @@
               <option value="ar" class="text-slate-800">العربية</option>
             </select>
           </div>
-          <span v-if="theme === 'kids'" class="text-white font-extrabold text-sm ms-2 hidden sm:inline-block">
-            {{ auth.user?.name.split(' ')[0] || 'Student' }}
-          </span>
-          <div :class="[
-            'h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shadow-inner',
-            theme === 'kids' ? 'bg-gradient-to-br from-[#c3e6ed] to-[#96cdd9] text-[#1d4f61]' : 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white'
-          ]">
-            {{ auth.user?.name.charAt(0).toUpperCase() || '?' }}
-          </div>
+          <button 
+            type="button"
+            @click="isProfileOpen = true"
+            class="flex items-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-cyan-300 rounded-full transition-all active:scale-95 p-0.5"
+            :title="t('profile') || 'View Profile'"
+          >
+            <span v-if="theme === 'kids'" class="text-white font-extrabold text-sm ms-2 me-2 hidden sm:inline-block group-hover:text-cyan-200 transition-colors">
+              {{ auth.user?.name.split(' ')[0] || 'Student' }}
+            </span>
+            <div :class="[
+              'h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shadow-inner group-hover:ring-2 group-hover:ring-white/50 transition-all',
+              theme === 'kids' ? 'bg-gradient-to-br from-[#c3e6ed] to-[#96cdd9] text-[#1d4f61]' : 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white'
+            ]">
+              {{ auth.user?.name.charAt(0).toUpperCase() || '?' }}
+            </div>
+          </button>
         </div>
       </header>
+
+      <!-- Profile Information Modal -->
+      <UserProfileModal :is-open="isProfileOpen" @close="isProfileOpen = false" />
 
       <main :class="['relative z-10 transition-all duration-300', isFullScreenApp ? 'flex-1 overflow-hidden' : 'flex-1 overflow-y-auto pb-64 pt-4 px-6 hide-scrollbar']">
         <RouterView v-slot="{ Component }">
@@ -55,7 +65,7 @@
       </main>
 
       <!-- Bottom Floating Nav -->
-      <nav v-if="!isFullScreenApp" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-[90%] max-w-sm z-50">
+      <nav v-if="!isFullScreenApp" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-[92%] max-w-md z-50">
         <div :class="[
           'flex justify-around items-center h-16 px-4 rounded-[2rem] shadow-2xl transition-all duration-500',
           theme === 'kids' 
@@ -64,6 +74,9 @@
         ]">
           <RouterLink to="/dashboard" class="flex flex-col items-center justify-center w-full h-full relative group" v-slot="{ isActive }">
             <span :class="['text-2xl relative z-10 transition-transform duration-300', isActive ? 'scale-110 text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'scale-100 opacity-60 grayscale']">🏠</span>
+          </RouterLink>
+          <RouterLink to="/journey" class="flex flex-col items-center justify-center w-full h-full relative group" title="Learning Journey" v-slot="{ isActive }">
+            <span :class="['text-2xl relative z-10 transition-transform duration-300', isActive ? 'scale-110 text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'scale-100 opacity-60 grayscale']">🗺️</span>
           </RouterLink>
           <RouterLink to="/learn" class="flex flex-col items-center justify-center w-full h-full relative group" v-slot="{ isActive }">
             <span :class="['text-2xl relative z-10 transition-transform duration-300', isActive ? 'scale-110 text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'scale-100 opacity-60 grayscale']">📚</span>
@@ -86,11 +99,14 @@
 
 <script setup lang="ts">
 import WowBackground from '../components/WowBackground.vue'
-import { computed } from 'vue'
+import UserProfileModal from '../components/UserProfileModal.vue'
+import { ref, computed } from 'vue'
 import { RouterLink, RouterView, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
 import { setLanguage } from '../i18n'
+
+const isProfileOpen = ref(false)
 
 
 const { t, locale } = useI18n()

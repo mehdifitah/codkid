@@ -11,9 +11,18 @@ use App\Http\Controllers\AuthController;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::get('/certificates/verify/{identifier}', [\App\Http\Controllers\CertificateController::class, 'verify']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/user', [AuthController::class, 'me']);
+
+    // Learning Journey & Certificates
+    Route::get('/journey', [\App\Http\Controllers\JourneyController::class, 'show']);
+    Route::post('/certificates/claim', [\App\Http\Controllers\CertificateController::class, 'claim']);
+    Route::get('/certificates/my-certificate', [\App\Http\Controllers\CertificateController::class, 'myCertificate']);
+    Route::get('/certificates/{id}/download', [\App\Http\Controllers\CertificateController::class, 'downloadPdf']);
 
     // Student pages endpoints
     Route::get('/levels', [LevelController::class, 'index']);
@@ -29,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/projects', [\App\Http\Controllers\ProjectController::class, 'store']);
     Route::get('/projects/{id}', [\App\Http\Controllers\ProjectController::class, 'show']);
     Route::put('/projects/{id}', [\App\Http\Controllers\ProjectController::class, 'update']);
+    Route::delete('/projects/{id}', [\App\Http\Controllers\ProjectController::class, 'destroy']);
     
     Route::get('/progress', [ProgressController::class, 'getProgress']);
     Route::get('/achievements', [ProgressController::class, 'getAchievements']);
@@ -47,4 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/admin/users', [\App\Http\Controllers\AdminController::class, 'storeUser']);
     Route::put('/admin/users/{id}', [\App\Http\Controllers\AdminController::class, 'updateUser']);
     Route::delete('/admin/users/{id}', [\App\Http\Controllers\AdminController::class, 'destroyUser']);
+    Route::get('/admin/journeys', [\App\Http\Controllers\AdminController::class, 'getJourneys']);
+    Route::get('/admin/certificates', [\App\Http\Controllers\AdminController::class, 'getCertificates']);
+    Route::post('/admin/certificates/{id}/revoke', [\App\Http\Controllers\AdminController::class, 'revokeCertificate']);
 });

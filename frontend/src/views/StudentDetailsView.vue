@@ -26,9 +26,9 @@
         <div class="text-right">
           <span :class="[
             'px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest',
-            studentData.student.age_group === 'kids' ? 'bg-sky-100 text-sky-700' : 'bg-slate-800 text-slate-300'
+            (studentData.student.age_group === 'kid' || studentData.student.age_group === 'kids') ? 'bg-sky-100 text-sky-700' : 'bg-slate-800 text-slate-300'
           ]">
-            {{ studentData.student.age_group }} Experience
+            {{ (studentData.student.age_group === 'teen' || studentData.student.age_group === 'teens') ? 'Teen' : 'Kid' }} Experience
           </span>
           <div class="mt-2 text-3xl font-black text-indigo-600">{{ studentData.progress?.xp || 0 }} <span class="text-xs text-slate-400 font-bold uppercase">XP</span></div>
         </div>

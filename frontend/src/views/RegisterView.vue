@@ -35,7 +35,7 @@
           <p class="text-[#9ad1de] font-medium mb-8">{{ t('choose_experience') }}</p>
           
           <div class="space-y-4">
-            <button @click="selectAge('kids')" class="w-full flex items-center p-5 bg-[#0b1f2b]/50 hover:bg-[#184554] border-2 border-[#29718a]/50 hover:border-[#6ba3b8] rounded-[1.5rem] transition-all duration-300 transform hover:scale-[1.02] hover:shadow-xl shadow-sm group">
+            <button @click="selectAge('kid')" class="w-full flex items-center p-5 bg-[#0b1f2b]/50 hover:bg-[#184554] border-2 border-[#29718a]/50 hover:border-[#6ba3b8] rounded-[1.5rem] transition-all duration-300 transform hover:scale-[1.02] hover:shadow-xl shadow-sm group">
               <div class="w-14 h-14 bg-yellow-100 rounded-xl flex items-center justify-center text-3xl mr-4 rtl:mr-0 rtl:ml-4 group-hover:scale-110 transition-transform">🧒</div>
               <div class="text-left rtl:text-right">
                 <h3 class="text-xl font-black text-white tracking-tight group-hover:text-sky-700 transition-colors">7-10</h3>
@@ -117,7 +117,7 @@ const changeLanguage = () => {
 }
 
 const step = ref(1)
-const age_group = ref('kids')
+const age_group = ref<'kid' | 'teen'>('kid')
 const name = ref('')
 const email = ref('')
 const password = ref('')
@@ -127,7 +127,7 @@ const auth = useAuthStore()
 const router = useRouter()
 
 const selectAge = (age: string) => {
-  age_group.value = age
+  age_group.value = (age === 'teen' || age === 'teens') ? 'teen' : 'kid'
   step.value = 2
 }
 
@@ -140,13 +140,7 @@ const handleRegister = async () => {
       role: role.value,
       age_group: age_group.value
     })
-    if (auth.user?.role === 'admin') {
-      router.push('/admin/dashboard')
-    } else if (auth.user?.role === 'teacher') {
-      router.push('/teacher/dashboard')
-    } else {
-      router.push('/dashboard')
-    }
+    router.push('/dashboard')
   } catch (e) {}
 }
 </script>

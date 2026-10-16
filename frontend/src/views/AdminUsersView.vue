@@ -80,7 +80,7 @@
             <div>
               <label class="block text-xs font-bold text-neutral-500 uppercase tracking-widest mb-1">Age Group</label>
               <select v-model="form.age_group" class="w-full px-4 py-2 bg-neutral-50 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-red-500 font-medium">
-                <option value="kids">7-10 (Kids)</option>
+                <option value="kid">7-10 (Kid)</option>
                 <option value="teen">11-14 (Teen)</option>
               </select>
             </div>
@@ -114,7 +114,7 @@ const form = ref({
   email: '',
   password: '',
   role: 'student',
-  age_group: 'kids'
+  age_group: 'kid'
 })
 
 const fetchUsers = async () => {
@@ -131,14 +131,20 @@ onMounted(fetchUsers)
 const openCreateModal = () => {
   isEditing.value = false
   currentId.value = null
-  form.value = { name: '', email: '', password: '', role: 'student', age_group: 'kids' }
+  form.value = { name: '', email: '', password: '', role: 'student', age_group: 'kid' }
   showModal.value = true
 }
 
 const openEditModal = (user: any) => {
   isEditing.value = true
   currentId.value = user.id
-  form.value = { name: user.name, email: user.email, password: '', role: user.role, age_group: user.age_group }
+  form.value = { 
+    name: user.name, 
+    email: user.email, 
+    password: '', 
+    role: user.role, 
+    age_group: (user.age_group === 'teen' || user.age_group === 'teens') ? 'teen' : 'kid' 
+  }
   showModal.value = true
 }
 

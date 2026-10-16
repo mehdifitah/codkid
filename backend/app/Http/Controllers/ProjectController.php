@@ -19,12 +19,14 @@ class ProjectController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'project_type' => 'nullable|string'
         ]);
 
         $project = Project::create([
             'user_id' => $request->user()->id,
             'title' => $request->title,
             'description' => $request->description,
+            'project_type' => $request->project_type ?? 'blank',
             'is_public' => false,
         ]);
 
@@ -55,10 +57,18 @@ class ProjectController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'blocks_data' => 'required|string',
+            'blocks_data' => 'nullable|string',
+            'title' => 'nullable|string|max:255'
         ]);
 
         $project = Project::where('id', $id)->where('user_id', $request->user()->id)->firstOrFail();
+        
+        if ($request->has('title')) {
+            $project->title = $request->title;
+            $project->save();
+        }
+        
+        if ($request->has('blocks_data')) {
 
         // Update or insert blocks
         $existing = DB::table('project_blocks')->where('project_id', $project->id)->first();
@@ -77,8 +87,16 @@ class ProjectController extends Controller
                 'updated_at' => now(),
             ]);
         }
+        }
 
         return response()->json(['message' => 'Project saved successfully']);
+    }
+
+        public function destroy(Request $request, $id)
+    {
+        $project = Project::where('id', $id)->where('user_id', $request->user()->id)->firstOrFail();
+        $project->delete();
+        return response()->json(['message' => 'Project deleted']);
     }
 
     private function awardCreatorAchievement($userId) {

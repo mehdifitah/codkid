@@ -4,14 +4,25 @@ import api from '../services/api'
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as any | null,
-    token: localStorage.getItem('token') || null,
+    token: (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || null,
     loading: false,
     error: null as string | null
   }),
   getters: {
     isAuthenticated: (state) => !!state.token,
     role: (state) => state.user?.role || null,
-    theme: (state) => state.user?.age_group || 'kids',
+    theme: (state) => {
+      const g = state.user?.age_group
+      if (g === 'teen' || g === 'teens') return 'teen'
+      if (g === 'kid' || g === 'kids') return 'kids'
+      return null
+    },
+    ageGroup: (state): 'kid' | 'teen' | null => {
+      const g = state.user?.age_group
+      if (g === 'teen' || g === 'teens') return 'teen'
+      if (g === 'kid' || g === 'kids') return 'kid'
+      return null
+    }
   },
   actions: {
     async fetchUser() {
@@ -19,20 +30,30 @@ export const useAuthStore = defineStore('auth', {
       try {
         const { data } = await api.get('/me')
         this.user = data
+        if (data?.age_group) {
+          const t = (data.age_group === 'teen' || data.age_group === 'teens') ? 'teen' : 'kids'
+          localStorage.setItem('theme', t)
+        }
       } catch (err: any) {
         this.token = null
         this.user = null
         localStorage.removeItem('token')
+        localStorage.removeItem('theme')
       }
     },
     async login(credentials: any) {
       this.loading = true
       this.error = null
+      this.user = null
       try {
         const { data } = await api.post('/login', credentials)
         this.token = data.token
         this.user = data.user
         localStorage.setItem('token', data.token)
+        if (data.user?.age_group) {
+          const t = (data.user.age_group === 'teen' || data.user.age_group === 'teens') ? 'teen' : 'kids'
+          localStorage.setItem('theme', t)
+        }
       } catch (err: any) {
         this.error = err.response?.data?.message || 'Login failed'
         throw err
@@ -43,11 +64,16 @@ export const useAuthStore = defineStore('auth', {
     async register(userData: any) {
       this.loading = true
       this.error = null
+      this.user = null
       try {
         const { data } = await api.post('/register', userData)
         this.token = data.token
         this.user = data.user
         localStorage.setItem('token', data.token)
+        if (data.user?.age_group) {
+          const t = (data.user.age_group === 'teen' || data.user.age_group === 'teens') ? 'teen' : 'kids'
+          localStorage.setItem('theme', t)
+        }
       } catch (err: any) {
         this.error = err.response?.data?.message || 'Registration failed'
         throw err
@@ -58,10 +84,15 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       try {
         await api.post('/logout')
+      } catch {
+        // ignore network error during logout
       } finally {
         this.token = null
         this.user = null
         localStorage.removeItem('token')
+        localStorage.removeItem('theme')
+        localStorage.removeItem('user')
+        sessionStorage.clear()
       }
     }
   }

@@ -16,15 +16,19 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
+    "vitest": "^5.0.3",
     "vue-tsc": "^3.3.11"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
     "@heroicons/vue": "^2.2.0",
     "axios": "^1.20.0",
     "blockly": "^13.2.1",
     "canvas-confetti": "^1.9.4",
+    "codemirror": "^6.0.2",
     "pinia": "^4.0.3",
     "vue": "^3.5.42",
+    "vue-codemirror": "^6.1.1",
     "vue-i18n": "^9.14.5",
     "vue-router": "^5.3.1"
   }

@@ -14,9 +14,6 @@ import CodeLabView from '../views/CodeLabView.vue'
 import ProjectsView from '../views/ProjectsView.vue'
 import ProjectEditorView from '../views/ProjectEditorView.vue'
 import CertificateView from '../views/CertificateView.vue'
-import TeacherLayout from '../layouts/TeacherLayout.vue'
-import TeacherDashboardView from '../views/TeacherDashboardView.vue'
-import StudentDetailsView from '../views/StudentDetailsView.vue'
 import AdminLayout from '../layouts/AdminLayout.vue'
 import AdminDashboardView from '../views/AdminDashboardView.vue'
 import AdminUsersView from '../views/AdminUsersView.vue'
@@ -27,12 +24,14 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
+    { path: '/verify/:identifier?', name: 'verifyCertificate', component: () => import('../views/CertificateVerifyView.vue') },
     {
       path: '/student',
       component: StudentLayout,
       meta: { requiresAuth: true },
       children: [
         { path: '/dashboard', name: 'dashboard', component: DashboardView },
+        { path: '/journey', name: 'journey', component: () => import('../views/JourneyView.vue') },
         { path: '/learn', name: 'learn', component: LearnView },
         { path: '/learn/:levelId', name: 'levelDetails', component: LevelDetailsView },
         { path: '/learn/:levelId/lesson/:lessonId', name: 'lessonDetails', component: LessonDetailsView },
@@ -46,17 +45,17 @@ const router = createRouter({
         { path: '/code-games', name: 'codeGames', component: () => import('../views/CodeGamesView.vue') },
         { path: '/code-games/cube-counter', name: 'cubeCounter', component: () => import('../views/CubeCounterView.vue') },
         { path: '/code-games/loop-runner', name: 'loopRunner', component: () => import('../views/LoopRunnerView.vue') },
-        { path: '/code-games/if-gate', name: 'ifGate', component: () => import('../views/IfGateView.vue') }
+        { path: '/code-games/if-gate', name: 'ifGate', component: () => import('../views/IfGateView.vue') },
+        { path: '/profile', name: 'profile', component: () => import('../views/ProfileView.vue') }
       ]
     },
     {
-      path: '/teacher',
-      component: TeacherLayout,
-      meta: { requiresAuth: true },
-      children: [
-        { path: 'dashboard', name: 'teacherDashboard', component: TeacherDashboardView },
-        { path: 'students/:id', name: 'studentDetails', component: StudentDetailsView }
-      ]
+      // Retired teacher paths redirect safely to appropriate dashboard
+      path: '/teacher/:pathMatch(.*)*',
+      redirect: () => {
+        const auth = useAuthStore()
+        return auth.user?.role === 'admin' ? '/admin/dashboard' : '/dashboard'
+      }
     },
     {
       path: '/admin',
@@ -64,8 +63,13 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         { path: 'dashboard', name: 'adminDashboard', component: AdminDashboardView },
-        { path: 'users', name: 'adminUsers', component: AdminUsersView }
+        { path: 'users', name: 'adminUsers', component: AdminUsersView },
+        { path: 'journeys', name: 'adminJourneys', component: () => import('../views/AdminJourneysView.vue') }
       ]
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/'
     }
   ]
 })
@@ -84,19 +88,15 @@ router.beforeEach(async (to, _from, next) => {
   } else if (to.meta.guestOnly && isAuthenticated) {
     if (auth.user?.role === 'admin') {
       next({ name: 'adminDashboard' })
-    } else if (auth.user?.role === 'teacher') {
-      next({ name: 'teacherDashboard' })
     } else {
       next({ name: 'dashboard' })
     }
   } else {
-    // Basic role guarding
+    // Two-role model: Student & Administrator
     if (to.path.startsWith('/admin') && auth.user?.role !== 'admin') {
-      next({ name: auth.user?.role === 'teacher' ? 'teacherDashboard' : 'dashboard' })
-    } else if (to.path.startsWith('/teacher') && auth.user?.role !== 'teacher' && auth.user?.role !== 'admin') {
+      next({ name: 'dashboard' })
+    } else if (to.path.startsWith('/teacher')) {
       next({ name: auth.user?.role === 'admin' ? 'adminDashboard' : 'dashboard' })
-    } else if (to.path.startsWith('/student') && auth.user?.role !== 'student') {
-      next({ name: auth.user?.role === 'admin' ? 'adminDashboard' : 'teacherDashboard' })
     } else {
       next()
     }
@@ -104,6 +104,3 @@ router.beforeEach(async (to, _from, next) => {
 })
 
 export default router
-
-
-

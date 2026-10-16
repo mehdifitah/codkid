@@ -17,4 +17,14 @@ class Level extends Model
     {
         return $this->hasMany(Challenge::class);
     }
+
+    public function getAgeGroupAttribute($value): ?string
+    {
+        return User::normalizeAgeGroup($value);
+    }
+
+    public function setAgeGroupAttribute($value): void
+    {
+        $this->attributes['age_group'] = User::normalizeAgeGroup($value);
+    }
 }

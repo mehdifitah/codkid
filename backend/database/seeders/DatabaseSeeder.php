@@ -85,5 +85,10 @@ class DatabaseSeeder extends Seeder
             'completed_lessons' => 1,
             'completed_challenges' => 0,
         ]);
+
+        $this->call([
+            LessonSystemSeeder::class,
+            PlatformRealDataSeeder::class,
+        ]);
     }
 }

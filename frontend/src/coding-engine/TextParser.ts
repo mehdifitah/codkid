@@ -1,250 +1,295 @@
-import type { Command } from './types';
+﻿import type { Command } from './types';
 
-export class ParseError extends Error {
-  line: number;
-  constructor(message: string, line: number) {
-    super(message);
-    this.line = line;
-    this.name = 'ParseError';
-  }
-}
-
-interface Token {
-  type: 'IDENTIFIER' | 'NUMBER' | 'LPAREN' | 'RPAREN' | 'LBRACE' | 'RBRACE' | 'ASSIGN' | 'INCREMENT' | 'DECREMENT' | 'OPERATOR' | 'EOF';
-  value: string;
-  line: number;
+export interface ParseResult {
+  commands: Command[];
+  errors: string[];
 }
 
 export class TextParser {
-  private tokens: Token[] = [];
-  private current = 0;
+  static parse(code: string): ParseResult {
+    const tokens = this.tokenize(code);
+    const result: ParseResult = { commands: [], errors: [] };
+    let current = 0;
 
-  public parse(code: string): Command[] {
-    this.tokens = this.tokenize(code);
-    this.current = 0;
-    const commands: Command[] = [];
+    const parseStatement = (): Command | null => {
+      if (current >= tokens.length) return null;
+      const t = tokens[current];
 
-    while (!this.isAtEnd()) {
-      commands.push(this.parseStatement());
+      // Block
+      if (t.type === 'punc' && t.value === '{') {
+        current++;
+        const blockBody: Command[] = [];
+        while (current < tokens.length && tokens[current].value !== '}') {
+          const stmt = parseStatement();
+          if (stmt) blockBody.push(stmt);
+        }
+        if (current < tokens.length && tokens[current].value === '}') {
+          current++;
+        } else {
+          result.errors.push(`Line ${t.line}: Missing closing '}'`);
+        }
+        return null; 
+      }
+
+      // Variable declaration: int x = ...;
+      if (t.type === 'keyword' && t.value === 'int') {
+        current++;
+        const nameT = tokens[current++];
+        if (!nameT || nameT.type !== 'identifier') {
+          result.errors.push(`Line ${t.line}: Expected variable name`);
+          return null;
+        }
+        if (current < tokens.length && tokens[current].value === '=') {
+          current++;
+          
+          // Check if RHS is a function call
+          if (tokens[current] && tokens[current].type === 'identifier' && tokens[current+1] && tokens[current+1].value === '(') {
+            const funcName = tokens[current].value;
+            current += 2; // skip identifier and (
+            
+            const args = [];
+            while (current < tokens.length && tokens[current].value !== ')') {
+              if (tokens[current].value !== ',') {
+                args.push(tokens[current].value.replace(/^["']|["']$/g, ''));
+              }
+              current++;
+            }
+            if (tokens[current]?.value === ')') current++;
+            
+            this.consumeSemi(current, tokens, result, nameT.line);
+            
+            if (funcName === 'ask') {
+              return { type: 'ASK', variable: nameT.value, question: args[0], options: args.slice(1), sourceLine: t.line };
+            }
+          }
+          
+          // Else number
+          const valT = tokens[current++];
+          this.consumeSemi(current, tokens, result, nameT.line);
+          return { type: 'SET_VARIABLE', variable: nameT.value, value: Number(valT?.value || 0), sourceLine: t.line };
+        }
+        this.consumeSemi(current, tokens, result, nameT.line);
+        return { type: 'SET_VARIABLE', variable: nameT.value, value: 0, sourceLine: t.line };
+      }
+
+      // for (int i = 0; i < 3; i++) { ... }
+      if (t.type === 'keyword' && t.value === 'for') {
+        current++;
+        if (tokens[current]?.value === '(') current++;
+        let count = 0;
+        while (current < tokens.length && tokens[current].value !== ')') {
+          if (tokens[current].type === 'number') {
+            count = Number(tokens[current].value);
+          }
+          current++;
+        }
+        if (tokens[current]?.value === ')') current++;
+
+        if (tokens[current]?.value === '{') {
+          current++;
+          const body: Command[] = [];
+          while (current < tokens.length && tokens[current].value !== '}') {
+            const stmt = parseStatement();
+            if (stmt) body.push(stmt);
+          }
+          if (tokens[current]?.value === '}') current++;
+          return { type: 'REPEAT', times: count, body, sourceLine: t.line };
+        }
+      }
+
+      // if (...) { ... }
+      if (t.type === 'keyword' && t.value === 'if') {
+        current++;
+        if (tokens[current]?.value === '(') current++;
+        
+        // Parse condition
+        let left = '';
+        let op = '';
+        let right = '';
+        
+        
+        if (tokens[current] && tokens[current].value === 'pathClear') {
+            left = 'pathClear';
+            current++;
+            if (tokens[current]?.value === '(') current++;
+            if (tokens[current]?.value === ')') current++;
+        } else if (tokens[current] && tokens[current].value === 'touching') {
+            
+            op = 'TOUCHING';
+            current++;
+            if (tokens[current]?.value === '(') current++;
+            if (tokens[current] && tokens[current].type === 'string') {
+              left = tokens[current].value.replace(/^["']|["']$/g, '');
+              current++;
+            }
+            if (tokens[current]?.value === ',') current++;
+            if (tokens[current] && tokens[current].type === 'string') {
+              right = tokens[current].value.replace(/^["']|["']$/g, '');
+              current++;
+            }
+            if (tokens[current]?.value === ')') current++;
+        } else {
+            if (tokens[current] && tokens[current].value !== ')') left = tokens[current++].value;
+            if (tokens[current] && tokens[current].value !== ')') op = tokens[current++].value;
+            if (tokens[current] && tokens[current].value !== ')') right = tokens[current++].value;
+        }
+
+        while (current < tokens.length && tokens[current].value !== ')') current++;
+        if (tokens[current]?.value === ')') current++;
+
+        const body: Command[] = [];
+        if (tokens[current]?.value === '{') {
+          current++;
+          while (current < tokens.length && tokens[current].value !== '}') {
+            const stmt = parseStatement();
+            if (stmt) body.push(stmt);
+          }
+          if (tokens[current]?.value === '}') current++;
+        }
+
+        const elseBody: Command[] = [];
+        if (current < tokens.length && tokens[current].value === 'else') {
+          current++;
+          if (tokens[current]?.value === '{') {
+            current++;
+            while (current < tokens.length && tokens[current].value !== '}') {
+              const stmt = parseStatement();
+              if (stmt) elseBody.push(stmt);
+            }
+            if (tokens[current]?.value === '}') current++;
+          }
+        }
+        
+        if (left === 'pathClear') {
+          return { type: 'IF_CLEAR', body, elseBody, sourceLine: t.line };
+        } else {
+          return { type: 'IF', condition: { left, operator: op, right }, body, elseBody, sourceLine: t.line };
+        }
+      }
+
+      // identifier (function call or var assignment)
+      if (t.type === 'identifier') {
+        const next = tokens[current + 1];
+        if (next && next.value === '(') {
+          const funcName = t.value;
+          current += 2;
+          
+          const args: string[] = [];
+          while (current < tokens.length && tokens[current].value !== ')') {
+            if (tokens[current].value !== ',') {
+              args.push(tokens[current].value.replace(/^["']|["']$/g, ''));
+            }
+            current++;
+          }
+          if (tokens[current]?.value === ')') current++;
+          this.consumeSemi(current, tokens, result, t.line);
+
+          let numArg0 = 0;
+          if (args[0] && !isNaN(Number(args[0]))) numArg0 = Number(args[0]);
+          
+          if (funcName === 'move') {
+            if (args.length === 3) return { type: 'MOVE_OBJECT', id: args[0], dx: Number(args[1]), dy: Number(args[2]), sourceLine: t.line };
+            return { type: 'MOVE', distance: numArg0 || 1, sourceLine: t.line };
+          }
+          if (funcName === 'turnLeft') return { type: 'TURN_LEFT', angle: numArg0 || 90, sourceLine: t.line };
+          if (funcName === 'turnRight') return { type: 'TURN_RIGHT', angle: numArg0 || 90, sourceLine: t.line };
+          if (funcName === 'penDown') return { type: 'PEN_DOWN', sourceLine: t.line };
+          if (funcName === 'penUp') return { type: 'PEN_UP', sourceLine: t.line };
+          if (funcName === 'say') {
+            if (args.length > 1) return { type: 'SAY', character: args[0], message: args[1], sourceLine: t.line };
+            return { type: 'SAY', message: args[0], sourceLine: t.line };
+          }
+          if (funcName === 'changeScene' || funcName === 'scene') return { type: 'CHANGE_SCENE', scene: args[0], sourceLine: t.line };
+          if (funcName === 'print') return { type: 'PRINT', message: args[0], sourceLine: t.line };
+          if (funcName === 'showScore') {
+             // can pass string or number (variable). If it's a variable, we just pass the raw string and Engine resolves it.
+             return { type: 'SHOW_SCORE', value: args[0], sourceLine: t.line };
+          }
+          if (funcName === 'wait') return { type: 'WAIT', seconds: numArg0 || 1, sourceLine: t.line };
+          if (funcName === 'show') return { type: 'SHOW_OBJECT', id: args[0], sourceLine: t.line };
+          if (funcName === 'hide') return { type: 'HIDE_OBJECT', id: args[0], sourceLine: t.line };
+          
+          result.errors.push(`Line ${t.line}: Unknown function '${funcName}()'`);
+          return null;
+        } 
+        else if (next && next.value === '++') {
+          current += 2;
+          this.consumeSemi(current, tokens, result, t.line);
+          return { type: 'INCREMENT', variable: t.value, sourceLine: t.line };
+        }
+        else if (next && next.value === '+=') {
+          current += 2;
+          const valT = tokens[current++];
+          this.consumeSemi(current, tokens, result, t.line);
+          return { type: 'SET_VARIABLE', variable: t.value, value: Number(valT?.value || 0), sourceLine: t.line }; 
+        }
+        else if (next && next.value === '=') {
+          current += 2;
+          const valT = tokens[current++];
+          this.consumeSemi(current, tokens, result, t.line);
+          return { type: 'SET_VARIABLE', variable: t.value, value: Number(valT?.value || 0), sourceLine: t.line }; 
+        }
+      }
+
+      current++; // Skip unknown
+      return null;
+    };
+
+    while (current < tokens.length) {
+      const stmt = parseStatement();
+      if (stmt) result.commands.push(stmt);
     }
-    return commands;
+
+    return result;
   }
 
-  private tokenize(code: string): Token[] {
-    const tokens: Token[] = [];
-    const lines = code.split('\n');
+  private static consumeSemi(current: number, tokens: any[], result: ParseResult, line: number) {
+    if (tokens[current]?.value === ';') {
+      tokens.splice(current, 1);
+    } else {
+      result.errors.push(`Line ${line}: Missing semicolon`);
+    }
+  }
+
+  private static tokenize(code: string) {
+    const tokens: any[] = [];
+    let line = 1;
+
+    const tokenRegexes = [
+      { type: 'comment', regex: /^\/\/.*/ },
+      { type: 'comment_multi', regex: /^\/\*[\s\S]*?\*\// },
+      { type: 'string', regex: /^"(?:[^"\\]|\\.)*"/ },
+      { type: 'string', regex: /^'(?:[^'\\]|\\.)*'/ },
+      { type: 'keyword', regex: /^(?:if|else|for|while|int)\b/ },
+      { type: 'identifier', regex: /^[a-zA-Z_]\w*\b/ },
+      { type: 'number', regex: /^\d+\.?\d*/ },
+      { type: 'punc', regex: /^(?:\+\+|--|\+=|-=|==|!=|<=|>=|&&|\|\||[{}()\[\];,=<>!+\-*/])/ },
+      { type: 'whitespace', regex: /^\s+/ }
+    ];
+
+    let remaining = code;
     
-    for (let i = 0; i < lines.length; i++) {
-      let line = lines[i];
-      let cursor = 0;
-      const lineNum = i + 1;
-      
-      // Remove comments
-      const commentIdx = line.indexOf('//');
-      if (commentIdx !== -1) line = line.substring(0, commentIdx);
-
-      while (cursor < line.length) {
-        const char = line[cursor];
-        
-        if (/\s/.test(char)) {
-          cursor++;
-          continue;
+    while (remaining.length > 0) {
+      let matched = false;
+      for (const { type, regex } of tokenRegexes) {
+        const m = remaining.match(regex);
+        if (m) {
+          const val = m[0];
+          if (type !== 'whitespace' && type !== 'comment' && type !== 'comment_multi') {
+             tokens.push({ type, value: val, line });
+          }
+          line += (val.match(/\n/g) || []).length;
+          remaining = remaining.substring(val.length);
+          matched = true;
+          break;
         }
-
-        if (/[a-zA-Z_]/.test(char)) {
-          let start = cursor;
-          while (cursor < line.length && /[a-zA-Z0-9_]/.test(line[cursor])) cursor++;
-          tokens.push({ type: 'IDENTIFIER', value: line.substring(start, cursor), line: lineNum });
-          continue;
-        }
-
-        if (/[0-9]/.test(char)) {
-          let start = cursor;
-          while (cursor < line.length && /[0-9]/.test(line[cursor])) cursor++;
-          tokens.push({ type: 'NUMBER', value: line.substring(start, cursor), line: lineNum });
-          continue;
-        }
-
-        if (char === '(') { tokens.push({ type: 'LPAREN', value: '(', line: lineNum }); cursor++; continue; }
-        if (char === ')') { tokens.push({ type: 'RPAREN', value: ')', line: lineNum }); cursor++; continue; }
-        if (char === '{') { tokens.push({ type: 'LBRACE', value: '{', line: lineNum }); cursor++; continue; }
-        if (char === '}') { tokens.push({ type: 'RBRACE', value: '}', line: lineNum }); cursor++; continue; }
-        
-        if (char === '+' && line[cursor+1] === '+') {
-          tokens.push({ type: 'INCREMENT', value: '++', line: lineNum }); cursor += 2; continue;
-        }
-        if (char === '-' && line[cursor+1] === '-') {
-          tokens.push({ type: 'DECREMENT', value: '--', line: lineNum }); cursor += 2; continue;
-        }
-        if (char === '=' && line[cursor+1] === '=') {
-          tokens.push({ type: 'OPERATOR', value: '==', line: lineNum }); cursor += 2; continue;
-        }
-        if (char === '>' && line[cursor+1] === '=') {
-          tokens.push({ type: 'OPERATOR', value: '>=', line: lineNum }); cursor += 2; continue;
-        }
-        if (char === '<' && line[cursor+1] === '=') {
-          tokens.push({ type: 'OPERATOR', value: '<=', line: lineNum }); cursor += 2; continue;
-        }
-        if (char === '>') { tokens.push({ type: 'OPERATOR', value: '>', line: lineNum }); cursor++; continue; }
-        if (char === '<') { tokens.push({ type: 'OPERATOR', value: '<', line: lineNum }); cursor++; continue; }
-        
-        if (char === '=') { tokens.push({ type: 'ASSIGN', value: '=', line: lineNum }); cursor++; continue; }
-
-        throw new ParseError(`Unexpected character '${char}'`, lineNum);
+      }
+      if (!matched) {
+        remaining = remaining.substring(1);
       }
     }
-    tokens.push({ type: 'EOF', value: '', line: lines.length + 1 });
+    
     return tokens;
   }
-
-  private parseStatement(): Command {
-    const token = this.peek();
-    
-    if (token.type === 'IDENTIFIER') {
-      if (token.value === 'repeat') return this.parseRepeat();
-      if (token.value === 'if') return this.parseIf();
-      
-      // Lookahead for function call or assignment/increment
-      const next = this.peek(1);
-      if (next.type === 'LPAREN') return this.parseFunctionCall();
-      if (next.type === 'ASSIGN') return this.parseAssignment();
-      if (next.type === 'INCREMENT' || next.type === 'DECREMENT') return this.parseUpdate();
-      
-      throw new ParseError(`Unexpected identifier '${token.value}'`, token.line);
-    }
-    
-    throw new ParseError(`Unexpected token '${token.value}'`, token.line);
-  }
-
-  private parseFunctionCall(): Command {
-    const name = this.consume('IDENTIFIER').value;
-    this.consume('LPAREN', `Expected '(' after ${name}`);
-    // Support arguments if needed in future (e.g., question("..."))
-    this.consume('RPAREN', `Expected ')' after ${name} arguments. Did you forget it?`);
-    
-    let type = 'UNKNOWN';
-    if (name === 'move') type = 'MOVE';
-    else if (name === 'turnLeft') type = 'TURN_LEFT';
-    else if (name === 'turnRight') type = 'TURN_RIGHT';
-    else if (name === 'collect') type = 'COLLECT';
-    else throw new ParseError(`Unknown command '${name}()'`, this.previous().line);
-
-    return { type, sourceLine: this.previous().line };
-  }
-
-  private parseRepeat(): Command {
-    const line = this.consume('IDENTIFIER').line; // consume 'repeat'
-    this.consume('LPAREN', "Expected '(' after 'repeat'");
-    const timesToken = this.consume('NUMBER', "Expected a number inside repeat()");
-    const times = parseInt(timesToken.value, 10);
-    this.consume('RPAREN', "Expected ')' after repeat number");
-    this.consume('LBRACE', "Expected '{' to start repeat block");
-    
-    const body: Command[] = [];
-    while (!this.check('RBRACE') && !this.isAtEnd()) {
-      body.push(this.parseStatement());
-    }
-    this.consume('RBRACE', "Expected '}' to close repeat block");
-
-    return { type: 'REPEAT', times, body, sourceLine: line };
-  }
-
-  private parseIf(): Command {
-    const line = this.consume('IDENTIFIER').line; // consume 'if'
-    this.consume('LPAREN', "Expected '(' after 'if'");
-    
-    // Parse condition
-    const leftToken = this.consume('IDENTIFIER', "Expected condition variable");
-    let condition = { left: leftToken.value, operator: '', right: '' };
-    
-    if (this.match('OPERATOR')) {
-      condition.operator = this.previous().value;
-      if (this.match('NUMBER')) condition.right = this.previous().value;
-      else if (this.match('IDENTIFIER')) condition.right = this.previous().value;
-      else throw new ParseError("Expected number or variable after operator", leftToken.line);
-    } else {
-      condition.operator = 'TRUTHY';
-    }
-    
-    this.consume('RPAREN', "Expected ')' after condition");
-    this.consume('LBRACE', "Expected '{' to start if block");
-    
-    const body: Command[] = [];
-    while (!this.check('RBRACE') && !this.isAtEnd()) {
-      body.push(this.parseStatement());
-    }
-    this.consume('RBRACE', "Expected '}' to close if block");
-
-    let elseBody: Command[] = [];
-    if (this.match('IDENTIFIER')) {
-      if (this.previous().value === 'else') {
-        this.consume('LBRACE', "Expected '{' after else");
-        while (!this.check('RBRACE') && !this.isAtEnd()) {
-          elseBody.push(this.parseStatement());
-        }
-        this.consume('RBRACE', "Expected '}' to close else block");
-      } else {
-        this.current--; // backtrack
-      }
-    }
-
-    return { type: 'IF', condition, body, elseBody, sourceLine: line };
-  }
-
-  private parseAssignment(): Command {
-    const variable = this.consume('IDENTIFIER').value;
-    const line = this.previous().line;
-    this.consume('ASSIGN');
-    const valueToken = this.consume('NUMBER', "Expected a number to assign");
-    return { type: 'SET_VARIABLE', variable, value: parseInt(valueToken.value, 10), sourceLine: line };
-  }
-
-  private parseUpdate(): Command {
-    const variable = this.consume('IDENTIFIER').value;
-    const line = this.previous().line;
-    if (this.match('INCREMENT')) {
-      return { type: 'INCREMENT', variable, sourceLine: line };
-    }
-    if (this.match('DECREMENT')) {
-      return { type: 'DECREMENT', variable, sourceLine: line };
-    }
-    throw new ParseError("Expected ++ or --", line);
-  }
-
-  // --- Helpers ---
-  private match(type: Token['type']): boolean {
-    if (this.check(type)) {
-      this.advance();
-      return true;
-    }
-    return false;
-  }
-
-  private consume(type: Token['type'], message?: string): Token {
-    if (this.check(type)) return this.advance();
-    throw new ParseError(message || `Expected ${type}`, this.peek().line);
-  }
-
-  private check(type: Token['type']): boolean {
-    if (this.isAtEnd()) return false;
-    return this.peek().type === type;
-  }
-
-  private advance(): Token {
-    if (!this.isAtEnd()) this.current++;
-    return this.previous();
-  }
-
-  private isAtEnd(): boolean {
-    return this.peek().type === 'EOF';
-  }
-
-  private peek(offset = 0): Token {
-    const idx = Math.min(this.current + offset, this.tokens.length - 1);
-    return this.tokens[idx];
-  }
-
-  private previous(): Token {
-    return this.tokens[this.current - 1];
-  }
 }
+

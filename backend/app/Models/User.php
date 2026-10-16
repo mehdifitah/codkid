@@ -23,6 +23,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'age_group',
     ];
 
     /**
@@ -34,6 +36,42 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    /**
+     * Centralized normalization for learner age group.
+     * Maps variations to authoritative 'kid' and 'teen'.
+     * Returns null if missing or invalid.
+     */
+    public static function normalizeAgeGroup(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $lower = strtolower(trim((string) $value));
+        if (in_array($lower, ['kid', 'kids'])) {
+            return 'kid';
+        }
+        if (in_array($lower, ['teen', 'teens'])) {
+            return 'teen';
+        }
+        return null;
+    }
+
+    /**
+     * Accessor for age_group.
+     */
+    public function getAgeGroupAttribute($value): ?string
+    {
+        return self::normalizeAgeGroup($value);
+    }
+
+    /**
+     * Mutator for age_group.
+     */
+    public function setAgeGroupAttribute($value): void
+    {
+        $this->attributes['age_group'] = self::normalizeAgeGroup($value);
+    }
 
     /**
      * Get the attributes that should be cast.

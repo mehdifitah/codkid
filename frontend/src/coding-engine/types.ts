@@ -1,5 +1,15 @@
 export type Direction = 'NORTH' | 'EAST' | 'SOUTH' | 'WEST';
-export type ExecutionStatus = 'READY' | 'RUNNING' | 'SUCCESS' | 'FAILED' | 'ERROR';
+export type ExecutionStatus = 'READY' | 'RUNNING' | 'WAITING' | 'WAITING_FOR_INPUT' | 'SUCCESS' | 'FAILED' | 'ERROR';
+
+export interface GameObject {
+  id: string;
+  type: 'character' | 'coin' | 'star' | 'goal' | 'decoration';
+  x: number;
+  y: number;
+  visible: boolean;
+  color?: string;
+  size?: number;
+}
 
 export interface Position {
   x: number;
@@ -14,6 +24,8 @@ export interface World {
   target: Position;
   obstacles: Position[];
   collectibles?: Position[];
+  objects?: GameObject[];
+  stageBackground?: string;
 }
 
 export interface Command {
@@ -32,6 +44,20 @@ export interface ExecutionState {
   errorMessage?: string;
   friendlyError?: string;
   activeLine?: number;
+  angle?: number;
+  // Drawing state
+  penDown?: boolean;
+  drawnLines?: {x1: number, y1: number, x2: number, y2: number, color: string}[];
+  // Story state
+  speechMessage?: string;
+  speechCharacter?: string;
+  sceneBackground?: string;
+  characters?: { name: string, x: number, y: number, expression?: string }[];
+  activeQuestion?: { text: string, options: string[], variable: string };
+  consoleOutput?: string[];
+  resumeTime?: number;
+  objects?: GameObject[];
+  score?: number;
 }
 
 export type CodeKidEventType = 

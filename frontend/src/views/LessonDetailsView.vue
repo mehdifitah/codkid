@@ -1,191 +1,167 @@
 <template>
-  <div :class="[
-    'min-h-[calc(100vh-4rem)] flex flex-col',
-    theme === 'kids' ? 'bg-sky-50' : 'bg-slate-900 text-slate-100'
-  ]">
-    <div v-if="loading" class="flex-1 flex items-center justify-center">
-      <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-    </div>
-    <div v-else-if="lesson" class="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4 md:px-8 py-8">
-      
-      <!-- Top Navigation & Progress -->
-      <div class="flex items-center justify-between mb-8">
-        <RouterLink to="/learn" class="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+  <div class="h-screen flex flex-col bg-slate-50 relative overflow-hidden" :class="{'bg-slate-950 text-slate-100': theme === 'teen'}">
+    <!-- Header -->
+    <header class="h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 relative z-20 shadow-sm border-b"
+      :class="theme === 'kids' ? 'bg-white border-amber-200 border-b-4' : 'bg-slate-900 border-slate-800'">
+      <div class="flex items-center gap-4">
+        <RouterLink to="/learn" class="flex items-center justify-center w-10 h-10 rounded-full font-bold transition"
+          :class="theme === 'kids' ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-slate-800 text-slate-400 hover:text-white'">
+          &larr;
         </RouterLink>
-        <div class="flex-1 px-8">
-          <div class="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div class="h-full bg-blue-500 transition-all duration-500" :style="{ width: ((currentStep + 1) / steps.length) * 100 + '%' }"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-sm"
+              :class="activeStepBadgeClass">
+              {{ currentBadge }}
+            </span>
+            <h1 class="text-base sm:text-xl font-black truncate max-w-[180px] sm:max-w-md" :class="theme === 'kids' ? 'text-slate-800' : 'text-slate-200'">{{ lesson?.title || 'Lesson' }}</h1>
           </div>
-          <div class="text-center mt-2 text-xs font-bold opacity-60 uppercase tracking-widest">
-            Step {{ currentStep + 1 }} of {{ steps.length }}
-          </div>
+          <p class="text-xs font-bold" :class="theme === 'kids' ? 'text-amber-500' : 'text-teal-500'">STEP {{ currentStep + 1 }} OF {{ steps.length }}</p>
         </div>
-        <div class="w-10"></div> <!-- Spacer -->
       </div>
+    </header>
 
-      <!-- Main Content Card -->
-      <div :class="[
-        'flex-1 rounded-3xl p-6 md:p-10 shadow-xl border-b-[6px] flex flex-col relative overflow-hidden transition-all duration-300',
-        theme === 'kids' ? 'bg-white border-blue-100' : 'bg-slate-800 border-slate-700'
-      ]">
-        
-        <!-- TEXT STEP -->
-        <div v-if="activeStep.type === 'text' || activeStep.type === 'example'" class="flex-1 flex flex-col items-center justify-center text-center max-w-2xl mx-auto w-full animate-fade-in">
-          <div v-if="activeStep.type === 'example'" class="text-6xl mb-6">👀</div>
-          <div v-else class="text-6xl mb-6">💡</div>
-          <h2 :class="['text-3xl md:text-4xl font-black mb-6', theme === 'kids' ? 'text-slate-800' : 'text-slate-100']">
-            {{ activeStep.title }}
-          </h2>
-          <p :class="['text-lg md:text-xl font-medium leading-relaxed', theme === 'kids' ? 'text-slate-600' : 'text-slate-300']">
-            {{ activeStep.body }}
-          </p>
-        </div>
-
-        <!-- MULTIPLE CHOICE -->
-        <div v-else-if="activeStep.interactiveType === 'multiple_choice'" class="flex-1 flex flex-col w-full animate-fade-in">
-          <h3 class="text-2xl font-black mb-8 text-center">{{ activeStep.question }}</h3>
-          <div class="space-y-3 max-w-lg mx-auto w-full">
-            <button v-for="(opt, idx) in activeStep.options" :key="idx"
-              @click="handleAnswer(idx)"
-              :class="[
-                'w-full p-4 rounded-xl font-bold text-left text-lg transition border-2 flex items-center justify-between',
-                theme === 'kids' ? 'bg-slate-50 hover:bg-blue-50 border-slate-200 hover:border-blue-300 text-slate-700' : 'bg-slate-900 hover:bg-slate-700 border-slate-700 hover:border-slate-500 text-slate-200',
-                answeredIndex === idx && isCorrect ? 'bg-green-100 border-green-500 text-green-700' : '',
-                answeredIndex === idx && !isCorrect ? 'bg-red-100 border-red-500 text-red-700' : ''
-              ]">
-              {{ opt }}
-              <span v-if="answeredIndex === idx">{{ isCorrect ? '✅' : '❌' }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- TRUE / FALSE -->
-        <div v-else-if="activeStep.interactiveType === 'true_false'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in">
-          <h3 class="text-2xl md:text-3xl font-black mb-10 text-center max-w-xl">{{ activeStep.question }}</h3>
-          <div class="flex gap-6 w-full max-w-sm">
-            <button @click="handleAnswer(activeStep.correct === true)"
-              class="flex-1 py-8 rounded-2xl bg-green-500 hover:bg-green-400 text-white font-black text-2xl shadow-lg border-b-4 border-green-700 active:translate-y-1 active:border-b-0 transition">
-              TRUE
-            </button>
-            <button @click="handleAnswer(activeStep.correct === false)"
-              class="flex-1 py-8 rounded-2xl bg-red-500 hover:bg-red-400 text-white font-black text-2xl shadow-lg border-b-4 border-red-700 active:translate-y-1 active:border-b-0 transition">
-              FALSE
-            </button>
-          </div>
-        </div>
-
-        <!-- INSTRUCTION ORDERING -->
-        <div v-else-if="activeStep.interactiveType === 'instruction_ordering'" class="flex-1 flex flex-col w-full animate-fade-in">
-          <h3 class="text-xl md:text-2xl font-black mb-2 text-center">{{ activeStep.question }}</h3>
-          <p class="text-center text-sm font-bold opacity-60 mb-6">Click items below to build your answer in order</p>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto w-full">
-            <div>
-              <h4 class="font-bold mb-3 text-slate-500 text-center uppercase text-sm">Options</h4>
-              <div class="space-y-2">
-                <button v-for="(opt, idx) in activeStep.options" :key="'opt'+idx"
-                  v-show="!orderingSelection.includes(idx)"
-                  @click="orderingSelection.push(idx); checkOrdering()"
-                  class="w-full p-4 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold shadow transition border-b-4 border-blue-700 active:translate-y-1 active:border-b-0">
-                  {{ opt }}
-                </button>
-              </div>
-            </div>
-            <div>
-              <h4 class="font-bold mb-3 text-slate-500 text-center uppercase text-sm">Your Answer</h4>
-              <div class="min-h-[200px] border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-2 space-y-2">
-                <button v-for="(sIdx, i) in orderingSelection" :key="'sel'+i"
-                  @click="orderingSelection.splice(i, 1); isCorrect = false"
-                  class="w-full p-4 rounded-xl bg-green-500 hover:bg-red-500 text-white font-bold shadow transition border-b-4 border-green-700 active:translate-y-1 active:border-b-0 group flex justify-between">
-                  <span>{{ i+1 }}. {{ activeStep.options[sIdx] }}</span>
-                  <span class="opacity-0 group-hover:opacity-100">Remove</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- VARIABLE DEMO -->
-        <div v-else-if="activeStep.interactiveType === 'variable_demo'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in">
-          <h3 class="text-2xl font-black mb-8">{{ activeStep.variable }}</h3>
-          <div class="text-8xl font-black mb-8 p-10 bg-slate-100 dark:bg-slate-900 rounded-[3rem] shadow-inner border-4 border-slate-200 dark:border-slate-800 tabular-nums">
-            {{ variableValue }}
-          </div>
-          <button @click="incrementVariable" v-if="!isCorrect"
-            class="px-8 py-4 bg-orange-500 hover:bg-orange-400 text-white text-xl font-black rounded-2xl shadow-lg border-b-4 border-orange-700 active:translate-y-1 active:border-b-0 transition">
-            Collect / Add {{ activeStep.change }}
-          </button>
-          <div v-else class="text-green-500 font-black text-2xl animate-bounce">Got it!</div>
-        </div>
-
-        <!-- PREDICT OUTPUT -->
-        <div v-else-if="activeStep.interactiveType === 'predict_output'" class="flex-1 flex flex-col w-full animate-fade-in">
-          <h3 class="text-2xl font-black mb-6 text-center">{{ activeStep.question }}</h3>
-          <div class="bg-slate-900 text-green-400 font-mono p-6 rounded-2xl mb-8 max-w-lg mx-auto w-full shadow-inner text-sm md:text-base whitespace-pre-wrap">
-            {{ activeStep.code }}
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto w-full">
-            <button v-for="(opt, idx) in activeStep.options" :key="idx"
-              @click="handleAnswer(idx)"
-              :class="['p-4 rounded-xl font-bold border-2 transition', 
-                theme === 'kids' ? 'bg-white border-slate-200 hover:border-blue-400 text-slate-700' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-200',
-                answeredIndex === idx && isCorrect ? 'bg-green-100 border-green-500 text-green-700' : '',
-                answeredIndex === idx && !isCorrect ? 'bg-red-100 border-red-500 text-red-700' : ''
-              ]">
-              {{ opt }}
-              <span v-if="answeredIndex === idx" class="ml-2">{{ isCorrect ? '✅' : '❌' }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- CODE VISUALIZER / MINI BLOCKLY / MOVEMENT DEMO (Fallback generic UI for simplicity in phase 1) -->
-        <div v-else-if="['code_visualizer', 'mini_blockly', 'movement_demo'].includes(activeStep.interactiveType)" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in">
-          <div class="text-6xl mb-6">🧩</div>
-          <h2 class="text-3xl font-black mb-4">Interactive Challenge</h2>
-          <p class="text-lg mb-8 font-medium opacity-80 text-center max-w-md">
-            {{ activeStep.goal || 'Follow the instructions and explore how it works!' }}
-          </p>
-          <div v-if="activeStep.code" class="bg-slate-900 text-green-400 font-mono p-4 rounded-xl mb-6 max-w-lg w-full text-center">
-            {{ activeStep.code }}
-          </div>
-          <button @click="isCorrect = true"
-            class="px-8 py-4 bg-blue-500 text-white font-black rounded-2xl shadow-lg hover:bg-blue-400 active:scale-95 transition">
-            Mark as Understood
-          </button>
-        </div>
-
-        <!-- GAME LINK -->
-        <div v-else-if="activeStep.type === 'game_link'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in">
-          <div class="text-6xl mb-6">🎮</div>
-          <h2 class="text-4xl font-black mb-4">{{ activeStep.title }}</h2>
-          <p class="text-xl mb-10 opacity-80 text-center max-w-lg">{{ activeStep.body }}</p>
-          <RouterLink :to="activeStep.game === 'lab' ? '/code-lab' : `/code-games/${activeStep.game}`"
-            class="px-10 py-5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-2xl font-black rounded-[2rem] shadow-xl hover:scale-105 active:scale-95 transition">
-            Launch {{ activeStep.game === 'lab' ? 'Code Lab' : 'Game' }}
-          </RouterLink>
-        </div>
-
-      </div>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col items-center justify-center relative z-10 overflow-hidden w-full max-w-6xl mx-auto p-3 sm:p-6">
       
+      <!-- Loading State -->
+      <div v-if="loading" class="text-2xl font-bold animate-pulse">Loading Lesson...</div>
+      
+      <!-- Content Area -->
+      <div v-else class="w-full h-full flex flex-col overflow-hidden">
+        
+        <!-- TEXT / EXPLANATION MODE (LEARN) -->
+        <div v-if="activeStep.type === 'text'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in text-center max-w-3xl mx-auto px-4 overflow-y-auto">
+          <div class="text-5xl sm:text-6xl mb-4 sm:mb-6">📚</div>
+          <h2 class="text-2xl sm:text-4xl font-black mb-4 sm:mb-6">{{ activeStep.title }}</h2>
+          <div class="text-base sm:text-xl font-medium leading-relaxed" :class="theme === 'kids' ? 'text-slate-600' : 'text-slate-300'" v-html="activeStep.body"></div>
+        </div>
+        
+        <!-- THINK (Multiple Choice) MODE -->
+        <div v-else-if="activeStep.interactiveType === 'think'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in text-center max-w-3xl mx-auto px-4 overflow-y-auto">
+          <div class="text-5xl sm:text-6xl mb-4 sm:mb-6">🤔</div>
+          <h2 class="text-xl sm:text-3xl font-black mb-6 sm:mb-8">{{ activeStep.question }}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full max-w-2xl">
+            <button v-for="(opt, idx) in activeStep.options" :key="idx"
+              @click="handleAnswer(idx)"
+              :class="['p-4 sm:p-6 rounded-2xl font-black text-base sm:text-lg border-4 transition-all', 
+                theme === 'kids' ? 'bg-white border-slate-200 hover:border-blue-400 text-slate-700 hover:-translate-y-1' : 'bg-slate-800 border-slate-700 hover:border-teal-500 text-slate-200 hover:-translate-y-1',
+                answeredIndex === idx && isCorrect ? 'bg-green-100 border-green-500 text-green-700' : '',
+                answeredIndex === idx && !isCorrect ? 'bg-red-100 border-red-500 text-red-700' : ''
+              ]">
+              {{ opt }}
+              <span v-if="answeredIndex === idx" class="ml-2 block mt-1 text-xl sm:text-2xl">{{ isCorrect ? '✅' : '❌' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SEE / TRY / CHECK MODE (Mini Workspace) -->
+        <div v-else-if="activeStep.interactiveType === 'see' || activeStep.interactiveType === 'try' || activeStep.interactiveType === 'blocks_to_code'" 
+             class="flex-1 flex flex-col lg:flex-row w-full h-full bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-200 dark:border-slate-800 animate-fade-in">
+          
+          <!-- Visual Grid Area -->
+          <div class="h-[40vh] lg:h-full lg:flex-1 shrink-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 relative border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
+            <div class="absolute top-4 left-4 right-4 text-center z-10">
+              <h3 class="font-black text-lg text-slate-800 dark:text-slate-200">{{ activeStep.title || 'Challenge' }}</h3>
+              <p class="font-bold text-sm text-slate-500">{{ activeStep.goal || activeStep.body }}</p>
+            </div>
+            
+            
+            <div v-if="engineState && Object.keys(engineState.variables).length > 0" class="absolute top-16 right-4 bg-white/90 p-3 rounded-xl shadow-lg border-2 border-amber-200 z-40 text-center">
+              <div v-for="(val, key) in engineState.variables" :key="key" class="font-black text-xl text-slate-800">
+                <span class="text-amber-500">{{ key }}:</span> {{ val }}
+              </div>
+            </div>
+            
+            <!-- The Grid -->
+            <div v-if="world"
+              class="grid shadow-xl relative mt-8 transition-all"
+              :class="theme === 'kids' ? 'gap-1.5 bg-white p-3 rounded-3xl border-4 border-amber-200 shadow-amber-900/10' : 'gap-[1px] bg-slate-800 p-[1px] rounded-2xl border border-slate-700'"
+              :style="{ gridTemplateColumns: `repeat(${world.width}, minmax(0, 1fr))` }">
+              
+              <div v-for="y in world.height" :key="'row'+y" class="contents">
+                <div v-for="x in world.width" :key="`cell-${x-1}-${y-1}`" 
+                     class="flex items-center justify-center text-2xl relative transition-colors duration-300"
+                     :class="[
+                       theme === 'kids' ? 'w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-amber-50 border-b-4 border-amber-100' : 'w-10 h-10 sm:w-14 sm:h-14 bg-slate-900/50'
+                     ]">
+                  
+                  <!-- Target Flag -->
+                  <div v-if="world.target.x === x-1 && world.target.y === y-1" class="absolute inset-0 flex items-center justify-center text-3xl">🏁</div>
+
+                  <!-- Obstacle -->
+                  <div v-if="world.obstacles.find((o: any) => o.x === x-1 && o.y === y-1)" class="absolute inset-0 bg-red-500 rounded-lg flex items-center justify-center opacity-80 border-2 border-red-700">🧱</div>
+
+                  <!-- Player -->
+                  <div v-if="engineState?.position.x === x-1 && engineState?.position.y === y-1"
+                       class="absolute transition-transform duration-300 z-30 drop-shadow-lg"
+                       :style="{ transform: getRotation(engineState.direction) }">
+                    <span v-if="theme === 'kids'">🤖</span>
+                    <span v-else class="text-teal-400 text-3xl">▲</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Controls Overlay for SEE mode -->
+            <div v-if="activeStep.interactiveType === 'see'" class="absolute bottom-4 flex justify-center w-full z-20">
+              <button @click="runAutoDemo" :disabled="engineState?.status === 'RUNNING'"
+                class="px-8 py-3 bg-blue-500 text-white font-black rounded-xl shadow-lg hover:bg-blue-400 active:scale-95 transition disabled:opacity-50">
+                ▶ Run Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Blockly / Editor Area -->
+          <div v-if="activeStep.interactiveType === 'try'" class="flex-1 relative flex flex-col bg-white dark:bg-[#1e1e1e]">
+            <div ref="blocklyDiv" class="flex-1 blockly-custom-theme"></div>
+            
+            <div class="p-4 bg-slate-100 dark:bg-slate-900 border-t dark:border-slate-800 flex gap-4">
+              <button @click="runUserCode" :disabled="engineState?.status === 'RUNNING'" class="flex-1 py-3 bg-green-500 text-white font-black rounded-xl shadow-lg hover:bg-green-400 active:scale-95 transition">
+                ▶ Execute Code
+              </button>
+              <button @click="resetEngine" class="px-6 py-3 bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-300 font-bold rounded-xl shadow hover:bg-slate-400 transition">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Blocks to Code Split Area -->
+          <div v-if="activeStep.interactiveType === 'blocks_to_code'" class="flex-[1.5] relative flex flex-col lg:flex-row bg-white dark:bg-[#1e1e1e]">
+            <div class="flex-1 flex flex-col border-r dark:border-slate-700">
+               <div ref="blocklyDiv" class="flex-1 blockly-custom-theme min-h-[200px]"></div>
+            </div>
+            <div class="flex-1 bg-slate-950 p-6 flex flex-col">
+               <h3 class="text-slate-400 font-mono text-sm mb-4 border-b border-slate-800 pb-2">Generated Code (C++ / JS syntax)</h3>
+               <pre class="text-teal-400 font-mono text-lg whitespace-pre-wrap flex-1 overflow-auto">{{ generatedCode }}</pre>
+               <button @click="runUserCode" :disabled="engineState?.status === 'RUNNING'" class="w-full py-3 bg-green-500 text-white font-black rounded-xl shadow-lg hover:bg-green-400 active:scale-95 transition mt-4">
+                 ▶ Execute Code
+               </button>
+            </div>
+          </div>
+          
+        </div>
+
+      </div>
+
       <!-- Bottom Controls -->
-      <div class="mt-8 flex justify-between items-center">
+      <div class="mt-8 flex justify-between items-center w-full mt-auto shrink-0 z-20 pb-4">
         <button @click="prevStep" :disabled="currentStep === 0"
           class="px-6 py-3 rounded-xl font-bold transition flex items-center gap-2 bg-slate-200 text-slate-600 hover:bg-slate-300 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
-          <span>←</span> Back
+          <span>&larr;</span> Back
         </button>
         
         <div class="flex-1"></div>
         
         <!-- Feedback indicator -->
-        <div v-if="showFeedback" class="absolute left-1/2 -translate-x-1/2 -mt-16 bg-white dark:bg-slate-800 px-6 py-3 rounded-full shadow-2xl font-black text-lg animate-bounce border-2" :class="isCorrect ? 'text-green-500 border-green-500' : 'text-red-500 border-red-500'">
-          {{ isCorrect ? 'Great Job!' : 'Try Again!' }}
+        <div v-if="showFeedback" class="absolute left-1/2 -translate-x-1/2 -mt-16 bg-white dark:bg-slate-800 px-6 py-3 rounded-full shadow-2xl font-black text-lg animate-bounce border-4" :class="isCorrect ? 'text-green-500 border-green-500' : 'text-red-500 border-red-500'">
+          {{ isCorrect ? 'Awesome Job! ✅' : 'Try Again! ❌' }}
         </div>
 
         <button v-if="currentStep < steps.length - 1" @click="nextStep" :disabled="!canProceed"
           class="px-8 py-3 rounded-xl font-black text-white transition flex items-center gap-2 disabled:opacity-50 disabled:grayscale"
           :class="canProceed ? 'bg-blue-500 hover:bg-blue-400 shadow-lg shadow-blue-500/30 active:translate-y-1' : 'bg-slate-400'">
-          Next Step <span>→</span>
+          Next Step <span>&rarr;</span>
         </button>
         
         <button v-else @click="finishLesson" :disabled="finishing || !canProceed"
@@ -199,11 +175,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import confetti from 'canvas-confetti'
+
+// Blockly & Engine
+import * as Blockly from 'blockly/core'
+import 'blockly/blocks'
+import * as En from 'blockly/msg/en'
+import { defineBlocks } from '../coding-engine/blocks'
+import { BlockParser } from '../coding-engine/BlockParser'
+import { ExecutionEngine } from '../coding-engine/ExecutionEngine'
+import type { World, ExecutionState } from '../coding-engine/types'
+
+Blockly.setLocale(En)
 
 const route = useRoute()
 const router = useRouter()
@@ -226,57 +213,213 @@ const steps = computed(() => {
 const currentStep = ref(0)
 const activeStep = computed(() => steps.value[currentStep.value] || {})
 
-// Interactive states
+const currentBadge = computed(() => {
+  if (showFeedback.value) return 'CHECK'
+  if (activeStep.value.badge) return activeStep.value.badge
+  if (activeStep.value.type === 'text') return 'LEARN'
+  if (activeStep.value.interactiveType === 'see') return 'SEE'
+  if (activeStep.value.interactiveType === 'think') return 'THINK'
+  if (activeStep.value.interactiveType === 'try' || activeStep.value.interactiveType === 'blocks_to_code') return 'TRY'
+  return 'LEARN'
+})
+
+const activeStepBadgeClass = computed(() => {
+  const b = currentBadge.value
+  if (b === 'LEARN') return 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300'
+  if (b === 'SEE') return 'bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300'
+  if (b === 'THINK') return 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
+  if (b === 'TRY') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300'
+  if (b === 'CHECK') return 'bg-green-500 text-white animate-pulse'
+  return 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+})
+
+// Interaction States
 const isCorrect = ref(false)
 const answeredIndex = ref(-1)
 const showFeedback = ref(false)
-const orderingSelection = ref<number[]>([])
-const variableValue = ref(0)
+const userThinkAnswer = ref<number | null>(null)
+const userTryCommands = ref<any[] | null>(null)
 
-// Computed flag to allow Next
+// Blockly & Engine States
+const blocklyDiv = ref<HTMLElement | null>(null)
+let workspace: Blockly.WorkspaceSvg | null = null
+const world = ref<World | null>(null)
+let engine: ExecutionEngine | null = null
+const engineState = ref<ExecutionState | null>(null)
+const generatedCode = ref('')
+
 const canProceed = computed(() => {
-  if (activeStep.value.type === 'text' || activeStep.value.type === 'example' || activeStep.value.type === 'game_link') return true
+  if (activeStep.value.type === 'text') return true
   return isCorrect.value
 })
 
 const triggerFeedback = (correct: boolean) => {
   isCorrect.value = correct
   showFeedback.value = true
-  setTimeout(() => showFeedback.value = false, 2000)
+  setTimeout(() => showFeedback.value = false, 2500)
 }
 
-const handleAnswer = (idx: number | boolean) => {
-  if (typeof idx === 'number') {
-    answeredIndex.value = idx
-    triggerFeedback(idx === activeStep.value.correct)
+const handleAnswer = (idx: number) => {
+  answeredIndex.value = idx
+  userThinkAnswer.value = idx
+  triggerFeedback(idx === activeStep.value.correct)
+}
+
+// Engine Utils
+const getRotation = (dir: string | undefined) => {
+  if (!dir) return 'rotate(0deg)'
+  if (theme.value === 'teen') {
+    switch (dir) {
+      case 'NORTH': return 'rotate(0deg)'
+      case 'SOUTH': return 'rotate(180deg)'
+      case 'EAST': return 'rotate(90deg)'
+      case 'WEST': return 'rotate(-90deg)'
+      default: return 'rotate(0deg)'
+    }
   } else {
-    // For true/false
-    triggerFeedback(idx)
+    switch (dir) {
+      case 'NORTH': return 'rotate(-90deg)'
+      case 'SOUTH': return 'rotate(90deg)'
+      case 'EAST': return 'rotate(0deg)'
+      case 'WEST': return 'scaleX(-1)'
+      default: return 'rotate(0deg)'
+    }
   }
 }
 
-const checkOrdering = () => {
-  if (orderingSelection.value.length === activeStep.value.options.length) {
-    const correct = activeStep.value.correctOrder
-    const isWin = orderingSelection.value.every((val, idx) => val === correct[idx])
-    triggerFeedback(isWin)
+const setupEngineAndBlockly = () => {
+  if (workspace) {
+    workspace.dispose()
+    workspace = null
+  }
+  
+  if (activeStep.value.world) {
+    world.value = JSON.parse(JSON.stringify(activeStep.value.world))
+    engine = new ExecutionEngine(world.value!)
+    engineState.value = JSON.parse(JSON.stringify(engine.currentState))
+  }
+
+  if ((activeStep.value.interactiveType === 'try' || activeStep.value.interactiveType === 'blocks_to_code') && blocklyDiv.value) {
+    defineBlocks()
+    
+    // Build toolbox based on allowed blocks
+    const allowed = activeStep.value.allowedBlocks || ['codekid_move']
+    let toolboxXml = `<xml xmlns="https://developers.google.com/blockly/xml" id="toolbox" style="display: none"><category name="Blocks" colour="230">`
+    allowed.forEach((b: string) => {
+      toolboxXml += `<block type="${b}"></block>`
+    })
+    toolboxXml += `</category></xml>`
+
+    workspace = Blockly.inject(blocklyDiv.value, {
+      toolbox: toolboxXml,
+      grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
+      trashcan: true,
+      move: { scrollbars: true, drag: true, wheel: false },
+    })
+
+    if (activeStep.value.initialBlocks) {
+       Blockly.serialization.workspaces.load(Blockly.Xml.textToDom(activeStep.value.initialBlocks), workspace)
+    }
+
+    if (activeStep.value.interactiveType === 'blocks_to_code') {
+      workspace.addChangeListener(() => {
+         updateGeneratedCode()
+      })
+      updateGeneratedCode()
+    }
   }
 }
 
-const incrementVariable = () => {
-  variableValue.value += activeStep.value.change
-  if (variableValue.value === (activeStep.value.initial + activeStep.value.change)) {
-    isCorrect.value = true
-    triggerFeedback(true)
+const updateGeneratedCode = () => {
+  if (!workspace) return
+  const commands = BlockParser.parseWorkspace(workspace)
+  
+  // Very simplistic pseudo-code generator for teen "blocks to code" lesson
+  let code = ""
+  let indent = 0
+  const addCode = (line: string) => { code += "  ".repeat(indent) + line + "\n" }
+  
+  const gen = (cmds: any[]) => {
+    cmds.forEach(c => {
+      if (c.type === 'MOVE') addCode("move();")
+      if (c.type === 'TURN_LEFT') addCode("turnLeft();")
+      if (c.type === 'TURN_RIGHT') addCode("turnRight();")
+      if (c.type === 'REPEAT') {
+        addCode(`for (int i = 0; i < ${c.times}; i++) {`)
+        indent++
+        gen(c.body)
+        indent--
+        addCode(`}`)
+      }
+      if (c.type === 'IF_CLEAR') {
+        addCode(`if (pathIsClear()) {`)
+        indent++
+        gen(c.body)
+        indent--
+        addCode(`}`)
+      }
+    })
+  }
+  gen(commands)
+  generatedCode.value = code || "// Drag blocks to see code!"
+}
+
+const resetEngine = () => {
+  if (engine) {
+    engine.reset()
+    engineState.value = JSON.parse(JSON.stringify(engine.currentState))
   }
 }
 
-// Reset interactive states when step changes
+const runAutoDemo = () => {
+  if (!engine) return
+  resetEngine()
+  
+  // The predefined commands from JSON
+  engine.loadProgram(activeStep.value.commands || [])
+  
+  const step = () => {
+    engine!.step()
+    engineState.value = JSON.parse(JSON.stringify(engine!.currentState))
+    if (engineState.value.status === 'RUNNING') {
+      setTimeout(step, 400)
+    } else {
+      triggerFeedback(true) // Auto correct when demo finishes
+    }
+  }
+  step()
+}
+
+const runUserCode = () => {
+  if (!workspace || !engine) return
+  resetEngine()
+  
+  const commands = BlockParser.parseWorkspace(workspace)
+  engine.loadProgram(commands)
+  
+  const step = () => {
+    engine!.step()
+    engineState.value = JSON.parse(JSON.stringify(engine!.currentState))
+    
+    if (engineState.value.status === 'RUNNING') {
+      setTimeout(step, 300)
+    } else if (engineState.value.status === 'SUCCESS') {
+      userTryCommands.value = commands
+      triggerFeedback(true)
+    } else {
+      triggerFeedback(false)
+    }
+  }
+  step()
+}
+
+// Watch step change to setup interactive
 watch(currentStep, () => {
   isCorrect.value = false
   answeredIndex.value = -1
-  orderingSelection.value = []
-  variableValue.value = activeStep.value.initial || 0
+  nextTick(() => {
+    setupEngineAndBlockly()
+  })
 })
 
 const nextStep = () => {
@@ -288,8 +431,7 @@ const nextStep = () => {
 const prevStep = () => {
   if (currentStep.value > 0) {
     currentStep.value--
-    // Automatically allow proceeding backward
-    isCorrect.value = true 
+    isCorrect.value = true // Previously solved
   }
 }
 
@@ -298,8 +440,17 @@ const finishLesson = async () => {
   finishing.value = true
   confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } })
   
+  if (!userTryCommands.value && workspace) {
+    try {
+      userTryCommands.value = BlockParser.parseWorkspace(workspace)
+    } catch {}
+  }
+
   try {
-    await api.post(`/lessons/${lesson.value.id}/complete`)
+    await api.post(`/lessons/${lesson.value.id}/complete`, {
+      think_answer: userThinkAnswer.value,
+      try_commands: userTryCommands.value
+    })
     setTimeout(() => {
       router.push('/learn')
     }, 2000)
@@ -313,14 +464,18 @@ onMounted(async () => {
   try {
     const { data } = await api.get(`/lessons/${route.params.lessonId}`)
     lesson.value = data
-    if (activeStep.value.interactiveType === 'variable_demo') {
-      variableValue.value = activeStep.value.initial
-    }
+    nextTick(() => {
+      setupEngineAndBlockly()
+    })
   } catch(e) {
     console.error(e)
   } finally {
     loading.value = false
   }
+})
+
+onBeforeUnmount(() => {
+  if (workspace) workspace.dispose()
 })
 </script>
 
@@ -333,4 +488,3 @@ onMounted(async () => {
   to { opacity: 1; transform: translateY(0); }
 }
 </style>
-

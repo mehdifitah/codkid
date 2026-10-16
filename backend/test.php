@@ -1,8 +1,7 @@
 <?php
-require 'vendor/autoload.php';
-$app = require_once 'bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
-$kernel->bootstrap();
-
-$challenge = App\Models\Challenge::find(2);
-echo json_encode($challenge);
+try {
+    $p = App\Models\Project::create(['user_id'=>5, 'title'=>'Test', 'description'=>'Desc', 'project_type'=>'maze', 'is_public'=>false]);
+    echo 'Success: ' . $p->id;
+} catch(\Exception $e) {
+    echo 'Error: ' . $e->getMessage();
+}

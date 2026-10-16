@@ -4,15 +4,21 @@
     theme === 'kids' ? 'bg-sky-50' : 'bg-slate-900 text-slate-100'
   ]">
     <div class="mb-10 text-center">
-      <h1 :class="['text-4xl font-black mb-3 tracking-tight', theme === 'kids' ? 'text-blue-600' : 'text-slate-100']">
+      <div class="inline-block mb-3">
+        <span class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-sm"
+          :class="auth.ageGroup === 'teen' ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40' : 'bg-amber-100 text-amber-800 border border-amber-200'">
+          {{ auth.ageGroup === 'teen' ? 'Teen Track (Ages 11–14) — 16 Levels' : 'Kid Track (Ages 7–10) — 12 Levels' }}
+        </span>
+      </div>
+      <h1 :class="['text-3xl sm:text-4xl font-black mb-3 tracking-tight', theme === 'kids' ? 'text-blue-600' : 'text-slate-100']">
         {{ $t('learning_path') || 'Learning Path' }}
       </h1>
-      <p :class="['text-lg font-medium', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">
+      <p :class="['text-base sm:text-lg font-medium px-4', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">
         {{ $t('follow_levels') || 'Follow the levels to master coding!' }}
       </p>
       
       <div class="mt-4 inline-flex items-center px-4 py-2 rounded-full font-bold text-sm bg-white dark:bg-slate-800 shadow">
-        ⭐ {{ $t("completed_count") }}: {{ completedIds.length }} / 28
+        ⭐ {{ $t("completed_count") || 'Completed' }}: {{ completedIds.length }} / {{ totalLessons }}
       </div>
     </div>
 
@@ -25,28 +31,34 @@
         
         <!-- Level Header -->
         <div :class="[
-          'flex flex-col md:flex-row justify-between items-center p-6 rounded-t-3xl border-b-4',
+          'flex flex-col md:flex-row justify-between items-start md:items-center p-6 rounded-t-3xl border-b-4 gap-4',
           theme === 'kids' ? 'bg-white border-blue-100' : 'bg-slate-800 border-slate-700'
         ]">
-          <div class="flex items-center gap-4 mb-4 md:mb-0">
+          <div class="flex items-center gap-4">
             <div :class="[
-              'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shadow-inner',
+              'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-black shadow-inner shrink-0',
               idx === 0 ? 'bg-green-100 text-green-500' : (idx === 1 ? 'bg-orange-100 text-orange-500' : 'bg-purple-100 text-purple-500')
             ]">{{ idx + 1 }}</div>
             <div>
-              <h2 :class="['text-2xl font-black', theme === 'kids' ? 'text-slate-800' : 'text-slate-100']">{{ level.name }}</h2>
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded tracking-wide"
+                  :class="level.difficulty === 'easy' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : (level.difficulty === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300')">
+                  {{ level.difficulty }}
+                </span>
+              </div>
+              <h2 :class="['text-xl sm:text-2xl font-black', theme === 'kids' ? 'text-slate-800' : 'text-slate-100']">{{ level.name }}</h2>
               <p :class="['text-sm font-medium', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">{{ level.description }}</p>
             </div>
           </div>
           
-          <div class="flex flex-col items-end">
+          <div class="flex flex-col items-start md:items-end w-full md:w-auto">
             <span class="text-sm font-bold mb-1 opacity-70">Progress</span>
-            <div class="flex gap-1">
+            <div class="flex gap-1 flex-wrap">
               <div v-for="l in level.lessons" :key="'dot-'+l.id" 
                 :class="['w-4 h-4 rounded-full', isCompleted(l.id) ? 'bg-green-500' : (theme === 'kids' ? 'bg-slate-200' : 'bg-slate-700')]">
               </div>
             </div>
-            <span class="text-xs font-bold mt-1">{{ getLevelProgress(level) }} / {{ level.lessons.length }} Completed</span>
+            <span class="text-xs font-bold mt-1">{{ getLevelProgress(level) }} / {{ level.lessons?.length || 0 }} Completed</span>
           </div>
         </div>
         
@@ -111,8 +123,9 @@ const levels = ref<any[]>([])
 const completedIds = ref<number[]>([])
 const loading = ref(true)
 
+const totalLessons = computed(() => levels.value.reduce((acc, l) => acc + (l.lessons?.length || 0), 0))
 const isCompleted = (id: number) => completedIds.value.includes(id)
-const getLevelProgress = (level: any) => level.lessons.filter((l:any) => isCompleted(l.id)).length
+const getLevelProgress = (level: any) => (level.lessons || []).filter((l:any) => isCompleted(l.id)).length
 
 onMounted(async () => {
   try {

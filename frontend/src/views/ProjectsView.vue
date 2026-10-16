@@ -25,6 +25,9 @@
       </div>
 
       <div>
+                <div v-if="errorMsg" class="mb-4 p-4 bg-red-100 text-red-700 font-bold rounded-2xl border-2 border-red-200">
+          {{ errorMsg }}
+        </div>
         <h2 class="text-2xl font-black text-gray-800 mb-4">My Saved Projects</h2>
         <div v-if="loading" class="text-teal-500 font-bold">Loading...</div>
         <div v-else-if="myProjects.length === 0" class="text-gray-400 font-bold bg-gray-50 p-6 rounded-3xl border-4 border-dashed border-gray-200 text-center">
@@ -33,10 +36,15 @@
         <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div v-for="proj in myProjects" :key="proj.id" class="bg-amber-100 rounded-[2rem] p-6 shadow-xl shadow-amber-900/5 border-b-[6px] border-amber-200">
             <h3 class="text-xl font-black text-amber-900">{{ proj.title }}</h3>
-            <p class="text-sm font-bold text-amber-700 mb-4">{{ proj.description || 'Custom Project' }}</p>
-            <RouterLink :to="`/projects/${proj.id}`" class="block text-center w-full py-3 bg-amber-500 text-white font-black rounded-xl border-b-[4px] border-amber-700 hover:bg-amber-400 active:border-b-0 active:translate-y-1 transition-all">
-              Open
-            </RouterLink>
+            <p class="text-sm font-bold text-amber-700 mb-4">{{ proj.description || 'Custom Project' }} ({{ proj.project_type || 'free' }})</p>
+            <div class="flex gap-2">
+              <RouterLink :to="`/projects/${proj.id}`" class="block text-center flex-1 py-3 bg-amber-500 text-white font-black rounded-xl border-b-[4px] border-amber-700 hover:bg-amber-400 active:border-b-0 active:translate-y-1 transition-all">
+                Open
+              </RouterLink>
+              <button @click="deleteProject(proj.id)" class="py-3 px-4 bg-red-500 text-white font-black rounded-xl border-b-[4px] border-red-700 hover:bg-red-400 active:border-b-0 active:translate-y-1 transition-all">
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -70,6 +78,9 @@
       </div>
 
       <div>
+                <div v-if="errorMsg" class="mb-4 p-4 bg-red-900/50 text-red-400 font-bold rounded-xl border border-red-800/50">
+          {{ errorMsg }}
+        </div>
         <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">My Repositories</h2>
         <div v-if="loading" class="text-slate-500 text-sm font-mono animate-pulse">Fetching repositories...</div>
         <div v-else-if="myProjects.length === 0" class="text-slate-600 text-sm font-medium p-6 border border-dashed border-slate-700 rounded-xl text-center">
@@ -81,9 +92,14 @@
               <h3 class="text-md font-bold text-slate-200">{{ proj.title }}</h3>
               <p class="text-xs text-slate-500">{{ proj.description || 'Custom Build' }}</p>
             </div>
-            <RouterLink :to="`/projects/${proj.id}`" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition">
-              Open Workspace
-            </RouterLink>
+            <div class="flex gap-2">
+              <RouterLink :to="`/projects/${proj.id}`" class="px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition text-center flex-1">
+                Open Workspace
+              </RouterLink>
+              <button @click="deleteProject(proj.id)" class="px-3 sm:px-4 py-2 bg-red-900/50 hover:bg-red-800 text-red-300 text-xs font-bold rounded-lg border border-red-900/50 transition">
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -103,6 +119,7 @@ const router = useRouter()
 
 const myProjects = ref<any[]>([])
 const loading = ref(true)
+const errorMsg = ref('')
 
 const templates = [
   { id: 'maze', title: 'Maze Builder', description: 'Design your own complex maze using blocks.', icon: '🧩' },
@@ -126,13 +143,26 @@ const fetchProjects = async () => {
 
 const createProject = async (template: any) => {
   try {
+    errorMsg.value = ''
     const { data } = await api.post('/projects', {
       title: template.title,
-      description: template.description
+      description: template.description,
+      project_type: template.id
     })
     router.push(`/projects/${data.id}`)
   } catch (e) {
-    console.error("Failed to create project")
+    console.error("Failed to create project", e)
+    errorMsg.value = "Could not create your project. Please try again."
   }
 }
+const deleteProject = async (id: number) => {
+  if (!confirm('Are you sure you want to delete this project?')) return
+  try {
+    await api.delete(`/projects/${id}`)
+    myProjects.value = myProjects.value.filter(p => p.id !== id)
+  } catch(e) {
+    errorMsg.value = "Could not delete the project."
+  }
+}
+
 </script>

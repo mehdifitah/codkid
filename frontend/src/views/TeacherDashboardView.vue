@@ -36,9 +36,9 @@
               <td class="p-4">
                 <span :class="[
                   'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest',
-                  student.age_group === 'kids' ? 'bg-sky-100 text-sky-700' : 'bg-slate-800 text-slate-300'
+                  (student.age_group === 'kid' || student.age_group === 'kids') ? 'bg-sky-100 text-sky-700' : 'bg-slate-800 text-slate-300'
                 ]">
-                  {{ student.age_group }}
+                  {{ (student.age_group === 'teen' || student.age_group === 'teens') ? 'Teen' : 'Kid' }}
                 </span>
               </td>
               <td class="p-4 font-mono font-bold text-indigo-600">{{ student.progress?.xp || 0 }}</td>

@@ -25,9 +25,24 @@ class ProgressController extends Controller
             $progress->completed_lesson_ids = json_decode($progress->completed_lesson_ids, true) ?? [];
         }
         
-        $level = $progress && $progress->current_level_id 
-             ? DB::table('levels')->where('id', $progress->current_level_id)->first()
-             : DB::table('levels')->orderBy('order')->first();
+        $ageGroup = \App\Models\User::normalizeAgeGroup($request->user()->age_group);
+        $level = null;
+        if ($progress && $progress->current_level_id) {
+            $level = DB::table('levels')->where('id', $progress->current_level_id)->first();
+            if ($level && $ageGroup && !empty($level->age_group)) {
+                $lvlAge = \App\Models\User::normalizeAgeGroup($level->age_group);
+                if ($lvlAge !== $ageGroup) {
+                    $level = null;
+                }
+            }
+        }
+        if (!$level) {
+            $query = DB::table('levels');
+            if ($ageGroup) {
+                $query->whereIn('age_group', [$ageGroup, $ageGroup . 's']);
+            }
+            $level = $query->orderBy('order')->first();
+        }
 
         // Extra stats for Phase 8
         $totalAttempts = DB::table('challenge_attempts')->where('user_id', $userId)->count();

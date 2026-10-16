@@ -131,7 +131,35 @@ const messages = {
     play: 'PLAY',
     current: 'Current',
     play_and_learn: 'Play & Learn',
-    'Level 1: Programming Foundations': 'Level 1: Programming Foundations'
+    'Level 1: Programming Foundations': 'Level 1: Programming Foundations',
+    profile: 'Profile',
+    profile_info: 'Profile Information',
+    account_details: 'Account Details',
+    member_since: 'Member Since',
+    role: 'Role',
+    student: 'Student',
+    teacher: 'Educator',
+    admin: 'Administrator',
+    close: 'Close',
+    sign_in: 'Sign In',
+    continue_adventure: 'Continue your adventure',
+    signing_in: 'Signing in...',
+    log_in: 'Log In',
+    need_account: 'Need an account?',
+    create_one: 'Create one',
+    create_account: 'Create Account',
+    setup_profile: 'Set up your profile to start coding',
+    full_name: 'Full Name',
+    creating: 'Creating account...',
+    launch: 'Launch Adventure 🚀',
+    system_ready: 'System Ready',
+    challenges: 'Challenges',
+    overview: 'Overview',
+    users: 'Users',
+    terminate_session: 'Terminate Session',
+    sign_out: 'Sign Out',
+    complete: 'Complete',
+    skip: 'Skip'
   },
   ar: {
     welcome: 'مرحباً',
@@ -263,14 +291,42 @@ const messages = {
     play: 'العب',
     current: 'الحالي',
     play_and_learn: 'العب وتعلم',
-    'Level 1: Programming Foundations': 'المستوى 1: أساسيات البرمجة'
+    'Level 1: Programming Foundations': 'المستوى 1: أساسيات البرمجة',
+    profile: 'الملف الشخصي',
+    profile_info: 'معلومات الملف الشخصي',
+    account_details: 'تفاصيل الحساب',
+    member_since: 'تاريخ الانضمام',
+    role: 'الدور',
+    student: 'طالب',
+    teacher: 'معلم',
+    admin: 'مسؤول',
+    close: 'إغلاق',
+    sign_in: 'تسجيل الدخول',
+    continue_adventure: 'تابع مغامرتك البرمجية',
+    signing_in: 'جاري تسجيل الدخول...',
+    log_in: 'تسجيل الدخول',
+    need_account: 'ليس لديك حساب؟',
+    create_one: 'إنشاء حساب جديد',
+    create_account: 'إنشاء حساب',
+    setup_profile: 'قم بإعداد ملفك الشخصي للبدء في البرمجة',
+    full_name: 'الاسم الكامل',
+    creating: 'جاري إنشاء الحساب...',
+    launch: 'انطلق في المغامرة 🚀',
+    system_ready: 'النظام جاهز',
+    challenges: 'التحديات',
+    overview: 'نظرة عامة',
+    users: 'المستخدمون',
+    terminate_session: 'إنهاء الجلسة',
+    sign_out: 'تسجيل الخروج',
+    complete: 'اكتمل',
+    skip: 'تخطي'
   }
 }
 
 export const i18n = createI18n({
   legacy: false,
   globalInjection: true,
-  locale: localStorage.getItem('codkid_lang') || 'en',
+  locale: (typeof localStorage !== 'undefined' ? localStorage.getItem('codkid_lang') : null) || 'en',
   fallbackLocale: 'en',
   messages,
 })
@@ -279,8 +335,12 @@ export function setLanguage(lang: 'en' | 'ar') {
   i18n.global.locale.value = lang
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   document.documentElement.lang = lang
-  localStorage.setItem('codkid_lang', lang)
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('codkid_lang', lang)
+  }
 }
 
 // Initialize on load
-setLanguage((localStorage.getItem('codkid_lang') as 'en' | 'ar') || 'en')
+if (typeof localStorage !== 'undefined') {
+  setLanguage((localStorage.getItem('codkid_lang') as 'en' | 'ar') || 'en')
+}

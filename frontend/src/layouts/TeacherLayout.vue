@@ -15,12 +15,12 @@
       </nav>
 
       <div class="p-4 border-t border-slate-800">
-        <div class="flex items-center mb-4 px-2">
-          <div class="h-8 w-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-inner ltr:mr-3 rtl:ml-3">
+        <div @click="isProfileOpen = true" class="flex items-center mb-4 px-2 cursor-pointer hover:bg-slate-800/80 p-2 rounded-xl transition-all active:scale-95 group" title="View Profile">
+          <div class="h-8 w-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-inner ltr:mr-3 rtl:ml-3 group-hover:ring-2 ring-indigo-400">
             {{ auth.user?.name.charAt(0).toUpperCase() || 'T' }}
           </div>
           <div>
-            <div class="text-sm font-bold text-white">{{ auth.user?.name }}</div>
+            <div class="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">{{ auth.user?.name }}</div>
             <div class="text-xs text-slate-500 uppercase tracking-widest">{{ auth.user?.role }}</div>
           </div>
         </div>
@@ -40,7 +40,10 @@
     <!-- Mobile Header -->
     <div class="md:hidden absolute top-0 left-0 right-0 h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-50">
       <span class="text-lg font-black text-white tracking-tight">CodeKid <span class="text-indigo-400 font-normal">Educator</span></span>
-      <div class="flex space-x-2 rtl:space-x-reverse">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <button @click="isProfileOpen = true" class="h-8 w-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs shadow-inner active:scale-90 transition-transform">
+          {{ auth.user?.name.charAt(0).toUpperCase() || 'T' }}
+        </button>
         <select v-model="locale" @change="changeLanguage" class="bg-transparent border-none text-xs font-bold text-slate-300 focus:ring-0 cursor-pointer p-0">
           <option value="en">EN</option>
           <option value="ar">AR</option>
@@ -48,6 +51,9 @@
         <button @click="logout" class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ t('sign_out') }}</button>
       </div>
     </div>
+
+    <!-- User Profile Modal -->
+    <UserProfileModal :is-open="isProfileOpen" @close="isProfileOpen = false" />
 
     <!-- Main Content -->
     <main class="flex-1 overflow-y-auto pt-16 md:pt-0 relative bg-slate-50">
@@ -58,10 +64,14 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import UserProfileModal from '../components/UserProfileModal.vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
 import { setLanguage } from '../i18n'
+
+const isProfileOpen = ref(false)
 
 const { t, locale } = useI18n()
 const auth = useAuthStore()
