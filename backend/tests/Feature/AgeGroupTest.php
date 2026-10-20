@@ -21,7 +21,8 @@ class AgeGroupTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Kid Tester',
             'email' => $email,
-            'password' => 'secret123',
+            'password' => 'KidTester2026!Passphrase',
+            'password_confirmation' => 'KidTester2026!Passphrase',
             'role' => 'student',
             'age_group' => 'kid',
         ]);
@@ -41,7 +42,8 @@ class AgeGroupTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Teen Tester',
             'email' => $email,
-            'password' => 'secret123',
+            'password' => 'TeenTester2026!Passphrase',
+            'password_confirmation' => 'TeenTester2026!Passphrase',
             'role' => 'student',
             'age_group' => 'teen',
         ]);

@@ -70,7 +70,8 @@ class SecurityRegressionTest extends TestCase
         $res = $this->postJson('/api/register', [
             'name' => 'Valid Student',
             'email' => $email,
-            'password' => 'secret123',
+            'password' => 'KidPassphrase2026!',
+            'password_confirmation' => 'KidPassphrase2026!',
             'age_group' => 'kid',
         ]);
 
@@ -663,5 +664,357 @@ class SecurityRegressionTest extends TestCase
         $this->assertDatabaseMissing('certificates', [
             'user_id' => $student->id,
         ]);
+    }
+
+    /**
+     * SEC-18 — Verify weak passwords are rejected
+     */
+    public function test_sec_18_verify_weak_passwords_are_rejected(): void
+    {
+        // Case A: Less than 12 characters
+        $resShort = $this->postJson('/api/register', [
+            'name' => 'Weak Student',
+            'email' => 'short_' . uniqid() . '@codekid.test',
+            'password' => 'Short123!',
+            'password_confirmation' => 'Short123!',
+            'age_group' => 'kid',
+        ]);
+        $resShort->assertStatus(422);
+        $resShort->assertJsonValidationErrors('password');
+
+        // Case B: Common or predictable password
+        $resCommon = $this->postJson('/api/register', [
+            'name' => 'Weak Student 2',
+            'email' => 'common_' . uniqid() . '@codekid.test',
+            'password' => 'password123456',
+            'password_confirmation' => 'password123456',
+            'age_group' => 'kid',
+        ]);
+        $resCommon->assertStatus(422);
+        $resCommon->assertJsonValidationErrors('password');
+
+        // Case C: Confirmation mismatch
+        $resMismatch = $this->postJson('/api/register', [
+            'name' => 'Weak Student 3',
+            'email' => 'mismatch_' . uniqid() . '@codekid.test',
+            'password' => 'SuperKidPassphrase2026!',
+            'password_confirmation' => 'DifferentPassphrase999!',
+            'age_group' => 'kid',
+        ]);
+        $resMismatch->assertStatus(422);
+        $resMismatch->assertJsonValidationErrors('password');
+    }
+
+    /**
+     * SEC-19 — Verify strong passwords are accepted
+     */
+    public function test_sec_19_verify_strong_passwords_are_accepted(): void
+    {
+        $email = 'strong_' . uniqid() . '@codekid.test';
+        $res = $this->postJson('/api/register', [
+            'name' => 'Strong Password Student',
+            'email' => $email,
+            'password' => 'SuperKidPassphrase2026!',
+            'password_confirmation' => 'SuperKidPassphrase2026!',
+            'age_group' => 'teen',
+        ]);
+
+        $res->assertStatus(201);
+        $this->assertDatabaseHas('users', [
+            'email' => $email,
+            'role' => 'student',
+        ]);
+    }
+
+    /**
+     * SEC-20 — Verify passwords are securely hashed
+     */
+    public function test_sec_20_verify_passwords_are_securely_hashed(): void
+    {
+        $rawPassword = 'SuperSecretPassphrase2026!';
+        $email = 'hash_check_' . uniqid() . '@codekid.test';
+
+        $res = $this->postJson('/api/register', [
+            'name' => 'Hash Checker',
+            'email' => $email,
+            'password' => $rawPassword,
+            'password_confirmation' => $rawPassword,
+            'age_group' => 'kid',
+        ]);
+        $res->assertStatus(201);
+
+        $user = User::where('email', $email)->first();
+        $this->assertNotNull($user);
+
+        // Never stored in plaintext
+        $this->assertNotEquals($rawPassword, $user->password);
+
+        // Uses secure hashing (Bcrypt prefix $2y$)
+        $this->assertStringStartsWith('$2y$', $user->password);
+
+        // Password attribute is hidden in JSON serialization
+        $json = $res->json();
+        $this->assertArrayNotHasKey('password', $json['user']);
+
+        // Check /api/me serialization
+        Sanctum::actingAs($user);
+        $meRes = $this->getJson('/api/me');
+        $meRes->assertStatus(200);
+        $this->assertArrayNotHasKey('password', $meRes->json());
+    }
+
+    /**
+     * SEC-21 — Verify login throttling
+     */
+    public function test_sec_21_verify_login_throttling(): void
+    {
+        $email = 'throttle_' . uniqid() . '@codekid.test';
+        User::create([
+            'name' => 'Throttle Target',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('CorrectPassword123!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        // Attempt 5 incorrect logins (allowed threshold)
+        for ($i = 0; $i < 5; $i++) {
+            $res = $this->postJson('/api/login', [
+                'email' => $email,
+                'password' => 'WrongPassword999!',
+            ]);
+            $res->assertStatus(422);
+        }
+
+        // 6th attempt must be throttled with HTTP 429 Too Many Requests
+        $resThrottled = $this->postJson('/api/login', [
+            'email' => $email,
+            'password' => 'WrongPassword999!',
+        ]);
+        $resThrottled->assertStatus(429);
+        $this->assertStringContainsString('Too many login attempts', $resThrottled->json('message'));
+    }
+
+    /**
+     * SEC-22 — Verify secure password-reset tokens
+     */
+    public function test_sec_22_verify_secure_password_reset_tokens(): void
+    {
+        $email = 'reset_user_' . uniqid() . '@codekid.test';
+        $user = User::create([
+            'name' => 'Reset Student',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('OldPassword123!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        $res = $this->postJson('/api/forgot-password', [
+            'email' => $email,
+        ]);
+        $res->assertStatus(200);
+
+        // Token must be stored in database
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+        $this->assertNotNull($record);
+
+        // Stored token is securely hashed, not plaintext
+        $this->assertStringStartsWith('$2y$', $record->token);
+
+        // Non-existent email returns identical success message to prevent user enumeration
+        $resUnknown = $this->postJson('/api/forgot-password', [
+            'email' => 'nonexistent_' . uniqid() . '@unknown.test',
+        ]);
+        $resUnknown->assertStatus(200);
+        $this->assertEquals($res->json('message'), $resUnknown->json('message'));
+    }
+
+    /**
+     * SEC-23 — Reject expired or reused reset tokens
+     */
+    public function test_sec_23_reject_expired_or_reused_reset_tokens(): void
+    {
+        $email = 'reused_' . uniqid() . '@codekid.test';
+        $user = User::create([
+            'name' => 'Reuse Student',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('OldPassword123!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        $resForgot = $this->postJson('/api/forgot-password', ['email' => $email]);
+        $token = $resForgot->json('test_token');
+        $this->assertNotEmpty($token);
+
+        // 1. Reset successfully
+        $resReset1 = $this->postJson('/api/reset-password', [
+            'token' => $token,
+            'email' => $email,
+            'password' => 'NewStrongPassword2026!',
+            'password_confirmation' => 'NewStrongPassword2026!',
+        ]);
+        $resReset1->assertStatus(200);
+
+        // 2. Reusing the same token must be rejected (single-use token deleted from DB)
+        $resReset2 = $this->postJson('/api/reset-password', [
+            'token' => $token,
+            'email' => $email,
+            'password' => 'AnotherPassword2026!',
+            'password_confirmation' => 'AnotherPassword2026!',
+        ]);
+        $resReset2->assertStatus(422);
+
+        // 3. Expired token rejection
+        $expiredEmail = 'expired_' . uniqid() . '@codekid.test';
+        User::create([
+            'name' => 'Expired Student',
+            'email' => $expiredEmail,
+            'password' => \Illuminate\Support\Facades\Hash::make('OldPassword123!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        $expiredPlainToken = 'expired-token-123456';
+        DB::table('password_reset_tokens')->insert([
+            'email' => $expiredEmail,
+            'token' => \Illuminate\Support\Facades\Hash::make($expiredPlainToken),
+            'created_at' => now()->subHours(2), // 2 hours old (expired)
+        ]);
+
+        $resExpired = $this->postJson('/api/reset-password', [
+            'token' => $expiredPlainToken,
+            'email' => $expiredEmail,
+            'password' => 'NewStrongPassword2026!',
+            'password_confirmation' => 'NewStrongPassword2026!',
+        ]);
+        $resExpired->assertStatus(422);
+    }
+
+    /**
+     * SEC-24 — Verify session/token invalidation after reset
+     */
+    public function test_sec_24_verify_session_token_invalidation_after_reset(): void
+    {
+        $email = 'token_invalidation_' . uniqid() . '@codekid.test';
+        $user = User::create([
+            'name' => 'Token Invalidation Student',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('InitialPassword123!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        // Issue a Sanctum token before password reset
+        $oldToken = $user->createToken('active_session')->plainTextToken;
+
+        // Verify old token works before reset
+        $resBefore = $this->withHeader('Authorization', "Bearer {$oldToken}")->getJson('/api/me');
+        $resBefore->assertStatus(200);
+
+        // Request reset and obtain reset token
+        $resForgot = $this->postJson('/api/forgot-password', ['email' => $email]);
+        $resetToken = $resForgot->json('test_token');
+
+        // Execute password reset
+        $resReset = $this->postJson('/api/reset-password', [
+            'token' => $resetToken,
+            'email' => $email,
+            'password' => 'NewBrandPassphrase2026!',
+            'password_confirmation' => 'NewBrandPassphrase2026!',
+        ]);
+        $resReset->assertStatus(200);
+
+        // Verify in database that all tokens for user were revoked
+        $this->assertEquals(0, DB::table('personal_access_tokens')->where('tokenable_id', $user->id)->count());
+
+        // In PHPUnit testing, clear the in-memory guard cache across simulated HTTP requests
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+
+        // Old Sanctum token must now be invalidated
+        $resAfter = $this->withHeader('Authorization', "Bearer {$oldToken}")->getJson('/api/me');
+        $resAfter->assertStatus(401);
+    }
+
+    /**
+     * SEC-25 — Verify invalid input is rejected safely
+     */
+    public function test_sec_25_verify_invalid_input_is_rejected_safely(): void
+    {
+        // Malformed email
+        $resBadEmail = $this->postJson('/api/register', [
+            'name' => 'Bad Email',
+            'email' => 'not-a-valid-email',
+            'password' => 'KidPassphrase2026!',
+            'password_confirmation' => 'KidPassphrase2026!',
+            'age_group' => 'kid',
+        ]);
+        $resBadEmail->assertStatus(422);
+        $resBadEmail->assertJsonValidationErrors('email');
+
+        // Oversized name string (>255 chars)
+        $resLongName = $this->postJson('/api/register', [
+            'name' => str_repeat('A', 300),
+            'email' => 'oversized_' . uniqid() . '@codekid.test',
+            'password' => 'KidPassphrase2026!',
+            'password_confirmation' => 'KidPassphrase2026!',
+            'age_group' => 'kid',
+        ]);
+        $resLongName->assertStatus(422);
+        $resLongName->assertJsonValidationErrors('name');
+
+        // Invalid learner age group
+        $resBadAge = $this->postJson('/api/register', [
+            'name' => 'Bad Age',
+            'email' => 'badage_' . uniqid() . '@codekid.test',
+            'password' => 'KidPassphrase2026!',
+            'password_confirmation' => 'KidPassphrase2026!',
+            'age_group' => 'adult',
+        ]);
+        $resBadAge->assertStatus(422);
+        $resBadAge->assertJsonValidationErrors('age_group');
+    }
+
+    /**
+     * SEC-26 — Verify untrusted story/project text cannot execute scripts
+     */
+    public function test_sec_26_untrusted_story_project_text_cannot_execute_scripts(): void
+    {
+        $student = User::create([
+            'name' => 'Script Tester',
+            'email' => 'script_tester_' . uniqid() . '@test.com',
+            'password' => bcrypt('password123'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        Sanctum::actingAs($student);
+
+        $xssTitle = '<script>alert("XSS")</script> My Project';
+        $xssBlockData = json_encode([
+            'speechMessage' => '<img src=x onerror=alert("XSS")>',
+            'dialogue' => '<b>Bold Text</b>',
+        ]);
+
+        $resStore = $this->postJson('/api/projects', [
+            'title' => $xssTitle,
+            'description' => 'Test project for XSS safety',
+            'project_type' => 'story',
+        ]);
+        $resStore->assertStatus(201);
+        $projectId = $resStore->json('id');
+
+        $resUpdate = $this->putJson("/api/projects/{$projectId}", [
+            'blocks_data' => $xssBlockData,
+        ]);
+        $resUpdate->assertStatus(200);
+
+        // Fetch back the project
+        $resGet = $this->getJson("/api/projects/{$projectId}");
+        $resGet->assertStatus(200);
+
+        // Title and blocks_data are preserved safely as text strings
+        $this->assertEquals($xssTitle, $resGet->json('title'));
+        $this->assertEquals($xssBlockData, $resGet->json('blocks_data'));
     }
 }
