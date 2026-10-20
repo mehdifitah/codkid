@@ -81,11 +81,20 @@
               </div>
               <div>
                 <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('password') }}</label>
-                <input id="password" v-model="password" name="password" type="password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
+                <input id="password" v-model="password" name="password" type="password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••••••">
+              </div>
+              <div>
+                <label for="password-confirmation" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('password_conf') }}</label>
+                <input id="password-confirmation" v-model="password_confirmation" name="password_confirmation" type="password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••••••">
+              </div>
+
+              <!-- Password Strength & Criteria Checklist -->
+              <div class="pt-1">
+                <PasswordStrengthIndicator :password="password" :confirmation="password_confirmation" />
               </div>
             </div>
 
-            <div v-if="auth.error" class="text-red-600 font-bold text-sm bg-red-50 px-4 py-3 rounded-xl border border-red-100 flex items-center">
+            <div v-if="auth.error" class="text-red-300 font-bold text-xs bg-red-950/60 px-4 py-3 rounded-xl border border-red-500/50 flex items-center">
               <svg class="w-5 h-5 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
               {{ auth.error }}
             </div>
@@ -104,6 +113,7 @@
 
 <script setup lang="ts">
 import WowBackground from '../components/WowBackground.vue'
+import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator.vue'
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -121,6 +131,7 @@ const age_group = ref<'kid' | 'teen'>('kid')
 const name = ref('')
 const email = ref('')
 const password = ref('')
+const password_confirmation = ref('')
 const role = ref('student')
 
 const auth = useAuthStore()
@@ -137,6 +148,7 @@ const handleRegister = async () => {
       name: name.value, 
       email: email.value, 
       password: password.value, 
+      password_confirmation: password_confirmation.value,
       role: role.value,
       age_group: age_group.value
     })

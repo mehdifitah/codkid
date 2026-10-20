@@ -28,7 +28,12 @@
               <input id="email-address" v-model="email" name="email" type="email" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
             </div>
             <div>
-              <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('password') }}</label>
+              <div class="flex items-center justify-between mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">
+                <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest">{{ t('password') }}</label>
+                <RouterLink to="/forgot-password" class="text-xs font-semibold text-[#ffb47b] hover:text-[#ffc496] transition-colors">
+                  {{ t('forgot_password') }}
+                </RouterLink>
+              </div>
               <input id="password" v-model="password" name="password" type="password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
             </div>
           </div>

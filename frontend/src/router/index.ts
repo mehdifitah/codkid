@@ -24,6 +24,8 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
+    { path: '/forgot-password', name: 'forgotPassword', component: () => import('../views/ForgotPasswordView.vue'), meta: { guestOnly: true } },
+    { path: '/reset-password/:token?', name: 'resetPassword', component: () => import('../views/ResetPasswordView.vue'), meta: { guestOnly: true } },
     { path: '/verify/:identifier?', name: 'verifyCertificate', component: () => import('../views/CertificateVerifyView.vue') },
     {
       path: '/student',
