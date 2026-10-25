@@ -1,17 +1,19 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#22576b] to-[#0b1f2b] flex items-center justify-center p-4 relative overflow-hidden font-sans dir-aware">
-    <!-- Language Switcher -->
-    <div class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
-      <select v-model="locale" @change="changeLanguage" class="bg-white/80 backdrop-blur-md border border-slate-200 text-[#c3e6ed] text-sm rounded-lg focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
+    <!-- Language Switcher Header Landmark -->
+    <header class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
+      <label for="login-language-select" class="sr-only">Language</label>
+      <select id="login-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-white/95 backdrop-blur-md border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-2 focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
         <option value="en">🇺🇸 English</option>
         <option value="ar">🇸🇦 العربية</option>
       </select>
-    </div>
+    </header>
 
-    <!-- Wow Background -->
+    <!-- Wow Background (Decorative, aria-hidden inside component) -->
     <WowBackground />
 
-    <div class="w-full max-w-sm relative z-10 text-center text-left rtl:text-right">
+    <!-- Main Content Landmark -->
+    <main class="w-full max-w-sm relative z-10 text-center text-left rtl:text-right">
       <!-- Logo -->
       <div class="text-center mb-8">
         <h1 class="text-4xl font-black tracking-tighter text-slate-100 drop-shadow-lg">Code<span class="text-[#ffb47b]">Kid</span></h1>
@@ -25,16 +27,16 @@
           <div class="space-y-4">
             <div>
               <label for="email-address" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('email') }}</label>
-              <input id="email-address" v-model="email" name="email" type="email" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
+              <input id="email-address" v-model="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">
                 <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest">{{ t('password') }}</label>
-                <RouterLink to="/forgot-password" class="text-xs font-semibold text-[#ffb47b] hover:text-[#ffc496] transition-colors">
+                <RouterLink id="forgot-password-link" to="/forgot-password" class="text-xs font-semibold text-[#ffb47b] hover:text-[#ffc496] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1 transition-colors">
                   {{ t('forgot_password') }}
                 </RouterLink>
               </div>
-              <input id="password" v-model="password" name="password" type="password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
+              <input id="password" v-model="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
             </div>
           </div>
 
@@ -44,15 +46,15 @@
           </div>
 
           <div class="pt-2">
-            <button type="submit" :disabled="auth.loading" class="w-full flex justify-center py-4 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#ffb47b] to-[#ff7e60] hover:from-[#ffc496] hover:to-[#ff9177] focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0">
+            <button id="login-submit-button" type="submit" :disabled="auth.loading" class="w-full flex justify-center py-4 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#ffb47b] to-[#ff7e60] hover:from-[#ffc496] hover:to-[#ff9177] focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0">
               {{ auth.loading ? t('signing_in') : t('log_in') }}
             </button>
           </div>
         </form>
         
-        <p class="mt-8 text-center text-sm font-medium text-[#9ad1de]">{{ t('need_account') }} <RouterLink to="/register" class="text-[#ffb47b] font-bold hover:text-[#ff7e60]">{{ t('create_one') }}</RouterLink></p>
+        <p class="mt-8 text-center text-sm font-medium text-[#9ad1de]">{{ t('need_account') }} <RouterLink id="create-account-link" to="/register" class="text-[#ffb47b] font-bold hover:text-[#ff7e60] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1">{{ t('create_one') }}</RouterLink></p>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 

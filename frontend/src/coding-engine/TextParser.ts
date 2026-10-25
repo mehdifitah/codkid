@@ -1,4 +1,4 @@
-﻿import type { Command } from './types';
+import type { Command } from './types';
 
 export interface ParseResult {
   commands: Command[];
@@ -209,7 +209,7 @@ export class TextParser {
           if (funcName === 'show') return { type: 'SHOW_OBJECT', id: args[0], sourceLine: t.line };
           if (funcName === 'hide') return { type: 'HIDE_OBJECT', id: args[0], sourceLine: t.line };
           
-          result.errors.push(`Line ${t.line}: Unknown function '${funcName}()'`);
+          result.errors.push(`Line ${t.line}: Unknown command '${funcName}'`);
           return null;
         } 
         else if (next && next.value === '++') {

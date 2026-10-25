@@ -40,7 +40,7 @@
 
       <!-- {{ $t("achievements") }} Stats Board (Dark Teal) -->
       <div class="bg-[#184554] rounded-[2.5rem] p-6 pb-8 shadow-xl shadow-black/20 border-t-2 border-[#29718a] relative mt-10">
-        <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-[#3b9aad] text-white font-black px-6 py-2 rounded-full shadow-lg border border-[#6ba3b8] text-sm tracking-widest uppercase whitespace-nowrap">
+        <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-[#1c5d6e] text-white font-black px-6 py-2 rounded-full shadow-lg border border-[#448ea6] text-sm tracking-widest uppercase whitespace-nowrap">
           {{ $t("achievements") }}
         </div>
         
@@ -57,7 +57,7 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ progress?.xp || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t("xp") }}</p>
+            <p class="text-[10px] font-bold text-[#9ad1de] uppercase tracking-widest mt-0.5">{{ $t("xp") }}</p>
           </div>
           
           <div class="text-center group">
@@ -77,7 +77,7 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ progress?.completed_lessons || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t('missions') }}</p>
+            <p class="text-[10px] font-bold text-[#9ad1de] uppercase tracking-widest mt-0.5">{{ $t('missions') }}</p>
           </div>
           
           <div class="text-center group">
@@ -98,7 +98,7 @@
               </svg>
             </div>
             <p class="text-2xl font-black text-white">{{ stats?.unlocked_achievements || 0 }}</p>
-            <p class="text-[10px] font-bold text-[#6ba3b8] uppercase tracking-widest mt-0.5">{{ $t("badges") }}</p>
+            <p class="text-[10px] font-bold text-[#9ad1de] uppercase tracking-widest mt-0.5">{{ $t("badges") }}</p>
           </div>
         </div>
       </div>

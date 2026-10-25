@@ -1,0 +1,26 @@
+CodeKid ER verification notes
+============================
+Source: C:\codkid\verification\CodeKid_Evidence_20261022_135457\schema_inventory.json
+UTC collection: 2026-10-22T11:54:59Z
+Database driver: mysql
+
+child_profiles -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+lessons -> levels: FK ['level_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+challenges -> lessons: FK ['lesson_id']; child FK nullable=True; FK key unique=False; cardinalities from constraints only.
+challenges -> levels: FK ['level_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+challenge_attempts -> challenges: FK ['challenge_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+challenge_attempts -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+projects -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+project_blocks -> projects: FK ['project_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+progress -> levels: FK ['current_level_id']; child FK nullable=True; FK key unique=False; cardinalities from constraints only.
+progress -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+user_achievements -> achievements: FK ['achievement_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+user_achievements -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+certificates -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+code_game_progress -> users: FK ['user_id']; child FK nullable=False; FK key unique=False; cardinalities from constraints only.
+users: columns = id, name, email, email_verified_at, password, role, age_group, remember_token, created_at, updated_at
+child_profiles: columns = id, user_id, avatar, age, created_at, updated_at
+
+Role counts (aggregated only): [{"role": "student", "records": 14}, {"role": "teacher", "records": 2}, {"role": "admin", "records": 1}]
+Do not delete Teacher records or alter roles before reviewing foreign-key dependencies and approval.
+Scope: this diagram verifies database-level constraints from the collected metadata; it does not prove endpoint authorization or live UI behavior.

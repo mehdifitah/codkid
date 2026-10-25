@@ -1,5 +1,5 @@
 <template>
-  <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+  <div class="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
     <!-- Ambient Glowing Orbs -->
     <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-cyan-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
     <div class="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] bg-[#6ba3b8] rounded-full mix-blend-screen filter blur-[120px] opacity-20" style="animation: pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;"></div>

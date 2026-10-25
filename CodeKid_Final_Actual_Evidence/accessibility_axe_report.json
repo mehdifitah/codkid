@@ -1,0 +1,26 @@
+{
+  "login_en": {
+    "url": "http://localhost:3000/login",
+    "language": "en",
+    "violationsCount": 0,
+    "violations": []
+  },
+  "login_ar": {
+    "url": "http://localhost:3000/login",
+    "language": "ar",
+    "violationsCount": 0,
+    "violations": []
+  },
+  "dashboard_en": {
+    "url": "http://localhost:3000/dashboard",
+    "language": "en",
+    "violationsCount": 0,
+    "violations": []
+  },
+  "dashboard_ar": {
+    "url": "http://localhost:3000/dashboard",
+    "language": "ar",
+    "violationsCount": 0,
+    "violations": []
+  }
+}

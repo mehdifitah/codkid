@@ -1,0 +1,1284 @@
+﻿{
+    "collected_at_utc": "2026-10-22T11:47:41Z",
+    "connection_driver": "mysql",
+    "tables": {
+        "users": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "email",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "email_verified_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "password",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "role",
+                    "type": "enum",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "age_group",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "remember_token",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "users_email_unique",
+                    "columns": [
+                        "email"
+                    ],
+                    "unique": true,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": []
+        },
+        "child_profiles": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "avatar",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "age",
+                    "type": "int",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "child_profiles_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "child_profiles_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "levels": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "difficulty",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "age_group",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "order",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "is_active",
+                    "type": "tinyint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": []
+        },
+        "lessons": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "level_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "title",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "content",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "order",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "estimated_duration",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "age_group",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "lessons_level_id_foreign",
+                    "columns": [
+                        "level_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "lessons_level_id_foreign",
+                    "columns": [
+                        "level_id"
+                    ],
+                    "foreign_table": "levels",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "challenges": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "level_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "lesson_id",
+                    "type": "bigint",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "title",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "difficulty",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "initial_world",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "goal",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "allowed_blocks",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "max_blocks",
+                    "type": "int",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "hints",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "optimal_blocks",
+                    "type": "int",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "max_steps",
+                    "type": "int",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "type",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "challenges_lesson_id_foreign",
+                    "columns": [
+                        "lesson_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "challenges_level_id_foreign",
+                    "columns": [
+                        "level_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "challenges_lesson_id_foreign",
+                    "columns": [
+                        "lesson_id"
+                    ],
+                    "foreign_table": "lessons",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                },
+                {
+                    "name": "challenges_level_id_foreign",
+                    "columns": [
+                        "level_id"
+                    ],
+                    "foreign_table": "levels",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "challenge_attempts": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "challenge_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "submitted_solution",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "blocks_used",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "execution_steps",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "success",
+                    "type": "tinyint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "score",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "execution_result",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "challenge_attempts_challenge_id_foreign",
+                    "columns": [
+                        "challenge_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "challenge_attempts_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "challenge_attempts_challenge_id_foreign",
+                    "columns": [
+                        "challenge_id"
+                    ],
+                    "foreign_table": "challenges",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                },
+                {
+                    "name": "challenge_attempts_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "projects": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "title",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "project_type",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "is_public",
+                    "type": "tinyint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "projects_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "projects_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "project_blocks": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "project_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "blocks_data",
+                    "type": "longtext",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "project_blocks_project_id_foreign",
+                    "columns": [
+                        "project_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "project_blocks_project_id_foreign",
+                    "columns": [
+                        "project_id"
+                    ],
+                    "foreign_table": "projects",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "progress": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "current_level_id",
+                    "type": "bigint",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "xp",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed_lessons",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed_challenges",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed_lesson_ids",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed_level_ids",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "journey_completed",
+                    "type": "tinyint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "journey_completed_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "progress_current_level_id_foreign",
+                    "columns": [
+                        "current_level_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "progress_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "progress_current_level_id_foreign",
+                    "columns": [
+                        "current_level_id"
+                    ],
+                    "foreign_table": "levels",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "set null",
+                    "on_update": "restrict"
+                },
+                {
+                    "name": "progress_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "achievements": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "icon",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "criteria",
+                    "type": "varchar",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "points",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": []
+        },
+        "user_achievements": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "achievement_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "user_achievements_achievement_id_foreign",
+                    "columns": [
+                        "achievement_id"
+                    ],
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "user_achievements_user_id_achievement_id_unique",
+                    "columns": [
+                        "user_id",
+                        "achievement_id"
+                    ],
+                    "unique": true,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "user_achievements_achievement_id_foreign",
+                    "columns": [
+                        "achievement_id"
+                    ],
+                    "foreign_table": "achievements",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                },
+                {
+                    "name": "user_achievements_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "certificates": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "certificate_id",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "verification_token",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "student_name",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "learning_path",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "path_title",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "issued_at",
+                    "type": "timestamp",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "status",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "revoked_reason",
+                    "type": "text",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "revoked_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "metadata",
+                    "type": "longtext",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "certificates_certificate_id_unique",
+                    "columns": [
+                        "certificate_id"
+                    ],
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "certificates_user_id_learning_path_unique",
+                    "columns": [
+                        "user_id",
+                        "learning_path"
+                    ],
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "certificates_verification_token_unique",
+                    "columns": [
+                        "verification_token"
+                    ],
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "certificates_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        },
+        "code_game_progress": {
+            "exists": true,
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "game_key",
+                    "type": "varchar",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "level_id",
+                    "type": "int",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed",
+                    "type": "tinyint",
+                    "nullable": false,
+                    "auto_increment": false
+                },
+                {
+                    "name": "best_command_count",
+                    "type": "int",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "completed_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "auto_increment": false
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "code_game_progress_user_id_game_key_level_id_unique",
+                    "columns": [
+                        "user_id",
+                        "game_key",
+                        "level_id"
+                    ],
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "code_game_progress_user_id_foreign",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id"
+                    ],
+                    "on_delete": "cascade",
+                    "on_update": "restrict"
+                }
+            ]
+        }
+    },
+    "role_counts": [
+        {
+            "role": "student",
+            "records": 14
+        },
+        {
+            "role": "teacher",
+            "records": 2
+        },
+        {
+            "role": "admin",
+            "records": 1
+        }
+    ]
+}

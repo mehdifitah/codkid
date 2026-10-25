@@ -1,0 +1,74 @@
+[
+  {
+    "testId": "TC-10",
+    "name": "Progress Persistence across Sessions",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Student completed Lesson 1, earning XP (now 10) and 1 completed lesson. Progress was verified via API and browser after full logout and re-login, proving persistent database storage.",
+    "evidenceFile": "screenshots/tc10_01_starting_progress.png, screenshots/tc10_02_lesson_finished.png, screenshots/tc10_03_updated_progress.png, screenshots/tc10_04_logged_out.png, screenshots/tc10_05_relogin_restored_progress.png"
+  },
+  {
+    "testId": "TC-04",
+    "name": "Blockly / Program Execution in Blank Canvas",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Executed program \"Repeat 3 times: move hero by X: 10, Y: 0\". Initial position X: 50, Final position X: 80 (+30px delta on X axis). Status changed from READY to COMPLETED without errors.",
+    "evidenceFile": "screenshots/tc04_01_blank_canvas_before_execution.png, screenshots/tc04_02_blank_canvas_after_execution.png"
+  },
+  {
+    "testId": "TC-05",
+    "name": "Invalid Program & Execution-Step Limit Handling",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Malformed command was rejected with descriptive line error (\"Line 1: Unknown command 'unknownAction'\"). 1500-step program was safely halted at the 1000-step boundary with status TOO_MANY_STEPS without freezing or crashing the browser.",
+    "evidenceFile": "screenshots/tc05_01_malformed_command_error.png, screenshots/tc05_02_step_limit_safeguard.png"
+  },
+  {
+    "testId": "TC-06",
+    "name": "Save and Reopen Project Verification",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Distinctive code payload was saved via PUT /api/projects/:id, page was fully reloaded, and editor accurately restored the exact code and variables without truncation or alteration.",
+    "evidenceFile": "screenshots/tc06_01_project_saved.png, screenshots/tc06_02_project_reopened.png"
+  },
+  {
+    "testId": "TC-12",
+    "name": "Mobile Usability and Viewport Testing (375px & 390px)",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Tested at 375px (iPhone SE) and 390px (iPhone 12/13/14). Code and Preview tabs switch cleanly; bottom controls (Execute/Stop/Reset) remain sticky and tappable; zero horizontal overflow detected (scrollWidth <= clientWidth). Tested via browser emulation.",
+    "evidenceFile": "screenshots/tc12_01_mobile_375px_dashboard.png, screenshots/tc12_02_mobile_375px_editor_preview.png, screenshots/tc12_03_mobile_375px_editor_code.png, screenshots/tc12_04_mobile_390px_editor_code.png, screenshots/tc12_05_mobile_390px_editor_preview.png"
+  },
+  {
+    "testId": "ACC-01",
+    "name": "Accessibility Audits & Keyboard Navigation (axe-core)",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "axe-core automated scan completed across Login and Dashboard views. Keyboard tab navigation successfully cycles focus through form inputs and interactive buttons. Detailed findings and color contrast opportunities recorded in accessibility_axe_report.json. (Does not claim full WCAG 2.1 AAA compliance based on automated scan alone).",
+    "evidenceFile": "accessibility_axe_report.json"
+  },
+  {
+    "testId": "PWA-01",
+    "name": "PWA Manifest, Service Worker & Localhost Evaluation",
+    "status": "PASS",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Manifest (name, standalone, #184554, icons 192/512/maskable), Service Worker precache (31 assets), and Workbox NetworkOnly /api rule verified. In-app install banner triggers on beforeinstallprompt, iOS Safari guide rendered on iOS UserAgent.",
+    "evidenceFile": "dist/manifest.webmanifest, dist/sw.js"
+  },
+  {
+    "testId": "PWA-02",
+    "name": "Physical-Phone PWA Installation (iOS & Android)",
+    "status": "NOT VERIFIED",
+    "testDate": "2026-10-22",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Node.js Playwright",
+    "detail": "Physical phone installation requires external public HTTPS domain and real device hardware. Step-by-step instructions for Safari (Share -> Add to Home Screen) and Chrome (Install App) documented in REMAINING_MANUAL_CHECKS.md.",
+    "evidenceFile": "REMAINING_MANUAL_CHECKS.md"
+  }
+]

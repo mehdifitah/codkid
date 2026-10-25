@@ -1,0 +1,54 @@
+﻿Started local time: 2026-10-22T13:55:12.1148944+02:00
+
+> frontend@0.0.0 build
+> tsc && vite build
+
+[36mvite v8.2.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 224 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest                            0.73 kB
+dist/index.html                                      1.78 kB │ gzip:   0.79 kB
+dist/assets/ForgotPasswordView-DxQQz9qQ.css          0.03 kB │ gzip:   0.05 kB
+dist/assets/CubeCounterView-QZSANAib.css             0.31 kB │ gzip:   0.19 kB
+dist/assets/index-BmKAtjj-.css                     177.90 kB │ gzip:  23.14 kB
+dist/assets/LearningGoal-ipMzIUJi.js                 1.24 kB │ gzip:   0.69 kB
+dist/assets/ForgotPasswordView-BdYGP-md.js           5.06 kB │ gzip:   2.20 kB
+dist/assets/workbox-window.prod.es5-Bd17z0YL.js      5.65 kB │ gzip:   2.20 kB
+dist/assets/CodeGamesView-BTqr_UZk.js                6.23 kB │ gzip:   1.52 kB
+dist/assets/CertificateVerifyView-CTZD-ix4.js        7.13 kB │ gzip:   2.69 kB
+dist/assets/ResetPasswordView-IsN0Lyce.js            7.17 kB │ gzip:   2.50 kB
+dist/assets/ProfileView-DtajzCMz.js                  8.91 kB │ gzip:   2.85 kB
+dist/assets/AdminJourneysView-_Wbyjegc.js           12.28 kB │ gzip:   3.88 kB
+dist/assets/JourneyView-DpKBsL6i.js                 13.72 kB │ gzip:   4.18 kB
+dist/assets/CubeCounterView-B859qsPf.js             15.23 kB │ gzip:   5.17 kB
+dist/assets/LoopRunnerView-DXliOSla.js              20.27 kB │ gzip:   6.80 kB
+dist/assets/IfGateView-C6-exXjE.js                  21.25 kB │ gzip:   6.77 kB
+dist/assets/api-hnl7_TYX.js                        114.91 kB │ gzip:  43.49 kB
+dist/assets/index-CAjHm1gw.js                    1,665.49 kB │ gzip: 481.63 kB
+
+[32m✓ built in 3.13s[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+
+PWA v2.0.0
+mode      generateSW
+precache  31 entries (2127.94 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-080c8b91.js
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 9.4s. The build took 3.1s. Hooks such as `closeBundle` run after the build ends, so hook time can be more than build time.
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite-plugin-pwa:build closeBundle (100%, 7.2s, 1 call)
+Additional hook time came from the hooks below and from hooks under 1s.
+3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - vite:vue transform (86 calls)
+  - vite:css-post renderChunk (14 calls)
+  - @tailwindcss/vite:generate:build transform (14 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[39m
+Exit code: 0

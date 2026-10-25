@@ -1,0 +1,3 @@
+﻿Collection local time: 2026-10-22T13:47:39.3601087+02:00
+Project path: C:\codkid
+Git revision: 95bf1bb8602fa3ce5a93f8ceabb9443ebde93ed4

@@ -40,10 +40,29 @@ class CertificateService
             return $existing;
         }
 
-        $prefix = strtoupper($ageGroup === 'teen' ? 'CK-TEEN' : 'CK-KID');
+        $isDemo = $user->isDemo();
+        $basePrefix = strtoupper($ageGroup === 'teen' ? 'CK-TEEN' : 'CK-KID');
+        $prefix = $isDemo ? "DEMO-{$basePrefix}" : $basePrefix;
         $year = date('Y');
         $randomCode = strtoupper(Str::random(6));
         $certId = "{$prefix}-{$year}-{$randomCode}";
+
+        $pathTitle = $journey['path_info']['title'];
+        if ($isDemo) {
+            $pathTitle .= ' [DEMO PRESENTATION]';
+        }
+
+        $metadata = [
+            'xp' => $journey['progress']['xp'],
+            'completed_levels' => $journey['progress']['completed_levels_count'],
+            'total_levels' => $journey['progress']['total_levels_count'],
+            'achievements_count' => count($journey['achievements']),
+            'is_demo' => $isDemo,
+        ];
+
+        if ($isDemo) {
+            $metadata['demo_notice'] = 'GRADUATION PRESENTATION DEMO — Official Academic Demonstration Only';
+        }
 
         return Certificate::create([
             'certificate_id' => $certId,
@@ -51,15 +70,10 @@ class CertificateService
             'user_id' => $user->id,
             'student_name' => $user->name,
             'learning_path' => $ageGroup,
-            'path_title' => $journey['path_info']['title'],
+            'path_title' => $pathTitle,
             'issued_at' => now(),
             'status' => 'active',
-            'metadata' => [
-                'xp' => $journey['progress']['xp'],
-                'completed_levels' => $journey['progress']['completed_levels_count'],
-                'total_levels' => $journey['progress']['total_levels_count'],
-                'achievements_count' => count($journey['achievements']),
-            ],
+            'metadata' => $metadata,
         ]);
     }
 
@@ -94,6 +108,10 @@ class CertificateService
         $textColor = $isTeen ? '#f8fafc' : '#0f172a';
         $subtitleColor = $isTeen ? '#94a3b8' : '#475569';
         $cardBg = $isTeen ? '#1e293b' : '#ffffff';
+
+        $isDemo = str_starts_with($certificate->certificate_id, 'DEMO-') || (!empty($certificate->metadata['is_demo']));
+        $demoBannerHtml = $isDemo ? '<div style="background-color: #f59e0b; color: #0f172a; font-weight: 900; font-size: 11px; letter-spacing: 2px; padding: 6px 12px; border-radius: 6px; margin-bottom: 12px; text-transform: uppercase;">🎓 GRADUATION PRESENTATION DEMO — FOR ACADEMIC EVALUATION ONLY</div>' : '';
+        $sealText = $isDemo ? 'Academic Demo' : 'Verified Credential';
 
         return <<<HTML
 <!DOCTYPE html>
@@ -230,6 +248,7 @@ class CertificateService
 <div class="cert-wrapper">
     <div class="cert-border">
         <div class="cert-inner">
+            {$demoBannerHtml}
             <h3 class="brand-title">CodeKid Academy</h3>
             <h1 class="cert-heading">Certificate of Completion</h1>
             <p class="cert-subheading">Official Computer Science Learning Credential</p>
@@ -256,7 +275,7 @@ class CertificateService
                     </td>
                     <td class="footer-col" style="text-align: center;">
                         <div class="seal">★</div>
-                        <div class="meta-label" style="margin-top: 4px;">Verified Credential</div>
+                        <div class="meta-label" style="margin-top: 4px;">{$sealText}</div>
                     </td>
                     <td class="footer-col" style="text-align: right;">
                         <div style="font-size: 18px; font-weight: 900; font-style: italic; color: {$primaryColor};">CodeKid Team</div>

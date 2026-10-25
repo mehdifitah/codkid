@@ -1,0 +1,56 @@
+﻿Started local time: 2026-10-22T13:47:43.3289109+02:00
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.93s  
+﻿﻿﻿﻿﻿﻿
+   PASS  Tests\Feature\AgeGroupTest
+  ✓ kid registration persists kid and returns kid                                                                9.96s  
+  ✓ teen registration persists teen and returns teen                                                             0.04s  
+  ✓ login returns correct age group for kid and teen                                                             0.61s  
+  ✓ authenticated user endpoints return correct age group                                                        0.29s  
+  ✓ learning path filters by student age group                                                                   0.69s  
+  ✓ student cannot access unauthorized age group lesson                                                          0.16s  
+  ✓ student cannot access unauthorized age group level                                                           0.06s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                1.96s  
+
+   PASS  Tests\Feature\JourneyAndCertificateTest
+  ✓ kid and teen have independent learning journeys                                                              0.11s  
+  ✓ level 2 is locked until level 1 completed                                                                    0.13s  
+  ✓ incomplete student cannot claim certificate                                                                  0.40s  
+  ✓ completing entire path issues certificate and allows pdf download                                            4.45s  
+  ✓ admin can view journeys certificates and revoke                                                              0.36s  
+
+   PASS  Tests\Feature\SecurityRegressionTest
+  ✓ sec 01 student registration                                                                                  0.05s  
+  ✓ sec 02 administrator self registration                                                                       0.10s  
+  ✓ sec 03 teacher self registration                                                                             0.03s  
+  ✓ sec 04 unauthenticated api access                                                                            0.07s  
+  ✓ sec 05 student accessing administrator endpoint                                                              0.04s  
+  ✓ sec 06 legacy teacher access                                                                                 0.06s  
+  ✓ sec 07 cross account project access                                                                          0.14s  
+  ✓ sec 08 cross account progress access                                                                         0.18s  
+  ✓ sec 09 cross account certificate access                                                                      0.04s  
+  ✓ sec 10 legitimate completion                                                                                 0.04s  
+  ✓ sec 11 forged completion                                                                                     0.04s  
+  ✓ sec 12 fabricated success field                                                                              0.04s  
+  ✓ sec 13 locked level bypass                                                                                   0.05s  
+  ✓ sec 14 wrong age group                                                                                       0.04s  
+  ✓ sec 15 duplicate completion                                                                                  0.05s  
+  ✓ sec 16 unauthorized progress update                                                                          0.05s  
+  ✓ sec 17 certificate eligibility                                                                               0.05s  
+  ✓ sec 18 verify weak passwords are rejected                                                                    0.09s  
+  ✓ sec 19 verify strong passwords are accepted                                                                  0.03s  
+  ✓ sec 20 verify passwords are securely hashed                                                                  0.06s  
+  ✓ sec 21 verify login throttling                                                                               0.17s  
+  ✓ sec 22 verify secure password reset tokens                                                                   0.08s  
+  ✓ sec 23 reject expired or reused reset tokens                                                                 0.08s  
+  ✓ sec 24 verify session token invalidation after reset                                                         0.06s  
+  ✓ sec 25 verify invalid input is rejected safely                                                               0.15s  
+  ✓ sec 26 untrusted story project text cannot execute scripts                                                   0.04s  
+
+  Tests:    40 passed (175 assertions)
+  Duration: 28.42s
+
+Exit code: 0

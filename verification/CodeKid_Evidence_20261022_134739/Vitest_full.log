@@ -1,0 +1,45 @@
+﻿Started local time: 2026-10-22T13:49:17.4697934+02:00
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.3 [39m[90mC:/codkid/frontend[39m
+
+ [32m✓[39m tests/pwa.test.ts[2m > [22mPWA Configuration and Manifest Verification[2m > [22mensures all required PWA icon assets exist with non-zero size[32m 29[2mms[22m[39m
+ [32m✓[39m tests/pwa.test.ts[2m > [22mPWA Configuration and Manifest Verification[2m > [22mvalidates index.html contains Apple and PWA mobile meta tags[32m 30[2mms[22m[39m
+ [32m✓[39m tests/pwa.test.ts[2m > [22mPWA Configuration and Manifest Verification[2m > [22mvalidates generated manifest.webmanifest parameters[32m 13[2mms[22m[39m
+ [32m✓[39m tests/pwa.test.ts[2m > [22mPWA Configuration and Manifest Verification[2m > [22mverifies bilingual i18n keys for PWA installation and update notification[32m 2[2mms[22m[39m
+ [32m✓[39m tests/pwa.test.ts[2m > [22mPWA Configuration and Manifest Verification[2m > [22mverifies service worker registration script in dist/sw.js and safe API bypass[32m 1[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest B - Character movement[32m 11[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest C - Variables and score[32m 1[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest D - Coin collection (Touching)[32m 3[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest E - Loop[32m 2[2mms[22m[39m
+ [32m✓[39m tests/story.test.ts[2m > [22mStory Runtime[2m > [22mshould parse and execute the ask command, wait for input, and resume on the correct branch[32m 13[2mms[22m[39m
+ [32m✓[39m tests/story.test.ts[2m > [22mStory Runtime[2m > [22mshould parse and execute the ask command and take the Castle branch[32m 2[2mms[22m[39m
+ [32m✓[39m tests/journey.test.ts[2m > [22mStudent Journey & Track Logic[2m > [22mcorrectly associates student account with kid learning path[32m 13[2mms[22m[39m
+ [32m✓[39m tests/journey.test.ts[2m > [22mStudent Journey & Track Logic[2m > [22mcorrectly associates student account with teen learning path[32m 2[2mms[22m[39m
+ [32m✓[39m tests/journey.test.ts[2m > [22mStudent Journey & Track Logic[2m > [22mevaluates journey completion and percentage correctly[32m 1[2mms[22m[39m
+ [32m✓[39m tests/age_group.test.ts[2m > [22mAuth Store - Age Group and Role Separation[2m > [22mcorrectly maps kid age_group and theme[32m 13[2mms[22m[39m
+ [32m✓[39m tests/age_group.test.ts[2m > [22mAuth Store - Age Group and Role Separation[2m > [22mcorrectly maps teen age_group and theme[32m 9[2mms[22m[39m
+ [32m✓[39m tests/age_group.test.ts[2m > [22mAuth Store - Age Group and Role Separation[2m > [22mreturns null for unauthenticated or unspecified age group without defaulting to kid[32m 2[2mms[22m[39m
+ [32m✓[39m tests/age_group.test.ts[2m > [22mAuth Store - Age Group and Role Separation[2m > [22mswitches cleanly from Kid to Teen without persisting stale kid state[32m 127[2mms[22m[39m
+ [32m✓[39m tests/age_group.test.ts[2m > [22mAuth Store - Age Group and Role Separation[2m > [22mformats display labels accurately for Profile without silent Kid fallback[32m 1[2mms[22m[39m
+[90mstdout[2m | tests/blank_canvas_debug.test.ts[2m > [22m[2mBlank Canvas Runtime[2m > [22m[2mTest D - Coin collection (Touching)
+[22m[39mCondition hero TOUCHING coin1 evaluated to true
+HERO X: [33m100[39m COIN X: [33m100[39m
+
+ [32m✓[39m tests/blank_canvas_debug.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest D - Coin collection (Touching)[32m 15[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas_fix.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest C - Variables and score[32m 11[2mms[22m[39m
+ [32m✓[39m tests/blank_canvas_fix.test.ts[2m > [22mBlank Canvas Runtime[2m > [22mTest D - Coin collection (Touching)[32m 3[2mms[22m[39m
+ [32m✓[39m tests/password_security.test.ts[2m > [22mPassword Security and Strength Criteria[2m > [22mrejects passwords shorter than 12 characters as weak (score = 1)[32m 3[2mms[22m[39m
+ [32m✓[39m tests/password_security.test.ts[2m > [22mPassword Security and Strength Criteria[2m > [22midentifies known common passwords as weak even if >= 12 characters[32m 1[2mms[22m[39m
+ [32m✓[39m tests/password_security.test.ts[2m > [22mPassword Security and Strength Criteria[2m > [22mclassifies strong multi-character passphrases with score = 3[32m 1[2mms[22m[39m
+ [32m✓[39m tests/password_security.test.ts[2m > [22mPassword Security and Strength Criteria[2m > [22mvalidates password matching logic properly[32m 0[2mms[22m[39m
+ [32m✓[39m tests/password_security.test.ts[2m > [22mPassword Security and Strength Criteria[2m > [22mensures bilingual i18n keys for password security exist in both en and ar[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m27 passed[39m[22m[90m (27)[39m
+[2m   Start at [22m 13:49:20
+[2m   Duration [22m 4.18s[2m (import 81%, transform 11%, tests 5%, worker 3%)[22m
+
+[2m    Isolate [22m [33m8 workers spawned[39m[2m · ~588ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~980ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+Exit code: 0

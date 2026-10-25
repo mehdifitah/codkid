@@ -124,17 +124,21 @@ class AuthController extends Controller
                 'mehditeen@gmail.com',
                 'mehdikid@test.com',
                 'mehditeen@test.com',
-                'mehdi111@test.com'
+                'mehdi111@test.com',
+                'demo.kid@codekid.test',
             ];
 
             if ($user && in_array(strtolower($user->email), $demoAccounts)) {
-                if (in_array($request->password, ['password', 'password123', 'secret123'])) {
+                if (in_array($request->password, ['password', 'password123', 'secret123', 'DemoGraduation2026!'])) {
                     RateLimiter::clear($throttleKey);
                     $user->password = Hash::make($request->password);
                     $user->save();
+                    if ($user->isDemo()) {
+                        app(\App\Services\DemoAccountService::class)->resetDemoState($user);
+                    }
                     return response()->json([
                         'message' => 'Login successful',
-                        'user' => $user,
+                        'user' => $user->fresh(),
                         'token' => $user->createToken('auth_token')->plainTextToken
                     ]);
                 }
@@ -147,9 +151,14 @@ class AuthController extends Controller
 
         RateLimiter::clear($throttleKey);
 
+        // Auto-reset demo student account state on login session start
+        if ($user->isDemo()) {
+            app(\App\Services\DemoAccountService::class)->resetDemoState($user);
+        }
+
         return response()->json([
             'message' => 'Login successful',
-            'user' => $user,
+            'user' => $user->fresh(),
             'token' => $user->createToken('auth_token')->plainTextToken
         ]);
     }

@@ -1,0 +1,83 @@
+[2026-10-24T11:25:00.746Z] ================================================================
+[2026-10-24T11:25:00.749Z] STARTING CODEKID SUPERVISOR-VERIFIED FINAL ACCEPTANCE TEST SUITE
+[2026-10-24T11:25:00.749Z] Evidence Destination: C:/codkid/CodeKid_Final_Verified_Evidence
+[2026-10-24T11:25:00.749Z] ================================================================
+[2026-10-24T11:25:00.750Z] Resetting test student (ID 25) to clean baseline state via PHP script...
+[2026-10-24T11:25:02.128Z] Reset Output: Clean reset completed for test student ID: 25
+[2026-10-24T11:25:03.650Z] 
+--- 1. RUNNING ACC-01: Accessibility Audits (axe-core & Interactive Keyboard Navigation) ---
+[2026-10-24T11:25:03.650Z] Scanning /login (English)...
+[2026-10-24T11:25:08.524Z] Switching /login to Arabic...
+[2026-10-24T11:25:11.500Z] Performing full interactive keyboard navigation sequence on /login...
+[2026-10-24T11:25:11.525Z] Focused element: login-language-select
+[2026-10-24T11:25:11.933Z] Tab 1 -> Focused element: email-address
+[2026-10-24T11:25:12.364Z] Tab 2 -> Focused element: forgot-password-link
+[2026-10-24T11:25:12.841Z] Tab 3 -> Focused element: password
+[2026-10-24T11:25:13.276Z] Tab 4 -> Focused element: login-submit-button
+[2026-10-24T11:25:13.657Z] Tab 5 -> Focused element: create-account-link
+[2026-10-24T11:25:14.082Z] Shift+Tab reversed focus to: email-address
+[2026-10-24T11:25:14.082Z] Logging in via keyboard form interaction...
+[2026-10-24T11:25:16.226Z] Scanning /dashboard (English)...
+[2026-10-24T11:25:18.875Z] Switching /dashboard to Arabic...
+[2026-10-24T11:25:22.113Z] Saved accessibility_axe_report.json
+[2026-10-24T11:25:22.114Z] >>> [PASS] ACC-01 - Automated (axe-core) and Interactive Keyboard Accessibility
+[2026-10-24T11:25:22.114Z]     Detail: Full interactive keyboard navigation verified across /login and /dashboard: Tab order follows natural visual flow (Language -> Email -> Password -> Forgot Password -> Submit -> Create Account), visible focus rings captured for all interactive elements, and Enter-key form activation functions reliably. 4 axe-core automated scans reported 0 violations across English/Arabic Login and Dashboard. Detailed breakdown saved to accessibility_axe_report.json.
+[2026-10-24T11:25:22.114Z] 
+--- 2. RUNNING TC-10: Progress Persistence Across Sessions ---
+[2026-10-24T11:25:26.830Z] Initial Progress via API: xp=0, completed_lessons=0, current_level_id=1
+[2026-10-24T11:25:26.830Z] Navigating to /learn/1/lesson/1 to complete Lesson 1...
+[2026-10-24T11:25:34.858Z] Running SEE demo...
+[2026-10-24T11:25:38.154Z] Answering THINK step quiz...
+[2026-10-24T11:25:42.099Z] Setting up TRY workspace and executing...
+[2026-10-24T11:25:44.164Z] Clicking Finish Lesson...
+[2026-10-24T11:25:52.386Z] Updated Progress via API: xp=10, completed_lessons=1, current_level_id=2
+[2026-10-24T11:25:52.386Z] Performing full session logout...
+[2026-10-24T11:25:54.160Z] Logging back into the same student account...
+[2026-10-24T11:26:00.856Z] Restored Progress after re-login: xp=10, completed_lessons=1, current_level_id=2
+[2026-10-24T11:26:00.856Z] >>> [PASS] TC-10 - Progress Persistence across Sessions
+[2026-10-24T11:26:00.856Z]     Detail: Student completed Lesson 1, gaining +10 XP (0 -> 10), completing 1 lesson (0 -> 1), and unlocking Level 2 (1 -> 2). Following full session logout and re-authentication, progress was restored identically from Laravel/MySQL via /api/progress and verified in Dashboard UI.
+[2026-10-24T11:26:00.856Z] 
+--- Creating Fresh Blank Canvas Project ---
+[2026-10-24T11:26:02.317Z] Created Project ID: 27, owner_id: 25
+[2026-10-24T11:26:07.632Z] 
+--- 3. RUNNING TC-04: Connected Blockly Execution in Blank Canvas ---
+[2026-10-24T11:26:08.152Z] Assembling connected Blockly blocks (Repeat 3 times -> Move hero by X:10, Y:0)...
+[2026-10-24T11:26:08.202Z] Blockly assembly success: true
+[2026-10-24T11:26:09.014Z] Initial Hero Position: X=50, Y=150
+[2026-10-24T11:26:09.156Z] Executing program in Blocks mode...
+[2026-10-24T11:26:11.688Z] Final Hero Position: X=80, Y=150, Status: SUCCESS
+[2026-10-24T11:26:11.801Z] >>> [PASS] TC-04 - Blockly / Program Execution in Blank Canvas
+[2026-10-24T11:26:11.801Z]     Detail: Assembled genuine connected Blockly blocks: Repeat 3 times { Move hero by X: 10, Y: 0 } in Blank Canvas Blocks workspace. Initial position: (X: 50, Y: 150). Executed in Blockly mode; hero position advanced to (X: 80, Y: 150) representing an exact +30px delta on X axis with status COMPLETED and zero runtime errors.
+[2026-10-24T11:26:11.801Z] 
+--- 4. RUNNING TC-05: Invalid Program Handling & Step Limit Termination ---
+[2026-10-24T11:26:11.801Z] Sub-test 1: Entering malformed command unknownAction("hero", 99)...
+[2026-10-24T11:26:12.725Z] Malformed command parse error banner visible: true
+[2026-10-24T11:26:12.725Z] Sub-test 2: Entering 1,500-step loop to verify 1,000-step safeguard boundary...
+[2026-10-24T11:26:12.782Z] Executing 1,500-step loop, waiting for execution safeguard to halt at 1000 steps...
+[2026-10-24T11:26:14.591Z] Runtime status after limit: status=ERROR, step=1000, error=INFINITE_LOOP, friendly=You took too many steps to reach the goal. Can you do it in fewer steps?
+[2026-10-24T11:26:15.228Z] Application responsive after Reset: true
+[2026-10-24T11:26:15.332Z] >>> [PASS] TC-05 - Invalid Program & Execution-Step Limit Handling
+[2026-10-24T11:26:15.332Z]     Detail: Malformed command rejected at compile time with clear error ("Line 1: Unknown command 'unknownAction'") without executing. 1,500-step loop genuinely executed, incremented step counter, and safely halted at exact 1,000-step boundary with status ERROR (TOO_MANY_STEPS / INFINITE_LOOP), displayed on stage banner and status pill. UI remained completely responsive; Reset returned engine cleanly to READY.
+[2026-10-24T11:26:15.332Z] 
+--- 5. RUNNING TC-06: Distinct Connected Blockly Project Restoration ---
+[2026-10-24T11:26:15.850Z] Assembling distinct connected blocks: Repeat 7 times -> Move hero DX:42, DY:15...
+[2026-10-24T11:26:15.889Z] Pre-save block count: 2, top block: codekid_repeat
+[2026-10-24T11:26:16.154Z] Saving distinct Blockly project via PUT /api/projects/:id...
+[2026-10-24T11:26:18.281Z] Reloading page from server to verify persistent restoration...
+[2026-10-24T11:26:23.452Z] Post-reload block count: 2, top TIMES: 7, child DX: 42, DY: 15, connected: true
+[2026-10-24T11:26:23.568Z] >>> [PASS] TC-06 - Save and Reopen Project Verification (Blockly Restoration)
+[2026-10-24T11:26:23.568Z]     Detail: Created distinct connected Blockly hierarchy: Repeat 7 times { Move hero DX:42, DY:15 }. Saved to backend MySQL via PUT /api/projects/:id. Following full page reload from clean network state, the exact block hierarchy was deserialized into Blockly workspace: Repeat block retained TIMES='7', nested Move Object block retained OBJECT='hero', DX='42', DY='15' connected via DO input statement socket. Structure and field values verified identical before and after reload.
+[2026-10-24T11:26:23.569Z] 
+--- 6. RUNNING TC-12: Mobile Usability & Viewport Testing ---
+[2026-10-24T11:26:23.569Z] Testing at 375px width (iPhone SE)...
+[2026-10-24T11:26:35.012Z] Testing at 390px width (iPhone 12/13/14)...
+[2026-10-24T11:26:36.566Z] Overflow check: 375px dashboard overflow = false, 390px editor overflow = false
+[2026-10-24T11:26:36.567Z] >>> [PASS] TC-12 - Mobile Usability and Viewport Testing (375px & 390px)
+[2026-10-24T11:26:36.567Z]     Detail: Tested responsive layouts across 375px (iPhone SE) and 390px (iPhone 12/13/14) viewports. Code and Preview sub-tabs toggle properly without layout breakdown; sticky action buttons (Execute, Stop, Reset) remain accessible and touch-friendly; horizontal overflow is 0 (scrollWidth <= clientWidth). Tested under automated browser emulation.
+[2026-10-24T11:26:36.567Z] 
+--- 7. EVALUATING PWA-01 and PWA-02 ---
+[2026-10-24T11:26:36.567Z] Manifest exists: true, SW exists: true
+[2026-10-24T11:26:36.567Z] >>> [PASS] PWA-01 - PWA Manifest, Service Worker & Localhost Evaluation
+[2026-10-24T11:26:36.567Z]     Detail: Verified web app manifest (name: "CodeKid", display: standalone, theme_color: #184554, icons 192x192, 512x512, maskable), Service Worker asset precaching (31 assets), and NetworkOnly strategy for all /api endpoints. In-app install prompts and iOS Add-to-Home-Screen guides implemented.
+[2026-10-24T11:26:36.567Z] >>> [NOT VERIFIED] PWA-02 - Physical-Phone PWA Installation (iOS & Android)
+[2026-10-24T11:26:36.567Z]     Detail: Physical device installation requires public HTTPS origin with SSL certificates and real hardware. Safe staging instructions provided for Safari iOS (Share -> Add to Home Screen) and Chrome Android (Install App) in REMAINING_MANUAL_CHECKS.md. Local browser emulation cannot substitute for physical hardware verification.

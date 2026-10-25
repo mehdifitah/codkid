@@ -1,0 +1,32 @@
+﻿Started local time: 2026-10-22T13:48:22.3894996+02:00
+
+> frontend@0.0.0 build
+> tsc && vite build
+
+[36mvite v8.2.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 224 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest                            0.73 kB
+dist/index.html                                      1.78 kB │ gzip:   0.79 kB
+dist/assets/ForgotPasswordView-DxQQz9qQ.css          0.03 kB │ gzip:   0.05 kB
+dist/assets/CubeCounterView-QZSANAib.css             0.31 kB │ gzip:   0.19 kB
+dist/assets/index-BmKAtjj-.css                     177.90 kB │ gzip:  23.14 kB
+dist/assets/LearningGoal-ipMzIUJi.js                 1.24 kB │ gzip:   0.69 kB
+dist/assets/ForgotPasswordView-BdYGP-md.js           5.06 kB │ gzip:   2.20 kB
+dist/assets/workbox-window.prod.es5-Bd17z0YL.js      5.65 kB │ gzip:   2.20 kB
+dist/assets/CodeGamesView-BTqr_UZk.js                6.23 kB │ gzip:   1.52 kB
+dist/assets/CertificateVerifyView-CTZD-ix4.js        7.13 kB │ gzip:   2.69 kB
+dist/assets/ResetPasswordView-IsN0Lyce.js            7.17 kB │ gzip:   2.50 kB
+dist/assets/ProfileView-DtajzCMz.js                  8.91 kB │ gzip:   2.85 kB
+dist/assets/AdminJourneysView-_Wbyjegc.js           12.28 kB │ gzip:   3.88 kB
+dist/assets/JourneyView-DpKBsL6i.js                 13.72 kB │ gzip:   4.18 kB
+dist/assets/CubeCounterView-B859qsPf.js             15.23 kB │ gzip:   5.17 kB
+dist/assets/LoopRunnerView-DXliOSla.js              20.27 kB │ gzip:   6.80 kB
+dist/assets/IfGateView-C6-exXjE.js                  21.25 kB │ gzip:   6.77 kB
+dist/assets/api-hnl7_TYX.js                        114.91 kB │ gzip:  43.49 kB
+dist/assets/index-CAjHm1gw.js                    1,665.49 kB │ gzip: 481.63 kB
+
+[32m✓ built in 5.91s[39m
+Command failed: RemoteException

@@ -66,10 +66,43 @@
           ▶ Resume Next Lesson
         </RouterLink>
       </div>
+
+      <!-- Demo Presentation info in locked state -->
+      <div v-if="isDemoCertificate" class="mt-8 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-500/10 p-4 rounded-2xl">
+        <div class="text-left text-xs font-bold text-amber-200">
+          <span class="text-sm">🎓</span> <strong>Demo Mode Active:</strong> Complete Stage 12 Capstone to unlock your demo certificate.
+        </div>
+        <button 
+          @click="resetDemoAccount" 
+          :disabled="resettingDemo"
+          class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-md shrink-0 disabled:opacity-50"
+        >
+          {{ resettingDemo ? 'Resetting...' : '🔄 Restart Demo' }}
+        </button>
+      </div>
     </div>
 
     <!-- Unlocked State (The Certificate) -->
     <div v-else class="print:m-0 print:p-0 w-full overflow-hidden">
+      <!-- Graduation Demo Banner -->
+      <div v-if="isDemoCertificate" class="mb-6 w-full bg-amber-500/15 border-2 border-amber-500/40 text-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg print:hidden">
+        <div class="flex items-center gap-3 text-left">
+          <span class="text-2xl">🎓</span>
+          <div>
+            <div class="font-black text-sm uppercase tracking-wider text-amber-400">Presentation Demo Mode Active</div>
+            <div class="text-xs text-amber-200/80">Official academic demonstration certificate. You can restart the capstone demo anytime.</div>
+          </div>
+        </div>
+        <button 
+          id="cert-restart-demo-btn"
+          @click="resetDemoAccount" 
+          :disabled="resettingDemo"
+          class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-md shrink-0 disabled:opacity-50"
+        >
+          {{ resettingDemo ? 'Resetting...' : '🔄 Restart Demo' }}
+        </button>
+      </div>
+
       <div 
         id="printable-certificate"
         :class="[
@@ -90,6 +123,11 @@
         <!-- Content -->
         <div class="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center">
           
+          <!-- Academic Demo Badge watermark -->
+          <div v-if="isDemoCertificate" class="w-full bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 font-black text-xs uppercase tracking-widest py-1.5 px-4 rounded-full mb-4">
+            🎓 Official Graduation Presentation Demo Credential
+          </div>
+
           <!-- Logo area -->
           <div class="mb-4">
             <h2 class="text-3xl sm:text-4xl font-black tracking-tighter" :class="theme === 'kids' ? 'text-slate-900' : 'text-white'">
@@ -145,7 +183,9 @@
               ]">
                 ★
               </div>
-              <div class="text-[9px] font-bold uppercase tracking-wider mt-1 opacity-60">Verified</div>
+              <div class="text-[9px] font-bold uppercase tracking-wider mt-1 opacity-60">
+                {{ isDemoCertificate ? 'Demo Verified' : 'Verified' }}
+              </div>
             </div>
 
             <div class="text-right">
@@ -177,8 +217,17 @@ const studentName = computed(() => auth.user?.name || 'Student')
 const loading = ref(true)
 const isUnlocked = ref(false)
 const downloading = ref(false)
+const resettingDemo = ref(false)
 const journey = ref<any>(null)
 const certificate = ref<any>(null)
+
+const isDemoCertificate = computed(() => {
+  return Boolean(
+    auth.user?.is_demo ||
+    certificate.value?.certificate_id?.startsWith('DEMO-') ||
+    certificate.value?.metadata?.is_demo
+  )
+})
 
 const completedLevels = computed(() => journey.value?.progress?.completed_levels_count || 0)
 const totalLevels = computed(() => journey.value?.progress?.total_levels_count || (auth.ageGroup === 'teen' ? 16 : 12))
@@ -190,6 +239,18 @@ const issueDate = computed(() => {
   }
   return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 })
+
+const resetDemoAccount = async () => {
+  resettingDemo.value = true
+  try {
+    await api.post('/demo/reset')
+    await fetchState()
+  } catch (err) {
+    console.error('Failed to reset demo account:', err)
+  } finally {
+    resettingDemo.value = false
+  }
+}
 
 const fetchState = async () => {
   try {
@@ -210,6 +271,9 @@ const fetchState = async () => {
           console.error('Auto claim error:', err)
         }
       }
+    } else {
+      certificate.value = null
+      isUnlocked.value = false
     }
   } catch (e) {
     console.error('Failed to fetch certificate status', e)

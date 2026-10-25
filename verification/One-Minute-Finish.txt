@@ -1,0 +1,16 @@
+TO FINISH CODEKID'S FINAL TECHNICAL VERIFICATION
+================================================
+1. Extract this ZIP to a folder on the same Windows laptop as C:\codkid.
+2. Open PowerShell inside that folder and run:
+   powershell -ExecutionPolicy Bypass -File .\Collect-CodeKid-Evidence.ps1 -ProjectRoot "C:\codkid"
+3. After it finishes, identify the new CodeKid_Evidence_YYYYMMDD_HHMMSS folder.
+4. OPTIONAL, with Python installed, generate a diagram of actual DB constraints:
+   py .\Build-ER-From-Real-Schema.py .\CodeKid_Evidence_YYYYMMDD_HHMMSS\schema_inventory.json
+5. Review files for secrets/identifiers (the schema script exports only metadata
+   and aggregate role counts); upload the folder/ZIP with logs for final report verification.
+
+This collects genuine, dated PHPUnit, Vitest, build and database evidence where safely
+available. Screenshots still need to be taken from the running application for before/after
+movement, invalid code, exact save/restore, re-login and physical phone PWA installation.
+No commands alter live student records. If the tests cannot be safely isolated, the
+script skips them and explains why; do not bypass its safety check.

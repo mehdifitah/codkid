@@ -1,0 +1,34 @@
+﻿Started local time: 2026-10-22T13:48:18.6356602+02:00
+﻿﻿﻿﻿﻿
+   PASS  Tests\Feature\SecurityRegressionTest
+  ✓ sec 01 student registration                                                                                  0.73s  
+  ✓ sec 02 administrator self registration                                                                       0.04s  
+  ✓ sec 03 teacher self registration                                                                             0.04s  
+  ✓ sec 04 unauthenticated api access                                                                            0.05s  
+  ✓ sec 05 student accessing administrator endpoint                                                              0.07s  
+  ✓ sec 06 legacy teacher access                                                                                 0.04s  
+  ✓ sec 07 cross account project access                                                                          0.04s  
+  ✓ sec 08 cross account progress access                                                                         0.04s  
+  ✓ sec 09 cross account certificate access                                                                      0.06s  
+  ✓ sec 10 legitimate completion                                                                                 0.06s  
+  ✓ sec 11 forged completion                                                                                     0.04s  
+  ✓ sec 12 fabricated success field                                                                              0.04s  
+  ✓ sec 13 locked level bypass                                                                                   0.05s  
+  ✓ sec 14 wrong age group                                                                                       0.05s  
+  ✓ sec 15 duplicate completion                                                                                  0.05s  
+  ✓ sec 16 unauthorized progress update                                                                          0.05s  
+  ✓ sec 17 certificate eligibility                                                                               0.06s  
+  ✓ sec 18 verify weak passwords are rejected                                                                    0.04s  
+  ✓ sec 19 verify strong passwords are accepted                                                                  0.04s  
+  ✓ sec 20 verify passwords are securely hashed                                                                  0.04s  
+  ✓ sec 21 verify login throttling                                                                               0.07s  
+  ✓ sec 22 verify secure password reset tokens                                                                   0.04s  
+  ✓ sec 23 reject expired or reused reset tokens                                                                 0.06s  
+  ✓ sec 24 verify session token invalidation after reset                                                         0.05s  
+  ✓ sec 25 verify invalid input is rejected safely                                                               0.04s  
+  ✓ sec 26 untrusted story project text cannot execute scripts                                                   0.05s  
+
+  Tests:    26 passed (103 assertions)
+  Duration: 2.32s
+
+Exit code: 0

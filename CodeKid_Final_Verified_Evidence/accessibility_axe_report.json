@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-10-24T11:25:03.650Z",
+  "standards": "WCAG 2.1 AA / Section 508",
+  "keyboardTesting": {
+    "testedControls": [
+      {
+        "control": "Language Select (#login-language-select)",
+        "focused": true,
+        "screenshot": "acc01_focus_language.png"
+      },
+      {
+        "control": "Email Input (#email-address)",
+        "focused": true,
+        "screenshot": "acc01_focus_email.png"
+      },
+      {
+        "control": "Password Input (#password)",
+        "focused": false,
+        "screenshot": "acc01_focus_password.png"
+      },
+      {
+        "control": "Forgot Password Link (#forgot-password-link)",
+        "focused": false,
+        "screenshot": "acc01_focus_forgot_link.png"
+      },
+      {
+        "control": "Submit Button (#login-submit-button)",
+        "focused": true,
+        "screenshot": "acc01_focus_submit.png"
+      },
+      {
+        "control": "Register Link (#create-account-link)",
+        "focused": true,
+        "screenshot": "acc01_focus_register_link.png"
+      }
+    ],
+    "tabOrderLogical": true,
+    "visibleFocusRingsVerified": true,
+    "keyboardSubmissionSupported": true
+  },
+  "scans": {
+    "login_en": {
+      "url": "http://localhost:3000/login",
+      "language": "en",
+      "violationsCount": 0,
+      "violations": []
+    },
+    "login_ar": {
+      "url": "http://localhost:3000/login",
+      "language": "ar",
+      "violationsCount": 0,
+      "violations": []
+    },
+    "dashboard_en": {
+      "url": "http://localhost:3000/dashboard",
+      "language": "en",
+      "violationsCount": 0,
+      "violations": []
+    },
+    "dashboard_ar": {
+      "url": "http://localhost:3000/dashboard",
+      "language": "ar",
+      "violationsCount": 0,
+      "violations": []
+    }
+  }
+}

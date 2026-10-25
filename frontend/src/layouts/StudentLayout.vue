@@ -9,6 +9,23 @@
 
       <!-- AWESOME WOW BACKGROUND FOR KIDS THEME -->
       <WowBackground v-if="theme === 'kids'" />
+
+      <!-- Presentation Demo Header Bar -->
+      <div v-if="auth.user?.is_demo" class="shrink-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-slate-950 font-black text-xs px-4 py-2 flex items-center justify-between shadow-lg z-50 border-b border-amber-400">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎓</span>
+          <span class="tracking-wide">Graduation Presentation Demo Mode <span class="hidden sm:inline opacity-80">(11/12 Levels Completed — Stage 12 Capstone Ready)</span></span>
+        </div>
+        <button 
+          id="header-restart-demo-btn"
+          @click="resetDemo" 
+          :disabled="isResettingDemo"
+          class="px-3 py-1 bg-slate-950 hover:bg-slate-800 text-amber-300 rounded-lg font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1 shadow disabled:opacity-50"
+        >
+          <span>🔄</span> {{ isResettingDemo ? 'Resetting...' : 'Restart Demo' }}
+        </button>
+      </div>
+
       <header v-if="!isFullScreenApp" :class="[
         'shrink-0 h-20 flex items-center justify-between px-6 z-10 pt-safe transition-all duration-500',
         theme === 'kids' ? 'bg-transparent' : 'bg-slate-950/80 backdrop-blur-md border-b border-slate-800/50'
@@ -25,8 +42,9 @@
             'flex items-center rounded-full px-3 py-1.5 shadow-sm font-bold',
             theme === 'kids' ? 'bg-[#4b8499]/40 text-white border border-[#6ba3b8]/30 backdrop-blur-md' : 'bg-slate-800 border border-slate-700'
           ]">
-            <span class="text-sm ltr:me-1 rtl:ml-1">🌐</span>
-            <select v-model="locale" @change="changeLanguage" :class="[
+            <span class="text-sm ltr:me-1 rtl:ml-1" aria-hidden="true">🌐</span>
+            <label for="student-language-select" class="sr-only">Language</label>
+            <select id="student-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" :class="[
               'bg-transparent border-none text-xs font-bold focus:ring-0 cursor-pointer outline-none appearance-none',
               theme === 'kids' ? 'text-white' : 'text-slate-300'
             ]">
@@ -106,8 +124,10 @@ import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
 import { setLanguage } from '../i18n'
 
-const isProfileOpen = ref(false)
+import api from '../services/api'
 
+const isProfileOpen = ref(false)
+const isResettingDemo = ref(false)
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -119,6 +139,20 @@ const isFullScreenApp = computed(() => {
 const auth = useAuthStore()
 const router = useRouter()
 const theme = computed(() => auth.theme)
+
+const resetDemo = async () => {
+  if (isResettingDemo.value) return
+  isResettingDemo.value = true
+  try {
+    await api.post('/demo/reset')
+    await auth.fetchUser()
+    window.location.reload()
+  } catch (err) {
+    console.error('Demo reset error:', err)
+  } finally {
+    isResettingDemo.value = false
+  }
+}
 
 const changeLanguage = () => {
   setLanguage(locale.value as 'en' | 'ar')

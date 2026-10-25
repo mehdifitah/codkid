@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'role',
         'age_group',
+        'is_demo',
     ];
 
     /**
@@ -83,6 +84,15 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_demo' => 'boolean',
         ];
+    }
+
+    /**
+     * Determine if this user is a presentation demo account.
+     */
+    public function isDemo(): bool
+    {
+        return (bool) ($this->is_demo ?? false) || strtolower((string) $this->email) === 'demo.kid@codekid.test';
     }
 }

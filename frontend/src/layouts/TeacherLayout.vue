@@ -26,7 +26,8 @@
         </div>
         
         <!-- Language Switcher -->
-        <select v-model="locale" @change="changeLanguage" class="w-full bg-slate-800 border-none text-xs font-bold text-slate-300 focus:ring-0 cursor-pointer rounded-lg mb-2 py-2">
+        <label for="teacher-desktop-lang" class="sr-only">Language</label>
+        <select id="teacher-desktop-lang" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="w-full bg-slate-800 border-none text-xs font-bold text-slate-300 focus:ring-0 cursor-pointer rounded-lg mb-2 py-2">
           <option value="en">English</option>
           <option value="ar">العربية</option>
         </select>
@@ -44,7 +45,8 @@
         <button @click="isProfileOpen = true" class="h-8 w-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs shadow-inner active:scale-90 transition-transform">
           {{ auth.user?.name.charAt(0).toUpperCase() || 'T' }}
         </button>
-        <select v-model="locale" @change="changeLanguage" class="bg-transparent border-none text-xs font-bold text-slate-300 focus:ring-0 cursor-pointer p-0">
+        <label for="teacher-mobile-lang" class="sr-only">Language</label>
+        <select id="teacher-mobile-lang" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-transparent border-none text-xs font-bold text-slate-300 focus:ring-0 cursor-pointer p-0">
           <option value="en">EN</option>
           <option value="ar">AR</option>
         </select>

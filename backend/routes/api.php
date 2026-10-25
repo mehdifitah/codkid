@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/certificates/claim', [\App\Http\Controllers\CertificateController::class, 'claim']);
     Route::get('/certificates/my-certificate', [\App\Http\Controllers\CertificateController::class, 'myCertificate']);
     Route::get('/certificates/{id}/download', [\App\Http\Controllers\CertificateController::class, 'downloadPdf']);
+    Route::post('/demo/reset', [\App\Http\Controllers\DemoController::class, 'reset']);
 
     // Student pages endpoints
     Route::get('/levels', [LevelController::class, 'index']);

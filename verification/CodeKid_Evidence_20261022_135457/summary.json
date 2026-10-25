@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Check":  "backend_versions",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "migration_status",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "schema_inventory",
+        "Status":  "Collected",
+        "Detail":  "Read-only columns, FK, indexes, role counts"
+    },
+    {
+        "Check":  "PHPUnit_full",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "PHPUnit_security",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "frontend_node",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "frontend_build",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    },
+    {
+        "Check":  "Vitest_full",
+        "Status":  "Command success",
+        "Detail":  "Exit code 0"
+    }
+]

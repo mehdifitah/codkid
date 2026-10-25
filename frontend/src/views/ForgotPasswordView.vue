@@ -1,12 +1,13 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#22576b] to-[#0b1f2b] flex items-center justify-center p-4 relative overflow-hidden font-sans dir-aware">
-    <!-- Language Switcher -->
-    <div class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
-      <select v-model="locale" @change="changeLanguage" class="bg-white/80 backdrop-blur-md border border-slate-200 text-[#c3e6ed] text-sm rounded-lg focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
+    <!-- Language Switcher Header Landmark -->
+    <header class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
+      <label for="forgot-language-select" class="sr-only">Language</label>
+      <select id="forgot-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-white/95 backdrop-blur-md border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-2 focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
         <option value="en">🇺🇸 English</option>
         <option value="ar">🇸🇦 العربية</option>
       </select>
-    </div>
+    </header>
 
     <!-- Wow Background -->
     <WowBackground />

@@ -208,7 +208,10 @@
               <div v-if="engineState?.status === 'ERROR'" class="absolute top-1/4 left-1/2 -translate-x-1/2 w-full max-w-[80%] bg-red-100 border-4 border-red-500 rounded-2xl shadow-2xl p-4 z-50 text-center" dir="ltr">
                 <span class="text-4xl mb-2 block">⚠️</span>
                 <h3 class="font-black text-red-800 text-lg mb-1">Runtime Error</h3>
-                <p class="text-red-700 font-bold text-sm leading-snug">{{ engineState?.friendlyError || engineState?.errorMessage || 'Something went wrong.' }}</p>
+                <p class="text-red-700 font-bold text-sm leading-snug">
+                  <span v-if="engineState?.errorMessage === 'INFINITE_LOOP'" class="font-mono bg-red-200 px-1 py-0.5 rounded text-red-900 mr-1">TOO_MANY_STEPS:</span>
+                  {{ engineState?.friendlyError || engineState?.errorMessage || 'Something went wrong.' }}
+                </p>
                 <div v-if="engineState?.activeLine" class="mt-2 text-xs text-red-500 font-bold">Line: {{ engineState.activeLine }}</div>
               </div>
 
@@ -308,9 +311,20 @@
                 {{ engineState.speechMessage }}
               </div>
 
+              <!-- Runtime Error Indicator -->
+              <div v-if="engineState?.status === 'ERROR'" class="absolute top-1/4 left-1/2 -translate-x-1/2 w-full max-w-[85%] bg-red-100 border-4 border-red-500 rounded-2xl shadow-2xl p-4 z-50 text-center" dir="ltr">
+                <span class="text-4xl mb-2 block">⚠️</span>
+                <h3 class="font-black text-red-800 text-lg mb-1">Runtime Error</h3>
+                <p class="text-red-700 font-bold text-sm leading-snug">
+                  <span v-if="engineState?.errorMessage === 'INFINITE_LOOP'" class="font-mono bg-red-200 px-1 py-0.5 rounded text-red-900 mr-1">TOO_MANY_STEPS:</span>
+                  {{ engineState?.friendlyError || engineState?.errorMessage || 'Something went wrong.' }}
+                </p>
+                <div v-if="engineState?.activeLine" class="mt-2 text-xs text-red-500 font-bold">Line: {{ engineState.activeLine }}</div>
+              </div>
+
               <!-- Status Indicator -->
               <div class="absolute top-3 right-3 flex items-center gap-2 bg-black/50 rounded-full px-3 py-1 z-30" dir="ltr">
-                <span class="w-2.5 h-2.5 rounded-full animate-pulse" :class="engineState?.status === 'RUNNING' ? 'bg-green-400' : 'bg-slate-400'"></span>
+                <span class="w-2.5 h-2.5 rounded-full animate-pulse" :class="engineState?.status === 'RUNNING' ? 'bg-green-400' : engineState?.status === 'ERROR' ? 'bg-red-400' : 'bg-slate-400'"></span>
                 <span class="text-white text-xs font-bold uppercase">{{ engineState?.status === 'SUCCESS' ? 'COMPLETED' : (engineState?.status || 'READY') }}</span>
               </div>
 
@@ -341,6 +355,9 @@
               </div>
               <div class="flex-1 overflow-y-auto flex flex-col gap-1 text-xs">
                 <div class="opacity-50">> System initialized.</div>
+                <div v-if="engineState?.status === 'ERROR'" class="text-red-400 font-bold">
+                  > ERROR: {{ engineState?.errorMessage === 'INFINITE_LOOP' ? 'TOO_MANY_STEPS: ' : '' }}{{ engineState?.friendlyError || engineState?.errorMessage }}
+                </div>
                 <div v-if="engineState?.variables">
                   <div v-for="(val, key) in engineState.variables" :key="key">VAR {{ key }}: {{ val }}</div>
                 </div>
@@ -793,6 +810,24 @@ onMounted(async () => {
         }
       })
 
+      if (typeof window !== 'undefined') {
+        (window as any).__codekid_workspace = workspace;
+        (window as any).__codekid_engine = engine;
+        (window as any).__codekid_Blockly = Blockly;
+        (window as any).__codekid_setTextCode = (code: string) => {
+          textCode.value = code;
+          codingMode.value = 'text';
+        };
+        (window as any).__codekid_getTextCode = () => textCode.value;
+        (window as any).__codekid_setCodingMode = (mode: 'blocks' | 'text') => {
+          codingMode.value = mode;
+        };
+        (window as any).__codekid_handleRun = handleRun;
+        (window as any).__codekid_handleReset = handleReset;
+        (window as any).__codekid_handleStop = handleStop;
+        (window as any).__codekid_saveProject = saveProject;
+      }
+
       if (data.blocks_data && data.blocks_data !== '{}') {
         const json = JSON.parse(data.blocks_data)
         if (json.blocks) {
@@ -813,6 +848,18 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    (window as any).__codekid_workspace = null;
+    (window as any).__codekid_engine = null;
+    (window as any).__codekid_Blockly = null;
+    (window as any).__codekid_setTextCode = null;
+    (window as any).__codekid_getTextCode = null;
+    (window as any).__codekid_setCodingMode = null;
+    (window as any).__codekid_handleRun = null;
+    (window as any).__codekid_handleReset = null;
+    (window as any).__codekid_handleStop = null;
+    (window as any).__codekid_saveProject = null;
+  }
   if (workspace) {
     workspace.dispose()
   }
@@ -859,11 +906,27 @@ const toggleCell = (x: number, y: number) => {
 let execTimeout: any = null;
 
 const executeNext = () => {
-  engine.step()
-  engineState.value = JSON.parse(JSON.stringify(engine.currentState))
-  
-  if (engineState.value.status === 'RUNNING') {
-    execTimeout = setTimeout(executeNext, 300)
+  const delay = (typeof window !== 'undefined' && (window as any).__codekid_step_delay !== undefined)
+    ? (window as any).__codekid_step_delay 
+    : 300;
+
+  if (delay === 0) {
+    let count = 0;
+    while ((engine.currentState.status === 'RUNNING' || engine.currentState.status === 'READY') && count < 250) {
+      engine.step();
+      count++;
+      if (engine.currentState.status !== 'RUNNING') break;
+    }
+    engineState.value = JSON.parse(JSON.stringify(engine.currentState));
+    if (engine.currentState.status === 'RUNNING') {
+      execTimeout = setTimeout(executeNext, 0);
+    }
+  } else {
+    engine.step();
+    engineState.value = JSON.parse(JSON.stringify(engine.currentState));
+    if (engineState.value.status === 'RUNNING') {
+      execTimeout = setTimeout(executeNext, delay);
+    }
   }
 }
 

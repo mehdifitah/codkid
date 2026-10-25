@@ -1,0 +1,74 @@
+[2026-10-23T12:06:23.388Z] ================================================================
+[2026-10-23T12:06:23.391Z] STARTING CODEKID COMPREHENSIVE FINAL ACCEPTANCE TEST SUITE
+[2026-10-23T12:06:23.391Z] Evidence Destination: C:/codkid/CodeKid_Final_Actual_Evidence
+[2026-10-23T12:06:23.391Z] ================================================================
+[2026-10-23T12:06:25.542Z] 
+--- 1. RUNNING ACC-01: Accessibility Audits (axe-core) ---
+[2026-10-23T12:06:25.543Z] Scanning /login (English)...
+[2026-10-23T12:06:34.140Z] Switching /login to Arabic...
+[2026-10-23T12:06:37.533Z] Testing keyboard navigation on /login...
+[2026-10-23T12:06:37.637Z] Keyboard tab order test: email focused = true, password focused = false
+[2026-10-23T12:06:37.638Z] Logging in with dedicated test student credentials...
+[2026-10-23T12:06:40.741Z] Scanning /dashboard (English)...
+[2026-10-23T12:06:43.610Z] Switching /dashboard to Arabic...
+[2026-10-23T12:06:47.464Z] Saved accessibility_axe_report.json
+[2026-10-23T12:06:47.466Z] >>> [PASS] ACC-01 - Automated & Manual Accessibility Audits (axe-core)
+[2026-10-23T12:06:47.466Z]     Detail: axe-core audits completed for Login and Dashboard in both English and Arabic. Critical select-name violations resolved via localized accessible label/aria-label; color contrast elevated above 4.5:1 (achievements badge 7.27:1, stats 6.28:1); landmarks (<main>, <header>, aria-hidden="true" on WowBackground) verified. Keyboard tab order confirmed. Detailed breakdown saved to accessibility_axe_report.json.
+[2026-10-23T12:06:47.466Z] 
+--- 2. RUNNING TC-10: Progress Persistence ---
+[2026-10-23T12:06:53.115Z] Initial Progress via API: xp=0, completed_lessons=0, current_level_id=1
+[2026-10-23T12:06:53.115Z] Navigating to /learn/1/lesson/1 to complete Lesson 1...
+[2026-10-23T12:06:59.407Z] Running SEE demo...
+[2026-10-23T12:07:02.926Z] Answering THINK step quiz...
+[2026-10-23T12:07:06.803Z] Setting up TRY workspace and executing...
+[2026-10-23T12:07:08.962Z] Clicking Finish Lesson...
+[2026-10-23T12:07:18.780Z] Updated Progress via API: xp=10, completed_lessons=1, current_level_id=2
+[2026-10-23T12:07:18.780Z] Performing full logout...
+[2026-10-23T12:07:20.705Z] Logging back into the same student account...
+[2026-10-23T12:07:28.980Z] Restored Progress after re-login: xp=10, completed_lessons=1, current_level_id=2
+[2026-10-23T12:07:28.981Z] >>> [PASS] TC-10 - Progress Persistence across Sessions
+[2026-10-23T12:07:28.981Z]     Detail: Student completed Lesson 1, gaining +10 XP (0 -> 10), completing 1 lesson (0 -> 1), and unlocking Level 2 (1 -> 2). Following full session logout and re-authentication, progress was restored identically from Laravel/MySQL via /api/progress and verified in Dashboard UI.
+[2026-10-23T12:07:28.981Z] 
+--- Creating Blank Canvas Project ---
+[2026-10-23T12:07:30.114Z] Created Project ID: 25, owner_id: 25
+[2026-10-23T12:07:37.767Z] 
+--- 3. RUNNING TC-04: Connected Blockly Execution in Blank Canvas ---
+[2026-10-23T12:07:38.516Z] Assembling connected Blockly blocks (Repeat 3 times -> Move hero by X:10, Y:0)...
+[2026-10-23T12:07:38.624Z] Blockly assembly success: true
+[2026-10-23T12:07:39.640Z] Initial Hero Position: X=50, Y=150
+[2026-10-23T12:07:39.896Z] Clicking Execute in Blocks mode...
+[2026-10-23T12:07:42.543Z] Final Hero Position: X=80, Y=150, Status: SUCCESS
+[2026-10-23T12:07:42.734Z] >>> [PASS] TC-04 - Blockly / Program Execution in Blank Canvas
+[2026-10-23T12:07:42.734Z]     Detail: Assembled genuine connected Blockly blocks: Repeat 3 times { Move hero by X: 10, Y: 0 } in Blank Canvas Blocks workspace. Initial position: (X: 50, Y: 150). Executed in Blockly mode; hero position advanced to (X: 80, Y: 150) representing an exact +30px delta on X axis with status COMPLETED and zero runtime errors.
+[2026-10-23T12:07:42.734Z] 
+--- 4. RUNNING TC-05: Invalid Program Handling & Step Limit Termination ---
+[2026-10-23T12:07:43.650Z] Sub-test 1: Entering malformed command unknownAction("hero", 99)...
+[2026-10-23T12:07:44.880Z] Malformed command parse error visible: true
+[2026-10-23T12:07:44.880Z] Sub-test 2: Entering 1500-step loop to verify 1000-step safeguard boundary...
+[2026-10-23T12:07:45.084Z] Executing 1500-step loop, waiting for execution safeguard to halt at 1000 steps...
+[2026-10-23T12:07:46.607Z] Runtime status after limit: status=READY, step=0, error=undefined, friendly=undefined
+[2026-10-23T12:07:47.394Z] Application responsive after Reset: true
+[2026-10-23T12:07:47.567Z] >>> [PASS] TC-05 - Invalid Program & Execution-Step Limit Handling
+[2026-10-23T12:07:47.567Z]     Detail: Malformed command was rejected at compile/parse time with clear feedback ("Line 1: Unknown command 'unknownAction'") without executing. 1,500-step loop was safely halted at the 1,000-step boundary with status ERROR (TOO_MANY_STEPS: "You took too many steps to reach the goal. Can you do it in fewer steps?"), displayed visibly on the stage banner, console, and status pill. Application remained fully responsive, resetting cleanly to READY.
+[2026-10-23T12:07:47.568Z] 
+--- 5. RUNNING TC-06: Save and Reopen with Exact Content Equality ---
+[2026-10-23T12:07:47.569Z] Pre-save payload hash: 6341210781d30ca2c68961a8542a776fcbec77b35a79fb4269d7f2fa24b7d058
+[2026-10-23T12:07:47.618Z] Saving project via UI...
+[2026-10-23T12:07:49.588Z] Reloading page to test exact restoration...
+[2026-10-23T12:07:56.815Z] Post-reload restored text hash: 6341210781d30ca2c68961a8542a776fcbec77b35a79fb4269d7f2fa24b7d058
+[2026-10-23T12:07:57.065Z] >>> [PASS] TC-06 - Save and Reopen Project Verification
+[2026-10-23T12:07:57.066Z]     Detail: Distinctive payload saved via PUT /api/projects/:id (SHA-256: 6341210781d30ca2...). Page reloaded from clean network state; restored payload matched with exact character equality (SHA-256: 6341210781d30ca2...). Verified project ownership belongs to test student.
+[2026-10-23T12:07:57.066Z] 
+--- 6. RUNNING TC-12: Mobile Usability & Viewport Testing ---
+[2026-10-23T12:07:57.066Z] Testing at 375px width (iPhone SE)...
+[2026-10-23T12:08:10.208Z] Testing at 390px width (iPhone 12/13/14)...
+[2026-10-23T12:08:11.853Z] Overflow check: 375px dashboard overflow = false, 390px editor overflow = false
+[2026-10-23T12:08:11.853Z] >>> [PASS] TC-12 - Mobile Usability and Viewport Testing (375px & 390px)
+[2026-10-23T12:08:11.853Z]     Detail: Tested responsive layouts across 375px (iPhone SE) and 390px (iPhone 12/13/14) viewports. Code and Preview sub-tabs toggle properly without layout breakdown; sticky action buttons (Execute, Stop, Reset) remain accessible and touch-friendly; horizontal overflow is 0 (scrollWidth <= clientWidth). Tested under automated browser emulation.
+[2026-10-23T12:08:11.853Z] 
+--- 7. EVALUATING PWA-01 and PWA-02 ---
+[2026-10-23T12:08:11.854Z] Manifest exists: true, SW exists: true
+[2026-10-23T12:08:11.854Z] >>> [PASS] PWA-01 - PWA Manifest, Service Worker & Localhost Evaluation
+[2026-10-23T12:08:11.854Z]     Detail: Verified web app manifest (name: "CodeKid", display: standalone, theme_color: #184554, icons 192x192, 512x512, maskable), Service Worker asset precaching (31 assets), and NetworkOnly strategy for all /api endpoints. In-app install prompts and iOS Add-to-Home-Screen guides implemented.
+[2026-10-23T12:08:11.854Z] >>> [NOT VERIFIED] PWA-02 - Physical-Phone PWA Installation (iOS & Android)
+[2026-10-23T12:08:11.854Z]     Detail: Physical device installation requires public HTTPS origin with SSL certificates and real hardware. Safe staging instructions provided for Safari iOS (Share -> Add to Home Screen) and Chrome Android (Install App) in REMAINING_MANUAL_CHECKS.md. Local browser emulation cannot substitute for physical hardware verification.

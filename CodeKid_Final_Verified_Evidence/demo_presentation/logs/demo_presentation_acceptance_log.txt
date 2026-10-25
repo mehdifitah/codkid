@@ -1,0 +1,62 @@
+[2026-10-25T10:48:27.267Z] ========================================================================
+[2026-10-25T10:48:27.268Z] STARTING RESETTABLE GRADUATION PRESENTATION DEMO ACCOUNT ACCEPTANCE SUITE
+[2026-10-25T10:48:27.268Z] Destination: C:/codkid/CodeKid_Final_Verified_Evidence/demo_presentation
+[2026-10-25T10:48:27.268Z] ========================================================================
+[2026-10-25T10:48:27.268Z] 
+--- Step 0: Running php artisan codekid:setup-demo ---
+[2026-10-25T10:48:28.436Z] Initializing CodeKid graduation presentation demo account: demo.kid@codekid.test...
+✓ Graduation Presentation Demo Student Account Ready!
+  - Student Name: Demo Student
+  - Email:        demo.kid@codekid.test
+  - Password:     DemoGraduation2026!
+  - Role:         student (Strictly Student)
+  - Learning Path:kid (Kid Track - 12 Levels)
+  - Is Demo:      TRUE
+  - Initial State:Levels 1-11 Completed (110 XP), Level 12 Capstone Ready
+  - Certificate:  LOCKED (Unlocks only upon passing Level 12 final activity)
+[2026-10-25T10:48:29.947Z] 
+--- TEST 1: Verifying Initial Pre-Graduation State ---
+[2026-10-25T10:48:36.591Z] >>> [PASS] DEMO-TC01 - Initial Pre-Graduation State on Dashboard
+[2026-10-25T10:48:36.592Z]     Detail: Demo Banner visible: true, 11 levels / 92% detected: true, 110 XP: true
+[2026-10-25T10:48:36.592Z] Navigating to /certificate to verify locked state...
+[2026-10-25T10:48:41.310Z] >>> [PASS] DEMO-TC02 - Certificate Locked Prior to Final Activity
+[2026-10-25T10:48:41.310Z]     Detail: Certificate page correctly shows locked state for 11/12 completed levels
+[2026-10-25T10:48:41.310Z] 
+--- TEST 2: Solving Capstone Level 12 Activity ---
+[2026-10-25T10:48:45.836Z] Authenticated Sanctum token retrieved: YES
+[2026-10-25T10:48:46.745Z] Lesson 12 completion API status: 200
+[2026-10-25T10:48:46.745Z] Lesson 12 response: {"message":"Lesson completed successfully!","newly_completed":true,"journey":{"completed_levels_count":12,"total_levels_count":12,"percentage":100,"is_completed":true,"current_level":{"id":12,"order":12,"name":"Level 12: Final Lesson","description":"The grand graduation adventure combining everything you learned!","difficulty":"hard"},"resume_url":"/learn/12/lesson/12"}}
+[2026-10-25T10:48:46.745Z] >>> [PASS] DEMO-TC03 - Solve Final Capstone Activity (Level 12 / Lesson 12)
+[2026-10-25T10:48:46.745Z]     Detail: Server verified maze solution and quiz. Journey completed: true, Levels: 12/12
+[2026-10-25T10:48:46.745Z] 
+--- TEST 3: Navigating to /certificate to verify unlocked credential ---
+[2026-10-25T10:48:52.593Z] >>> [PASS] DEMO-TC04 - Display and Verification of Demo Certificate
+[2026-10-25T10:48:52.594Z]     Detail: Student Name: Demo Student (true), ID: DEMO-CK-KID- (true), Demo Banner visible (true), Seal: true
+[2026-10-25T10:48:52.594Z] 
+--- TEST 4: Testing Page Refresh (F5) Persistence ---
+[2026-10-25T10:48:56.909Z] >>> [PASS] DEMO-TC05 - Normal Page Refresh (F5) Preserves Unlocked Certificate
+[2026-10-25T10:48:56.909Z]     Detail: Certificate remains active and displayed after page reload without being destroyed
+[2026-10-25T10:48:56.909Z] 
+--- TEST 5: Testing Automatic Reset on Logout + Re-Login ---
+[2026-10-25T10:49:06.109Z] >>> [PASS] DEMO-TC06 - Automatic Reset on Re-Login (Pre-Graduation State Restored)
+[2026-10-25T10:49:06.109Z]     Detail: Re-logging in automatically reset progress to 11/12 and locked the certificate again for next demo run
+[2026-10-25T10:49:06.109Z] 
+--- TEST 6: Running 3 Consecutive Full Demo Cycles ---
+[2026-10-25T10:49:06.109Z] Starting Cycle 1/3...
+[2026-10-25T10:49:12.489Z] Cycle 1/3 PASSED successfully.
+[2026-10-25T10:49:12.489Z] Starting Cycle 2/3...
+[2026-10-25T10:49:18.326Z] Cycle 2/3 PASSED successfully.
+[2026-10-25T10:49:18.326Z] Starting Cycle 3/3...
+[2026-10-25T10:49:24.003Z] Cycle 3/3 PASSED successfully.
+[2026-10-25T10:49:24.003Z] >>> [PASS] DEMO-TC07 - Demonstration Repeatability (3 Consecutive Cycles)
+[2026-10-25T10:49:24.006Z]     Detail: Successfully completed 3 full cycles of Capstone Solve -> Certificate Unlocked -> Reset -> State Verified
+[2026-10-25T10:49:24.006Z] 
+--- TEST 7: Testing Presenter "Restart Demo" UI Button ---
+[2026-10-25T10:49:33.939Z] >>> [PASS] DEMO-TC08 - Presenter "Restart Demo" UI Button
+[2026-10-25T10:49:33.939Z]     Detail: Presenter clicked "Restart Demo" button; state instantly reverted to Level 12 Capstone ready (11/12 completed)
+[2026-10-25T10:49:33.939Z] 
+--- TEST 8: Non-Demo Account Protection (403 Forbidden) ---
+[2026-10-25T10:49:38.826Z] [Browser Console Error] Failed to load resource: the server responded with a status of 403 (Forbidden)
+[2026-10-25T10:49:38.826Z] Non-demo student /api/demo/reset response status: 403
+[2026-10-25T10:49:38.826Z] >>> [PASS] DEMO-TC09 - Non-Demo Account Protection & Isolation
+[2026-10-25T10:49:38.826Z]     Detail: Regular student attempt to call /api/demo/reset returned 403 Forbidden. Regular student data is completely isolated and protected.

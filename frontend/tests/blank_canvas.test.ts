@@ -110,4 +110,31 @@ describe('Blank Canvas Runtime', () => {
     const hero = engine.currentState.objects.find(o => o.id === 'hero');
     expect(hero.x).toBe(100); // 4 * 25
   });
+
+  it('Test F - Step limit safeguard (1500 steps)', () => {
+    const code = `
+      for (int i = 0; i < 1500; i++) {
+          move("hero", 1, 0);
+      }
+    `;
+    const result = TextParser.parse(code);
+    expect(result.errors.length).toBe(0);
+    console.log('Parsed commands:', JSON.stringify(result.commands));
+
+    const engine = new ExecutionEngine({ 
+      width: 400, height: 300, playerStart: {x:0, y:0}, playerStartDirection: 'EAST', walls: [], obstacles: [], collectibles: [],
+      objects: [{ id: 'hero', type: 'character', x: 0, y: 0, visible: true }] 
+    });
+    engine.loadProgram(result.commands);
+
+    let count = 0;
+    while (engine.currentState.status !== 'ERROR' && engine.currentState.status !== 'SUCCESS' && count < 2000) {
+      engine.step();
+      count++;
+    }
+    console.log('After stepping, status:', engine.currentState.status, 'step:', engine.currentState.step, 'errorMessage:', engine.currentState.errorMessage, 'friendlyError:', engine.currentState.friendlyError, 'stepsExecuted:', count);
+    expect(engine.currentState.status).toBe('ERROR');
+    expect(engine.currentState.step).toBe(1000);
+    expect(engine.currentState.errorMessage).toBe('INFINITE_LOOP');
+  });
 });
