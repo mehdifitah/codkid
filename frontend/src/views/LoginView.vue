@@ -30,13 +30,13 @@
               <input id="email-address" v-model="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
             </div>
             <div>
-              <div class="flex items-center justify-between mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">
-                <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest">{{ t('password') }}</label>
+              <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('password') }}</label>
+              <input id="password" v-model="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
+              <div class="flex justify-end mt-1.5 mr-1 rtl:mr-0 rtl:ml-1">
                 <RouterLink id="forgot-password-link" to="/forgot-password" class="text-xs font-semibold text-[#ffb47b] hover:text-[#ffc496] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1 transition-colors">
                   {{ t('forgot_password') }}
                 </RouterLink>
               </div>
-              <input id="password" v-model="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
             </div>
           </div>
 

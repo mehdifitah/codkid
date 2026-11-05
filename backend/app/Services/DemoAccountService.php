@@ -118,8 +118,9 @@ class DemoAccountService
             ]
         );
 
-        // Delete any certificates issued for this demo user so it starts locked
+        // Pre-issue the official demonstration certificate so it is immediately available for the graduation presentation
         Certificate::where('user_id', $user->id)->delete();
+        app(CertificateService::class)->issueCertificate($user);
 
         // Reset achievements: grant 'First Step' (since lessons 1-11 are completed), clear others
         DB::table('user_achievements')->where('user_id', $user->id)->delete();

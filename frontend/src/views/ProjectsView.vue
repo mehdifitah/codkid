@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 space-y-8 h-full pb-32">
+  <div class="p-6 space-y-8 h-full pb-32" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-100'">
     <!-- ============================================== -->
     <!-- KIDS THEME (Ages 7-10)                         -->
     <!-- ============================================== -->
@@ -16,7 +16,7 @@
           <div v-for="template in templates" :key="template.id" class="bg-white rounded-[2rem] p-6 shadow-xl shadow-teal-900/5 border-b-[6px] border-gray-200 group">
             <div class="text-5xl mb-4 transform group-hover:scale-110 transition">{{ template.icon }}</div>
             <h3 class="text-xl font-black text-gray-800">{{ template.title }}</h3>
-            <p class="text-sm font-bold text-gray-400 mb-4">{{ template.description }}</p>
+            <p class="text-sm font-medium text-gray-600 mb-4">{{ template.description }}</p>
             <button @click="createProject(template)" class="w-full py-4 bg-teal-500 text-white font-black text-lg rounded-2xl border-b-[4px] border-teal-700 hover:bg-teal-400 active:border-b-0 active:translate-y-1 transition-all shadow-lg shadow-teal-500/30">
               Create Project
             </button>
@@ -30,7 +30,7 @@
         </div>
         <h2 class="text-2xl font-black text-gray-800 mb-4">My Saved Projects</h2>
         <div v-if="loading" class="text-teal-500 font-bold">Loading...</div>
-        <div v-else-if="myProjects.length === 0" class="text-gray-400 font-bold bg-gray-50 p-6 rounded-3xl border-4 border-dashed border-gray-200 text-center">
+        <div v-else-if="myProjects.length === 0" class="text-gray-500 font-bold bg-gray-50 p-6 rounded-3xl border-4 border-dashed border-gray-200 text-center">
           You haven't made any projects yet.
         </div>
         <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">

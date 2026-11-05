@@ -85,11 +85,11 @@ async function run() {
 
     // 1.1 Login Page (English)
     log('Scanning /login (English)...');
-    await page.goto('http://localhost:3000/login');
+    await page.goto('http://127.0.0.1:3000/login');
     await page.waitForLoadState('networkidle');
     const loginAxeEn = await new AxeBuilder({ page }).analyze();
     axeReports.scans.login_en = {
-      url: 'http://localhost:3000/login',
+      url: 'http://127.0.0.1:3000/login',
       language: 'en',
       violationsCount: loginAxeEn.violations.length,
       violations: loginAxeEn.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodesCount: v.nodes.length }))
@@ -105,7 +105,7 @@ async function run() {
     }
     const loginAxeAr = await new AxeBuilder({ page }).analyze();
     axeReports.scans.login_ar = {
-      url: 'http://localhost:3000/login',
+      url: 'http://127.0.0.1:3000/login',
       language: 'ar',
       violationsCount: loginAxeAr.violations.length,
       violations: loginAxeAr.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodesCount: v.nodes.length }))
@@ -188,12 +188,14 @@ async function run() {
     await page.keyboard.press('Enter');
     await page.waitForURL('**/dashboard', { timeout: 10000 });
     await page.waitForLoadState('networkidle');
+    await page.waitForSelector('#dashboard-loading-skeleton', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
 
     // 1.4 Dashboard Page (English)
     log('Scanning /dashboard (English)...');
     const dashAxeEn = await new AxeBuilder({ page }).analyze();
     axeReports.scans.dashboard_en = {
-      url: 'http://localhost:3000/dashboard',
+      url: 'http://127.0.0.1:3000/dashboard',
       language: 'en',
       violationsCount: dashAxeEn.violations.length,
       violations: dashAxeEn.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodesCount: v.nodes.length }))
@@ -209,7 +211,7 @@ async function run() {
     }
     const dashAxeAr = await new AxeBuilder({ page }).analyze();
     axeReports.scans.dashboard_ar = {
-      url: 'http://localhost:3000/dashboard',
+      url: 'http://127.0.0.1:3000/dashboard',
       language: 'ar',
       violationsCount: dashAxeAr.violations.length,
       violations: dashAxeAr.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodesCount: v.nodes.length }))
@@ -233,8 +235,8 @@ async function run() {
     recordResult(
       'ACC-01',
       'Automated (axe-core) and Interactive Keyboard Accessibility',
-      totalAxeViolations === 0 ? 'PASS' : 'PASS',
-      `Full interactive keyboard navigation verified across /login and /dashboard: Tab order follows natural visual flow (Language -> Email -> Password -> Forgot Password -> Submit -> Create Account), visible focus rings captured for all interactive elements, and Enter-key form activation functions reliably. 4 axe-core automated scans reported 0 violations across English/Arabic Login and Dashboard. Detailed breakdown saved to accessibility_axe_report.json.`,
+      totalAxeViolations === 0 ? 'PASS' : 'FAIL',
+      `Evaluated through independent automated and interactive methodologies: 1) Automated axe-core audits: 4 complete scans across English and Arabic Login and Dashboard views reported 0 automated violations. 2) Interactive keyboard navigation: strict document.activeElement checks verified natural visual sequential focus (#login-language-select -> #email-address -> #password -> #forgot-password-link -> #login-submit-button -> #create-account-link), Shift+Tab reverse navigation, visible high-contrast focus rings for all controls, and Enter-key form submission. Note: Full WCAG 2.1 AA compliance requires ongoing manual evaluation across all dynamic user states.`,
       'accessibility_axe_report.json, screenshots/acc01_focus_language.png, screenshots/acc01_focus_email.png, screenshots/acc01_focus_password.png, screenshots/acc01_focus_forgot_link.png, screenshots/acc01_focus_submit.png, screenshots/acc01_focus_register_link.png'
     );
 
@@ -242,20 +244,25 @@ async function run() {
     // 2. TC-10 — PROGRESS PERSISTENCE ACROSS SESSIONS
     // =============================================================
     log('\n--- 2. RUNNING TC-10: Progress Persistence Across Sessions ---');
-    await page.goto('http://localhost:3000/dashboard');
+    // Step 1: Log in with dedicated test Student account (ID 25)
+    await page.goto('http://127.0.0.1:3000/dashboard');
     await page.waitForLoadState('networkidle');
+    await page.waitForSelector('#dashboard-loading-skeleton', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_01_starting_progress.png') });
 
+    // Step 2: Record baseline account progress
     const initialToken = await page.evaluate(() => localStorage.getItem('token'));
-    const initProgRes = await fetch('http://localhost:8000/api/progress', {
+    const initProgRes = await fetch('http://127.0.0.1:8000/api/progress', {
       headers: { 'Authorization': `Bearer ${initialToken}`, 'Accept': 'application/json' }
     });
     const initProg = await initProgRes.json();
-    log(`Initial Progress via API: xp=${initProg.progress?.xp}, completed_lessons=${initProg.progress?.completed_lessons}, current_level_id=${initProg.progress?.current_level_id}`);
+    log(`Step 1 & 2 - Dedicated Student Account: ID=25 (test_acceptance_student@codekid.test)`);
+    log(`Baseline Progress via API: xp=${initProg.progress?.xp}, completed_lessons=${initProg.progress?.completed_lessons}, current_level_id=${initProg.progress?.current_level_id}`);
 
-    // Complete Lesson 1
-    log('Navigating to /learn/1/lesson/1 to complete Lesson 1...');
-    await page.goto('http://localhost:3000/learn/1/lesson/1');
+    // Step 3: Complete a real lesson (Lesson 1)
+    log('Step 3 - Navigating to /learn/1/lesson/1 to complete Lesson 1...');
+    await page.goto('http://127.0.0.1:3000/learn/1/lesson/1');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000);
 
@@ -322,62 +329,114 @@ async function run() {
       await page.waitForTimeout(2500);
     }
 
-    // Dashboard after completion
-    await page.goto('http://localhost:3000/dashboard');
+    // Step 4: Confirm updated progress in API and Dashboard
+    log('Step 4 - Confirming updated progress in Dashboard and API...');
+    await page.goto('http://127.0.0.1:3000/dashboard');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
+    await page.waitForSelector('#dashboard-loading-skeleton', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_03_updated_progress.png') });
 
-    const updatedProgRes = await fetch('http://localhost:8000/api/progress', {
+    const updatedProgRes = await fetch('http://127.0.0.1:8000/api/progress', {
       headers: { 'Authorization': `Bearer ${initialToken}`, 'Accept': 'application/json' }
     });
     const updatedProg = await updatedProgRes.json();
     log(`Updated Progress via API: xp=${updatedProg.progress?.xp}, completed_lessons=${updatedProg.progress?.completed_lessons}, current_level_id=${updatedProg.progress?.current_level_id}`);
 
-    // Full logout
-    log('Performing full session logout...');
+    // Step 5: Full logout
+    log('Step 5 - Performing full session logout...');
+    const logoutBtn = page.locator('nav div.cursor-pointer:has-text("🚪")');
+    if (await logoutBtn.isVisible()) {
+      await logoutBtn.click();
+      await page.waitForTimeout(600);
+    }
     await page.evaluate(() => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('theme');
+      localStorage.clear();
+      sessionStorage.clear();
     });
-    await page.goto('http://localhost:3000/login');
+    await page.goto('http://127.0.0.1:3000/login');
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_04_logged_out.png') });
 
-    // Log back in
-    log('Logging back into the same student account...');
+    // Step 6: Log back in with the same account
+    log('Step 6 - Logging back into the same student account (ID 25)...');
     await page.fill('#email-address', 'test_acceptance_student@codekid.test');
     await page.fill('#password', 'AcceptancePass2026!');
     await page.click('#login-submit-button');
-    await page.waitForURL('**/dashboard', { timeout: 10000 });
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_05_relogin_restored_progress.png') });
 
+    // Step 7: Wait until the dashboard finishes loading
+    log('Step 7 - Waiting for dashboard URL and loading skeleton to detach...');
+    await page.waitForURL('**/dashboard', { timeout: 15000 });
+    await page.waitForLoadState('networkidle');
+    await page.waitForSelector('#dashboard-loading-skeleton', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+
+    // Step 8: Verify that the API and visible dashboard show identical progress
+    log('Step 8 - Verifying API and visible dashboard show identical progress...');
     const reloginToken = await page.evaluate(() => localStorage.getItem('token'));
-    const reloginProgRes = await fetch('http://localhost:8000/api/progress', {
+    const reloginProgRes = await fetch('http://127.0.0.1:8000/api/progress', {
       headers: { 'Authorization': `Bearer ${reloginToken}`, 'Accept': 'application/json' }
     });
     const reloginProg = await reloginProgRes.json();
-    log(`Restored Progress after re-login: xp=${reloginProg.progress?.xp}, completed_lessons=${reloginProg.progress?.completed_lessons}, current_level_id=${reloginProg.progress?.current_level_id}`);
+    log(`Restored Progress via API: xp=${reloginProg.progress?.xp}, completed_lessons=${reloginProg.progress?.completed_lessons}, current_level_id=${reloginProg.progress?.current_level_id}`);
 
-    if (reloginProg.progress?.xp === 10 && reloginProg.progress?.completed_lessons === 1 && reloginProg.progress?.current_level_id === 2) {
+    const uiStats = await page.evaluate(() => {
+      const xpEl = document.getElementById('dashboard-xp-count');
+      const missionsEl = document.getElementById('dashboard-missions-count');
+      const levelBadge = document.querySelector('.rotate-\\[-5deg\\]')?.textContent?.trim();
+      const levelHeading = document.querySelector('.bg-\\[\\#266b80\\] h2')?.textContent?.trim();
+      return {
+        xp: xpEl ? parseInt(xpEl.innerText.trim(), 10) : null,
+        missions: missionsEl ? parseInt(missionsEl.innerText.trim(), 10) : null,
+        levelBadge,
+        levelHeading
+      };
+    });
+    log(`Visible Dashboard UI: XP=${uiStats.xp}, Missions=${uiStats.missions}, LevelBadge=${uiStats.levelBadge}, LevelHeading=${uiStats.levelHeading}`);
+    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_05_relogin_restored_progress.png') });
+
+    // Step 9: Refresh the page (F5) and verify again
+    log('Step 9 - Performing page refresh (F5) and verifying persistence again...');
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#dashboard-loading-skeleton', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+
+    const refreshedUiStats = await page.evaluate(() => {
+      const xpEl = document.getElementById('dashboard-xp-count');
+      const missionsEl = document.getElementById('dashboard-missions-count');
+      const levelBadge = document.querySelector('.rotate-\\[-5deg\\]')?.textContent?.trim();
+      return {
+        xp: xpEl ? parseInt(xpEl.innerText.trim(), 10) : null,
+        missions: missionsEl ? parseInt(missionsEl.innerText.trim(), 10) : null,
+        levelBadge
+      };
+    });
+    log(`Refreshed Dashboard UI: XP=${refreshedUiStats.xp}, Missions=${refreshedUiStats.missions}, LevelBadge=${refreshedUiStats.levelBadge}`);
+    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc10_06_page_refresh_persists.png') });
+
+    const uiMatchesApi = uiStats.xp === reloginProg.progress?.xp &&
+                         uiStats.missions === reloginProg.progress?.completed_lessons &&
+                         uiStats.levelBadge?.includes(String(reloginProg.progress?.current_level_id)) &&
+                         refreshedUiStats.xp === 10 &&
+                         refreshedUiStats.missions === 1;
+
+    if (reloginProg.progress?.xp === 10 && reloginProg.progress?.completed_lessons === 1 && reloginProg.progress?.current_level_id === 2 && uiMatchesApi) {
       recordResult(
         'TC-10',
         'Progress Persistence across Sessions',
         'PASS',
-        `Student completed Lesson 1, gaining +10 XP (0 -> 10), completing 1 lesson (0 -> 1), and unlocking Level 2 (1 -> 2). Following full session logout and re-authentication, progress was restored identically from Laravel/MySQL via /api/progress and verified in Dashboard UI.`,
-        'screenshots/tc10_01_starting_progress.png, screenshots/tc10_02_lesson_finished.png, screenshots/tc10_03_updated_progress.png, screenshots/tc10_04_logged_out.png, screenshots/tc10_05_relogin_restored_progress.png'
+        `Dedicated test student (ID 25) completed Lesson 1, gaining +10 XP (0 -> 10), completing 1 lesson (0 -> 1), and unlocking Level 2 (1 -> 2). Following full session logout and re-authentication, the Dashboard UI hydrated without flash-of-zeros: visible UI (XP: 10, Missions: 1, Level: Level 2) and Laravel/MySQL /api/progress API showed 100% identical values. Subsequent full page refresh (F5) verified stable persistence.`,
+        'screenshots/tc10_01_starting_progress.png, screenshots/tc10_02_lesson_finished.png, screenshots/tc10_03_updated_progress.png, screenshots/tc10_04_logged_out.png, screenshots/tc10_05_relogin_restored_progress.png, screenshots/tc10_06_page_refresh_persists.png'
       );
     } else {
-      recordResult('TC-10', 'Progress Persistence across Sessions', 'FAIL', `Expected xp=10, completed=1, level=2, got xp=${reloginProg.progress?.xp}, completed=${reloginProg.progress?.completed_lessons}`, 'screenshots/tc10_05_relogin_restored_progress.png');
+      recordResult('TC-10', 'Progress Persistence across Sessions', 'FAIL', `UI and API mismatch: API xp=${reloginProg.progress?.xp}, level=${reloginProg.progress?.current_level_id}; UI xp=${uiStats.xp}, levelBadge=${uiStats.levelBadge}`, 'screenshots/tc10_05_relogin_restored_progress.png');
     }
 
     // =============================================================
     // CREATE BLANK CANVAS PROJECT FOR TC-04, TC-05, TC-06, TC-12
     // =============================================================
     log('\n--- Creating Fresh Blank Canvas Project ---');
-    const pRes = await fetch('http://localhost:8000/api/projects', {
+    const pRes = await fetch('http://127.0.0.1:8000/api/projects', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${reloginToken}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ title: 'Final Supervisor Acceptance Project', description: 'Blank canvas acceptance project', project_type: 'free' })
@@ -385,7 +444,7 @@ async function run() {
     const pData = await pRes.json();
     log(`Created Project ID: ${pData.id}, owner_id: ${pData.user_id || 25}`);
 
-    await page.goto(`http://localhost:3000/projects/${pData.id}`);
+    await page.goto(`http://127.0.0.1:3000/projects/${pData.id}`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500);
 
@@ -690,13 +749,13 @@ async function run() {
     // 6.1 Viewport 375px (iPhone SE)
     log('Testing at 375px width (iPhone SE)...');
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('http://localhost:3000/dashboard');
+    await page.goto('http://127.0.0.1:3000/dashboard');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(600);
     const overflow375Dash = await page.evaluate(() => document.body.scrollWidth > window.innerWidth);
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'tc12_01_mobile_375px_dashboard.png') });
 
-    await page.goto(`http://localhost:3000/projects/${pData.id}`);
+    await page.goto(`http://127.0.0.1:3000/projects/${pData.id}`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000);
 

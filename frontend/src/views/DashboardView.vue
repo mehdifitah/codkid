@@ -1,9 +1,19 @@
 <template>
   <div class="p-4 sm:p-6 space-y-6 sm:space-y-8 min-h-full max-w-lg mx-auto pb-32">
-    <!-- ============================================== -->
-    <!-- KIDS THEME (Ages 7-10) - "Playful 3D Adventure" -->
-    <!-- ============================================== -->
-    <template v-if="theme === 'kids'">
+    <!-- Loading State while progress hydrates from API -->
+    <div v-if="loading" id="dashboard-loading-skeleton" class="flex flex-col items-center justify-center py-24 text-center animate-pulse" :class="theme === 'kids' ? 'text-[#c3e6ed]' : 'text-slate-300'">
+      <div class="text-6xl mb-4 animate-bounce">🚀</div>
+      <h1 class="text-xl font-black tracking-wide">{{ t('loading') || 'Loading Mission Dashboard...' }}</h1>
+      <div class="w-32 h-2 bg-cyan-400/30 rounded-full mt-4 overflow-hidden">
+        <div class="w-full h-full bg-cyan-400 rounded-full animate-[pulse_1s_infinite]"></div>
+      </div>
+    </div>
+
+    <template v-else>
+      <!-- ============================================== -->
+      <!-- KIDS THEME (Ages 7-10) - "Playful 3D Adventure" -->
+      <!-- ============================================== -->
+      <template v-if="theme === 'kids'">
       
       <!-- Top Hero Card (Orange) -->
       <div class="bg-gradient-to-br from-[#ffb47b] to-[#ff7e60] rounded-[2.5rem] p-6 sm:p-8 text-white shadow-[0_15px_30px_rgba(255,126,96,0.3)] relative overflow-hidden">
@@ -38,6 +48,39 @@
         <p class="font-black text-white text-lg sm:text-xl drop-shadow-sm mt-1 relative z-10">"{{ currentLevelName }}"!</p>
       </div>
 
+      <!-- Dedicated Graduation Demo Certificate Card -->
+      <div v-if="auth.isDemo || auth.user?.is_demo" class="mt-6">
+        <RouterLink 
+          id="get-my-certificate-btn"
+          to="/certificate"
+          class="block bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 rounded-[2.5rem] p-5 sm:p-6 text-white shadow-xl shadow-orange-500/30 border-2 border-amber-300 hover:scale-[1.02] active:scale-95 transition-all group relative overflow-hidden"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-3xl shadow-inner group-hover:scale-110 transition-transform">
+                🎓
+              </div>
+              <div class="text-left rtl:text-right">
+                <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-100 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  Graduation Presentation Demo
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black text-white mt-0.5">
+                  Get My Certificate
+                </h3>
+                <p class="text-xs text-orange-100/90 font-semibold mt-0.5">
+                  One-click instant preview &amp; genuine PDF download
+                </p>
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 bg-white/20 px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider backdrop-blur-sm group-hover:bg-white/30 transition-all shrink-0">
+              <span>View &amp; Download</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+        </RouterLink>
+      </div>
+
       <!-- {{ $t("achievements") }} Stats Board (Dark Teal) -->
       <div class="bg-[#184554] rounded-[2.5rem] p-6 pb-8 shadow-xl shadow-black/20 border-t-2 border-[#29718a] relative mt-10">
         <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-[#1c5d6e] text-white font-black px-6 py-2 rounded-full shadow-lg border border-[#448ea6] text-sm tracking-widest uppercase whitespace-nowrap">
@@ -56,7 +99,7 @@
                 <path d="M52,15 L25,52 L42,52 L38,82 L70,43 L48,43 Z" fill="#ffffff" opacity="0.4"/>
               </svg>
             </div>
-            <p class="text-2xl font-black text-white">{{ progress?.xp || 0 }}</p>
+            <p id="dashboard-xp-count" class="text-2xl font-black text-white">{{ progress?.xp || 0 }}</p>
             <p class="text-[10px] font-bold text-[#9ad1de] uppercase tracking-widest mt-0.5">{{ $t("xp") }}</p>
           </div>
           
@@ -76,7 +119,7 @@
                 <path d="M50,25 L55,35 L66,35 L57,42 L60,52 L50,46 L40,52 L43,42 L34,35 L45,35 Z" fill="#fffbeb"/>
               </svg>
             </div>
-            <p class="text-2xl font-black text-white">{{ progress?.completed_lessons || 0 }}</p>
+            <p id="dashboard-missions-count" class="text-2xl font-black text-white">{{ progress?.completed_lessons || 0 }}</p>
             <p class="text-[10px] font-bold text-[#9ad1de] uppercase tracking-widest mt-0.5">{{ $t('missions') }}</p>
           </div>
           
@@ -105,7 +148,7 @@
 
       <!-- Level / Map Area -->
       <div class="relative mt-8">
-        <div class="absolute -top-12 start-2 text-4xl font-black text-[#c3e6ed] drop-shadow-md rotate-[-5deg]">{{ $t('level_1') }}</div>
+        <div class="absolute -top-12 start-2 text-4xl font-black text-[#c3e6ed] drop-shadow-md rotate-[-5deg]">{{ currentLevelDisplay }}</div>
         
         <div class="bg-[#266b80] rounded-[2.5rem] p-6 shadow-xl shadow-black/20 border-t-2 border-[#3b9aad] relative overflow-hidden flex flex-col sm:flex-row gap-6">
           <!-- Animated Map Image area -->
@@ -210,6 +253,39 @@
         </div>
       </div>
 
+      <!-- Dedicated Graduation Demo Certificate Card for Teen -->
+      <div v-if="auth.isDemo || auth.user?.is_demo" class="mt-6">
+        <RouterLink 
+          id="get-my-certificate-btn-teen"
+          to="/certificate"
+          class="block bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500 rounded-[2rem] p-5 sm:p-6 text-white shadow-xl shadow-indigo-600/30 border-2 border-amber-400/60 hover:scale-[1.02] active:scale-95 transition-all group relative overflow-hidden"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-3xl shadow-inner group-hover:scale-110 transition-transform border border-white/20">
+                🎓
+              </div>
+              <div class="text-left rtl:text-right">
+                <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  Graduation Presentation Demo
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black text-white mt-0.5">
+                  Get My Certificate
+                </h3>
+                <p class="text-xs text-slate-200 font-semibold mt-0.5">
+                  One-click instant preview &amp; genuine PDF download
+                </p>
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 bg-white/20 px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider backdrop-blur-sm group-hover:bg-white/30 transition-all shrink-0">
+              <span>View &amp; Download</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+        </RouterLink>
+      </div>
+
       <!-- Stats Overview -->
       <div class="grid grid-cols-2 gap-4 mt-6">
         <!-- Progress Module -->
@@ -311,6 +387,7 @@
         </RouterLink>
       </div>
     </template>
+    </template>
     <div class="h-40 w-full shrink-0"></div>
   </div>
 </template>
@@ -327,9 +404,15 @@ const auth = useAuthStore()
 const theme = computed(() => auth.theme)
 const firstName = computed(() => auth.user?.name?.split(' ')[0] || 'Coder')
 
+const loading = ref(true)
 const progress = ref<any>(null)
 const stats = ref<any>(null)
 const currentLevel = ref<any>(null)
+
+const currentLevelNumber = computed(() => currentLevel.value?.order || progress.value?.current_level_id || 1)
+const currentLevelDisplay = computed(() => {
+  return t('level_num', { num: currentLevelNumber.value }) || `Level ${currentLevelNumber.value}`
+})
 
 const currentLevelName = computed(() => {
   if (currentLevel.value?.name) return currentLevel.value.name
@@ -343,7 +426,9 @@ onMounted(async () => {
     stats.value = data.stats
     currentLevel.value = data.current_level
   } catch (e) {
-    console.error("Could not fetch progress")
+    console.error("Could not fetch progress", e)
+  } finally {
+    loading.value = false
   }
 })
 </script>

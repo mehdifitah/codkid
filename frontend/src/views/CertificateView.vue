@@ -10,8 +10,19 @@
         </p>
       </div>
 
-      <div v-if="isUnlocked" class="flex items-center gap-3">
+      <div class="flex items-center gap-3">
+        <RouterLink 
+          id="back-to-dashboard-btn"
+          to="/dashboard"
+          class="px-4 py-3 font-bold rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-md"
+        >
+          <span>&larr;</span>
+          <span>Back to Dashboard</span>
+        </RouterLink>
+
         <button 
+          v-if="isUnlocked"
+          id="cert-download-btn"
           @click="downloadPdf" 
           :disabled="downloading"
           :class="[
@@ -24,6 +35,8 @@
         </button>
 
         <button 
+          v-if="isUnlocked"
+          id="cert-print-btn"
           @click="printCert" 
           class="px-4 py-3 font-bold rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-wider transition-all"
         >
@@ -124,33 +137,33 @@
         <div class="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center">
           
           <!-- Academic Demo Badge watermark -->
-          <div v-if="isDemoCertificate" class="w-full bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 font-black text-xs uppercase tracking-widest py-1.5 px-4 rounded-full mb-4">
-            🎓 Official Graduation Presentation Demo Credential
+          <div v-if="isDemoCertificate" id="cert-demo-badge" class="w-full bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 font-black text-xs uppercase tracking-widest py-1.5 px-4 rounded-full mb-4">
+            🎓 Demonstration Certificate — For Academic Evaluation Only
           </div>
 
           <!-- Logo area -->
           <div class="mb-4">
-            <h2 class="text-3xl sm:text-4xl font-black tracking-tighter" :class="theme === 'kids' ? 'text-slate-900' : 'text-white'">
-              Code<span :class="theme === 'kids' ? 'text-sky-600' : 'text-indigo-400'">Kid</span>
+            <h2 id="cert-brand-title" class="text-3xl sm:text-4xl font-black tracking-tighter" :class="theme === 'kids' ? 'text-slate-900' : 'text-white'">
+              CODEKID <span :class="theme === 'kids' ? 'text-sky-600' : 'text-indigo-400'">ACADEMY</span>
             </h2>
           </div>
 
-          <h3 :class="[
+          <h3 id="cert-heading" :class="[
             'text-xl sm:text-3xl font-black uppercase tracking-widest mb-2',
             theme === 'kids' ? 'text-amber-500' : 'text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400'
           ]">
             Certificate of Completion
           </h3>
 
-          <p :class="['text-xs sm:text-sm font-semibold uppercase tracking-wider mb-6', theme === 'kids' ? 'text-slate-400' : 'text-slate-500']">
+          <p class="text-xs sm:text-sm font-semibold uppercase tracking-wider mb-6" :class="theme === 'kids' ? 'text-slate-400' : 'text-slate-500'">
             Official Computer Science Credential
           </p>
 
-          <p :class="['text-xs sm:text-sm italic mb-2', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">
+          <p class="text-xs sm:text-sm italic mb-2" :class="theme === 'kids' ? 'text-slate-500' : 'text-slate-400'">
             This certificate is proudly awarded to
           </p>
 
-          <div :class="[
+          <div id="cert-student-name" :class="[
             'text-2xl sm:text-4xl md:text-5xl font-black mb-4 px-6 py-2 border-b-2 tracking-tight',
             theme === 'kids' ? 'text-sky-600 border-sky-200' : 'text-white border-slate-700'
           ]">
@@ -158,22 +171,22 @@
           </div>
 
           <div class="mb-6">
-            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white"
+            <span id="cert-track-title" class="inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white"
                   :class="theme === 'kids' ? 'bg-sky-600' : 'bg-indigo-600'">
               {{ certificate?.path_title || (theme === 'teen' ? 'Teen Track: 16-Level Software Architecture' : 'Kid Track: 12-Level Visual Programming') }}
             </span>
           </div>
 
-          <p :class="['text-xs sm:text-sm font-medium leading-relaxed max-w-lg mb-8', theme === 'kids' ? 'text-slate-600' : 'text-slate-300']">
-            For outstanding dedication in completing the entire curriculum, mastering algorithmic logic, sequencing, problem-solving, and passing the capstone programming challenge.
+          <p id="cert-congratulations" :class="['text-xs sm:text-sm font-medium leading-relaxed max-w-lg mb-8', theme === 'kids' ? 'text-slate-600' : 'text-slate-300']">
+            For outstanding dedication in completing the curriculum, mastering algorithmic logic, computational thinking, problem-solving, and successfully demonstrating core programming fundamentals.
           </p>
 
           <!-- Footer Metadata -->
           <div class="w-full flex justify-between items-end border-t pt-6" :class="theme === 'kids' ? 'border-slate-200' : 'border-slate-800'">
             <div class="text-left">
               <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Date of Issue</div>
-              <div class="text-xs sm:text-sm font-bold">{{ issueDate }}</div>
-              <div class="text-[10px] font-mono opacity-60 mt-1">ID: {{ certificate?.certificate_id }}</div>
+              <div id="cert-issue-date" class="text-xs sm:text-sm font-bold">{{ issueDate }}</div>
+              <div id="cert-id" class="text-[10px] font-mono opacity-60 mt-1">ID: {{ certificate?.certificate_id }}</div>
             </div>
 
             <div class="text-center">
@@ -183,8 +196,8 @@
               ]">
                 ★
               </div>
-              <div class="text-[9px] font-bold uppercase tracking-wider mt-1 opacity-60">
-                {{ isDemoCertificate ? 'Demo Verified' : 'Verified' }}
+              <div id="cert-seal-text" class="text-[9px] font-bold uppercase tracking-wider mt-1 opacity-60">
+                {{ isDemoCertificate ? 'Academic Demo' : 'Verified' }}
               </div>
             </div>
 
@@ -224,6 +237,7 @@ const certificate = ref<any>(null)
 const isDemoCertificate = computed(() => {
   return Boolean(
     auth.user?.is_demo ||
+    auth.isDemo ||
     certificate.value?.certificate_id?.startsWith('DEMO-') ||
     certificate.value?.metadata?.is_demo
   )
@@ -257,19 +271,26 @@ const fetchState = async () => {
     const { data: jData } = await api.get('/journey')
     journey.value = jData
 
-    if (jData.progress?.is_completed) {
-      if (jData.certificate) {
-        certificate.value = jData.certificate
+    if (jData.certificate) {
+      certificate.value = jData.certificate
+      isUnlocked.value = true
+    } else if (auth.user?.is_demo || auth.isDemo) {
+      // Auto-claim demo certificate for presentation account
+      try {
+        const { data: claimData } = await api.post('/certificates/claim')
+        certificate.value = claimData.certificate
         isUnlocked.value = true
-      } else {
-        // Auto-claim if eligible
-        try {
-          const { data: claimData } = await api.post('/certificates/claim')
-          certificate.value = claimData.certificate
-          isUnlocked.value = true
-        } catch (err) {
-          console.error('Auto claim error:', err)
-        }
+      } catch (err) {
+        console.error('Demo claim error:', err)
+      }
+    } else if (jData.progress?.is_completed) {
+      // Auto-claim if eligible
+      try {
+        const { data: claimData } = await api.post('/certificates/claim')
+        certificate.value = claimData.certificate
+        isUnlocked.value = true
+      } catch (err) {
+        console.error('Auto claim error:', err)
       }
     } else {
       certificate.value = null

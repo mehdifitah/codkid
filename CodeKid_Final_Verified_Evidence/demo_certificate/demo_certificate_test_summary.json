@@ -1,0 +1,50 @@
+[
+  {
+    "testId": "TC-CERT-01",
+    "name": "Dashboard \"Get My Certificate\" Button Visibility",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:19:51.151Z",
+    "detail": "Demo student sees prominent graduation demo certificate button on dashboard. Text: \"🎓\nGRADUATION PRESENTATION DEMO\nGet My Certificate\n\nOne-click instant preview & genuine PDF download\n\nVIEW & DOWNLOAD\n→\"",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\screenshots\\demo_01_dashboard_certificate_button.png"
+  },
+  {
+    "testId": "TC-CERT-02",
+    "name": "One-Click Instant Certificate Preview",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:19:53.280Z",
+    "detail": "Certificate preview rendered immediately without requiring lesson completion. Verified all 9 required presentation elements. ID: ID: DEMO-CK-KID-2026-EYH7HF",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\screenshots\\demo_02_certificate_preview.png"
+  },
+  {
+    "testId": "TC-CERT-03",
+    "name": "Genuine PDF Download Verification",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:19:55.803Z",
+    "detail": "Successfully generated and downloaded genuine landscape PDF certificate (5946 bytes, header: %PDF-1.7). Filename: CodeKid-Certificate-DEMO-CK-KID-2026-EYH7HF.pdf",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\downloads\\CodeKid-Certificate-DEMO-CK-KID-2026-EYH7HF.pdf"
+  },
+  {
+    "testId": "TC-CERT-04",
+    "name": "Return to Dashboard Navigation",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:19:58.980Z",
+    "detail": "Presenter can seamlessly return to the dashboard from the certificate view using the prominent Back to Dashboard button.",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\screenshots\\demo_03_back_to_dashboard.png"
+  },
+  {
+    "testId": "TC-CERT-05",
+    "name": "Reset Persistence & Re-issuance",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:20:04.983Z",
+    "detail": "Demo account reset preserves one-click certificate accessibility. Presenter can demonstrate certificate anytime after reset. Certificate ID: ID: DEMO-CK-KID-2026-EYH7HF",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\screenshots\\demo_04_certificate_after_reset.png"
+  },
+  {
+    "testId": "TC-CERT-06",
+    "name": "Security Isolation: Non-Demo Students Locked",
+    "status": "PASS",
+    "testDate": "2026-11-01T11:20:15.410Z",
+    "detail": "Regular students with incomplete journeys cannot access demo button, receive Certificate Locked UI, and direct API claim is rejected with HTTP 422.",
+    "evidenceFile": "C:\\codkid\\CodeKid_Final_Verified_Evidence\\demo_certificate\\screenshots\\demo_05_regular_student_locked_certificate.png"
+  }
+]

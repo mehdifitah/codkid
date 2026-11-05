@@ -133,7 +133,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 
 const isFullScreenApp = computed(() => {
-  return ['cubeCounter', 'loopRunner', 'ifGate', 'codeLab', 'projectEditor'].includes(route.name as string)
+  return ['cubeCounter', 'loopRunner', 'ifGate', 'codeLab', 'projectEditor', 'lessonDetails'].includes(route.name as string)
 })
 
 const auth = useAuthStore()

@@ -1,5 +1,5 @@
 <template>
-  <div class="h-[100dvh] flex flex-col bg-slate-50 font-sans overflow-hidden">
+  <div class="h-[100dvh] flex flex-col font-sans overflow-hidden" :class="theme === 'teen' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'">
     <!-- Navbar / Header -->
     <header :class="[
       'flex items-center justify-between p-2 sm:p-4 shrink-0 z-30 shadow-md relative',
@@ -132,7 +132,7 @@
                 <span class="text-2xl sm:text-4xl drop-shadow-lg">🐢</span>
               </div>
               <!-- Empty state hint -->
-              <div v-if="!engineState?.drawnLines?.length" class="text-slate-300 font-bold text-center absolute bottom-4">Put the pen down and move!</div>
+              <div v-if="!engineState?.drawnLines?.length" class="text-slate-400 font-bold text-center absolute bottom-4">Put the pen down and move!</div>
             </div>
           </div>
         </template>

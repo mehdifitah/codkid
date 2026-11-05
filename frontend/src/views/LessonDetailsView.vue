@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen flex flex-col bg-slate-50 relative overflow-hidden" :class="{'bg-slate-950 text-slate-100': theme === 'teen'}">
+  <div class="h-full flex flex-col relative overflow-hidden" :class="theme === 'teen' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'">
     <!-- Header -->
     <header class="h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 relative z-20 shadow-sm border-b"
       :class="theme === 'kids' ? 'bg-white border-amber-200 border-b-4' : 'bg-slate-900 border-slate-800'">
@@ -14,9 +14,9 @@
               :class="activeStepBadgeClass">
               {{ currentBadge }}
             </span>
-            <h1 class="text-base sm:text-xl font-black truncate max-w-[180px] sm:max-w-md" :class="theme === 'kids' ? 'text-slate-800' : 'text-slate-200'">{{ lesson?.title || 'Lesson' }}</h1>
+            <h1 class="text-base sm:text-xl font-black truncate max-w-[180px] sm:max-w-md" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-200'">{{ lesson?.title || 'Lesson' }}</h1>
           </div>
-          <p class="text-xs font-bold" :class="theme === 'kids' ? 'text-amber-500' : 'text-teal-500'">STEP {{ currentStep + 1 }} OF {{ steps.length }}</p>
+          <p class="text-xs font-bold" :class="theme === 'kids' ? 'text-amber-600' : 'text-teal-500'">STEP {{ currentStep + 1 }} OF {{ steps.length }}</p>
         </div>
       </div>
     </header>
@@ -25,7 +25,7 @@
     <div class="flex-1 flex flex-col items-center justify-center relative z-10 overflow-hidden w-full max-w-6xl mx-auto p-3 sm:p-6">
       
       <!-- Loading State -->
-      <div v-if="loading" class="text-2xl font-bold animate-pulse">Loading Lesson...</div>
+      <div v-if="loading" class="text-2xl font-bold animate-pulse" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-100'">Loading Lesson...</div>
       
       <!-- Content Area -->
       <div v-else class="w-full h-full flex flex-col overflow-hidden">
@@ -33,21 +33,21 @@
         <!-- TEXT / EXPLANATION MODE (LEARN) -->
         <div v-if="activeStep.type === 'text'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in text-center max-w-3xl mx-auto px-4 overflow-y-auto">
           <div class="text-5xl sm:text-6xl mb-4 sm:mb-6">📚</div>
-          <h2 class="text-2xl sm:text-4xl font-black mb-4 sm:mb-6">{{ activeStep.title }}</h2>
-          <div class="text-base sm:text-xl font-medium leading-relaxed" :class="theme === 'kids' ? 'text-slate-600' : 'text-slate-300'" v-html="activeStep.body"></div>
+          <h2 class="text-2xl sm:text-4xl font-black mb-4 sm:mb-6" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-100'">{{ activeStep.title }}</h2>
+          <div class="text-base sm:text-xl font-semibold leading-relaxed" :class="theme === 'kids' ? 'text-slate-700' : 'text-slate-300'" v-html="activeStep.body"></div>
         </div>
         
         <!-- THINK (Multiple Choice) MODE -->
         <div v-else-if="activeStep.interactiveType === 'think'" class="flex-1 flex flex-col items-center justify-center w-full animate-fade-in text-center max-w-3xl mx-auto px-4 overflow-y-auto">
           <div class="text-5xl sm:text-6xl mb-4 sm:mb-6">🤔</div>
-          <h2 class="text-xl sm:text-3xl font-black mb-6 sm:mb-8">{{ activeStep.question }}</h2>
+          <h2 class="text-xl sm:text-3xl font-black mb-6 sm:mb-8" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-100'">{{ activeStep.question }}</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full max-w-2xl">
             <button v-for="(opt, idx) in activeStep.options" :key="idx"
               @click="handleAnswer(idx)"
-              :class="['p-4 sm:p-6 rounded-2xl font-black text-base sm:text-lg border-4 transition-all', 
-                theme === 'kids' ? 'bg-white border-slate-200 hover:border-blue-400 text-slate-700 hover:-translate-y-1' : 'bg-slate-800 border-slate-700 hover:border-teal-500 text-slate-200 hover:-translate-y-1',
-                answeredIndex === idx && isCorrect ? 'bg-green-100 border-green-500 text-green-700' : '',
-                answeredIndex === idx && !isCorrect ? 'bg-red-100 border-red-500 text-red-700' : ''
+              :class="['p-4 sm:p-6 rounded-2xl font-black text-base sm:text-lg border-4 transition-all shadow-sm', 
+                theme === 'kids' ? 'bg-white border-slate-300 hover:border-blue-500 text-slate-900 hover:-translate-y-1' : 'bg-slate-800 border-slate-700 hover:border-teal-500 text-slate-100 hover:-translate-y-1',
+                answeredIndex === idx && isCorrect ? '!bg-green-100 !border-green-500 !text-green-800' : '',
+                answeredIndex === idx && !isCorrect ? '!bg-red-100 !border-red-500 !text-red-800' : ''
               ]">
               {{ opt }}
               <span v-if="answeredIndex === idx" class="ml-2 block mt-1 text-xl sm:text-2xl">{{ isCorrect ? '✅' : '❌' }}</span>
@@ -63,7 +63,7 @@
           <div class="h-[40vh] lg:h-full lg:flex-1 shrink-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 relative border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
             <div class="absolute top-4 left-4 right-4 text-center z-10">
               <h3 class="font-black text-lg text-slate-800 dark:text-slate-200">{{ activeStep.title || 'Challenge' }}</h3>
-              <p class="font-bold text-sm text-slate-500">{{ activeStep.goal || activeStep.body }}</p>
+              <p class="font-bold text-sm text-slate-600 dark:text-slate-400">{{ activeStep.goal || activeStep.body }}</p>
             </div>
             
             
@@ -120,7 +120,7 @@
               <button @click="runUserCode" :disabled="engineState?.status === 'RUNNING'" class="flex-1 py-3 bg-green-500 text-white font-black rounded-xl shadow-lg hover:bg-green-400 active:scale-95 transition">
                 ▶ Execute Code
               </button>
-              <button @click="resetEngine" class="px-6 py-3 bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-300 font-bold rounded-xl shadow hover:bg-slate-400 transition">
+              <button @click="resetEngine" class="px-6 py-3 bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200 font-bold rounded-xl shadow hover:bg-slate-300 dark:hover:bg-slate-600 transition">
                 Reset
               </button>
             </div>
@@ -147,14 +147,14 @@
       <!-- Bottom Controls -->
       <div class="mt-8 flex justify-between items-center w-full mt-auto shrink-0 z-20 pb-4">
         <button @click="prevStep" :disabled="currentStep === 0"
-          class="px-6 py-3 rounded-xl font-bold transition flex items-center gap-2 bg-slate-200 text-slate-600 hover:bg-slate-300 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          class="px-6 py-3 rounded-xl font-bold transition flex items-center gap-2 bg-slate-200 text-slate-800 hover:bg-slate-300 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
           <span>&larr;</span> Back
         </button>
         
         <div class="flex-1"></div>
         
         <!-- Feedback indicator -->
-        <div v-if="showFeedback" class="absolute left-1/2 -translate-x-1/2 -mt-16 bg-white dark:bg-slate-800 px-6 py-3 rounded-full shadow-2xl font-black text-lg animate-bounce border-4" :class="isCorrect ? 'text-green-500 border-green-500' : 'text-red-500 border-red-500'">
+        <div v-if="showFeedback" class="absolute left-1/2 -translate-x-1/2 -mt-16 bg-white dark:bg-slate-800 px-6 py-3 rounded-full shadow-2xl font-black text-lg animate-bounce border-4" :class="isCorrect ? 'text-green-600 border-green-500' : 'text-red-600 border-red-500'">
           {{ isCorrect ? 'Awesome Job! ✅' : 'Try Again! ❌' }}
         </div>
 

@@ -23,7 +23,7 @@ class CertificateService
         $journey = $this->journeyService->getStudentJourney($user);
         $ageGroup = $user->age_group;
 
-        if (!$journey['progress']['is_completed']) {
+        if (!$journey['progress']['is_completed'] && !$user->isDemo()) {
             throw ValidationException::withMessages([
                 'journey' => [
                     "You have completed {$journey['progress']['completed_levels_count']} of {$journey['progress']['total_levels_count']} levels. Complete all levels and the final activity to claim your certificate."
@@ -110,7 +110,7 @@ class CertificateService
         $cardBg = $isTeen ? '#1e293b' : '#ffffff';
 
         $isDemo = str_starts_with($certificate->certificate_id, 'DEMO-') || (!empty($certificate->metadata['is_demo']));
-        $demoBannerHtml = $isDemo ? '<div style="background-color: #f59e0b; color: #0f172a; font-weight: 900; font-size: 11px; letter-spacing: 2px; padding: 6px 12px; border-radius: 6px; margin-bottom: 12px; text-transform: uppercase;">🎓 GRADUATION PRESENTATION DEMO — FOR ACADEMIC EVALUATION ONLY</div>' : '';
+        $demoBannerHtml = $isDemo ? '<div style="background-color: #f59e0b; color: #0f172a; font-weight: 900; font-size: 11px; letter-spacing: 2px; padding: 6px 12px; border-radius: 6px; margin-bottom: 12px; text-transform: uppercase;">🎓 DEMONSTRATION CERTIFICATE — FOR ACADEMIC EVALUATION ONLY</div>' : '';
         $sealText = $isDemo ? 'Academic Demo' : 'Verified Credential';
 
         return <<<HTML

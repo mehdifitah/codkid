@@ -1,7 +1,7 @@
 <template>
   <div :class="[
     'px-4 py-8 max-w-7xl mx-auto min-h-screen',
-    theme === 'kids' ? 'bg-sky-50' : 'bg-slate-900 text-slate-100'
+    theme === 'kids' ? 'bg-sky-50 text-slate-900' : 'bg-slate-900 text-slate-100'
   ]">
     <div class="mb-10 text-center">
       <div class="inline-block mb-3">
@@ -13,11 +13,11 @@
       <h1 :class="['text-3xl sm:text-4xl font-black mb-3 tracking-tight', theme === 'kids' ? 'text-blue-600' : 'text-slate-100']">
         {{ $t('learning_path') || 'Learning Path' }}
       </h1>
-      <p :class="['text-base sm:text-lg font-medium px-4', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">
+      <p :class="['text-base sm:text-lg font-medium px-4', theme === 'kids' ? 'text-slate-600' : 'text-slate-400']">
         {{ $t('follow_levels') || 'Follow the levels to master coding!' }}
       </p>
       
-      <div class="mt-4 inline-flex items-center px-4 py-2 rounded-full font-bold text-sm bg-white dark:bg-slate-800 shadow">
+      <div class="mt-4 inline-flex items-center px-4 py-2 rounded-full font-bold text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 shadow border border-slate-100 dark:border-slate-700">
         ⭐ {{ $t("completed_count") || 'Completed' }}: {{ completedIds.length }} / {{ totalLessons }}
       </div>
     </div>
@@ -32,7 +32,7 @@
         <!-- Level Header -->
         <div :class="[
           'flex flex-col md:flex-row justify-between items-start md:items-center p-6 rounded-t-3xl border-b-4 gap-4',
-          theme === 'kids' ? 'bg-white border-blue-100' : 'bg-slate-800 border-slate-700'
+          theme === 'kids' ? 'bg-white border-blue-100 text-slate-900' : 'bg-slate-800 border-slate-700 text-slate-100'
         ]">
           <div class="flex items-center gap-4">
             <div :class="[
@@ -47,25 +47,25 @@
                 </span>
               </div>
               <h2 :class="['text-xl sm:text-2xl font-black', theme === 'kids' ? 'text-slate-800' : 'text-slate-100']">{{ level.name }}</h2>
-              <p :class="['text-sm font-medium', theme === 'kids' ? 'text-slate-500' : 'text-slate-400']">{{ level.description }}</p>
+              <p :class="['text-sm font-medium', theme === 'kids' ? 'text-slate-600' : 'text-slate-400']">{{ level.description }}</p>
             </div>
           </div>
           
           <div class="flex flex-col items-start md:items-end w-full md:w-auto">
-            <span class="text-sm font-bold mb-1 opacity-70">Progress</span>
+            <span class="text-sm font-bold mb-1" :class="theme === 'kids' ? 'text-slate-500' : 'text-slate-400'">Progress</span>
             <div class="flex gap-1 flex-wrap">
               <div v-for="l in level.lessons" :key="'dot-'+l.id" 
                 :class="['w-4 h-4 rounded-full', isCompleted(l.id) ? 'bg-green-500' : (theme === 'kids' ? 'bg-slate-200' : 'bg-slate-700')]">
               </div>
             </div>
-            <span class="text-xs font-bold mt-1">{{ getLevelProgress(level) }} / {{ level.lessons?.length || 0 }} Completed</span>
+            <span class="text-xs font-bold mt-1" :class="theme === 'kids' ? 'text-slate-600' : 'text-slate-400'">{{ getLevelProgress(level) }} / {{ level.lessons?.length || 0 }} Completed</span>
           </div>
         </div>
         
         <!-- Lessons Grid -->
         <div :class="[
           'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 rounded-b-3xl border-x border-b shadow-sm',
-          theme === 'kids' ? 'bg-white/60 border-blue-50' : 'bg-slate-800/50 border-slate-700/50'
+          theme === 'kids' ? 'bg-white/60 border-blue-50 text-slate-900' : 'bg-slate-800/50 border-slate-700/50 text-slate-100'
         ]">
           <div v-for="(lesson, lIdx) in level.lessons" :key="lesson.id"
             :class="[
@@ -82,14 +82,14 @@
               <span :class="['text-xs font-black px-2 py-1 rounded', theme==='kids'?'bg-blue-100 text-blue-700':'bg-slate-700 text-slate-300']">
                 Lesson {{ lIdx + 1 }}
               </span>
-              <span class="text-xs font-bold opacity-60 flex items-center gap-1">⏱️ {{ lesson.estimated_duration }} min</span>
+              <span class="text-xs font-bold flex items-center gap-1" :class="theme === 'kids' ? 'text-slate-500' : 'text-slate-400'">⏱️ {{ lesson.estimated_duration }} min</span>
             </div>
             
             <h3 :class="['font-black text-lg mb-2 leading-tight', theme==='kids'?'text-slate-800':'text-slate-100']">
               {{ lesson.title }}
             </h3>
             
-            <p :class="['text-sm mb-6 flex-1', theme==='kids'?'text-slate-500 font-medium':'text-slate-400']">
+            <p :class="['text-sm mb-6 flex-1', theme==='kids'?'text-slate-600 font-medium':'text-slate-400']">
               {{ lesson.description }}
             </p>
             

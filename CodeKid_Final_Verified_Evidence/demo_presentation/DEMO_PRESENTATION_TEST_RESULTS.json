@@ -1,6 +1,6 @@
 {
   "testSuite": "CodeKid Graduation Presentation Demo Account Acceptance Suite",
-  "executedAt": "2026-10-25T10:49:39.296Z",
+  "executedAt": "2026-10-25T11:33:05.364Z",
   "summary": {
     "total": 9,
     "passed": 9,
@@ -11,7 +11,7 @@
       "testId": "DEMO-TC01",
       "name": "Initial Pre-Graduation State on Dashboard",
       "status": "PASS",
-      "testDate": "2026-10-25T10:48:36.591Z",
+      "testDate": "2026-10-25T11:31:48.215Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Demo Banner visible: true, 11 levels / 92% detected: true, 110 XP: true",
       "evidenceFile": "01_initial_dashboard_pre_graduation.png"
@@ -20,7 +20,7 @@
       "testId": "DEMO-TC02",
       "name": "Certificate Locked Prior to Final Activity",
       "status": "PASS",
-      "testDate": "2026-10-25T10:48:41.310Z",
+      "testDate": "2026-10-25T11:31:59.205Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Certificate page correctly shows locked state for 11/12 completed levels",
       "evidenceFile": "02_certificate_page_locked_pre_graduation.png"
@@ -29,7 +29,7 @@
       "testId": "DEMO-TC03",
       "name": "Solve Final Capstone Activity (Level 12 / Lesson 12)",
       "status": "PASS",
-      "testDate": "2026-10-25T10:48:46.745Z",
+      "testDate": "2026-10-25T11:32:05.763Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Server verified maze solution and quiz. Journey completed: true, Levels: 12/12",
       "evidenceFile": "03_lesson_12_capstone_solving.png"
@@ -38,7 +38,7 @@
       "testId": "DEMO-TC04",
       "name": "Display and Verification of Demo Certificate",
       "status": "PASS",
-      "testDate": "2026-10-25T10:48:52.593Z",
+      "testDate": "2026-10-25T11:32:13.411Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Student Name: Demo Student (true), ID: DEMO-CK-KID- (true), Demo Banner visible (true), Seal: true",
       "evidenceFile": "04_demo_certificate_unlocked_view.png"
@@ -47,7 +47,7 @@
       "testId": "DEMO-TC05",
       "name": "Normal Page Refresh (F5) Preserves Unlocked Certificate",
       "status": "PASS",
-      "testDate": "2026-10-25T10:48:56.909Z",
+      "testDate": "2026-10-25T11:32:18.839Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Certificate remains active and displayed after page reload without being destroyed",
       "evidenceFile": "05_page_refresh_certificate_persists.png"
@@ -56,7 +56,7 @@
       "testId": "DEMO-TC06",
       "name": "Automatic Reset on Re-Login (Pre-Graduation State Restored)",
       "status": "PASS",
-      "testDate": "2026-10-25T10:49:06.109Z",
+      "testDate": "2026-10-25T11:32:29.054Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Re-logging in automatically reset progress to 11/12 and locked the certificate again for next demo run",
       "evidenceFile": "06_automatic_reset_on_relogin_cert_locked.png"
@@ -65,7 +65,7 @@
       "testId": "DEMO-TC07",
       "name": "Demonstration Repeatability (3 Consecutive Cycles)",
       "status": "PASS",
-      "testDate": "2026-10-25T10:49:24.003Z",
+      "testDate": "2026-10-25T11:32:49.780Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Successfully completed 3 full cycles of Capstone Solve -> Certificate Unlocked -> Reset -> State Verified",
       "evidenceFile": "N/A"
@@ -74,7 +74,7 @@
       "testId": "DEMO-TC08",
       "name": "Presenter \"Restart Demo\" UI Button",
       "status": "PASS",
-      "testDate": "2026-10-25T10:49:33.939Z",
+      "testDate": "2026-10-25T11:32:59.510Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Presenter clicked \"Restart Demo\" button; state instantly reverted to Level 12 Capstone ready (11/12 completed)",
       "evidenceFile": "07_restart_demo_button_clicked.png"
@@ -83,7 +83,7 @@
       "testId": "DEMO-TC09",
       "name": "Non-Demo Account Protection & Isolation",
       "status": "PASS",
-      "testDate": "2026-10-25T10:49:38.826Z",
+      "testDate": "2026-10-25T11:33:03.763Z",
       "environment": "Microsoft Edge (Chromium) / Playwright / Windows 11",
       "detail": "Regular student attempt to call /api/demo/reset returned 403 Forbidden. Regular student data is completely isolated and protected.",
       "evidenceFile": "N/A"

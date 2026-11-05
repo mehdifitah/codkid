@@ -22,6 +22,9 @@ export const useAuthStore = defineStore('auth', {
       if (g === 'teen' || g === 'teens') return 'teen'
       if (g === 'kid' || g === 'kids') return 'kid'
       return null
+    },
+    isDemo: (state): boolean => {
+      return Boolean(state.user?.is_demo || state.user?.email === 'demo.kid@codekid.test')
     }
   },
   actions: {

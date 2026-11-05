@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 space-y-8 h-full">
+  <div class="p-6 space-y-8 h-full" :class="theme === 'kids' ? 'text-slate-900' : 'text-slate-100'">
     
     <!-- ============================================== -->
     <!-- KIDS THEME (Ages 7-10)                         -->
@@ -14,10 +14,10 @@
 
         <!-- Filter Bubbles -->
         <div class="flex space-x-3 overflow-x-auto pb-2 scrollbar-hide">
-          <button @click="filter = 'all'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'all' ? 'bg-purple-500 text-white border-purple-700 shadow-lg shadow-purple-500/30' : 'bg-white text-purple-400 border-purple-100']">All</button>
-          <button @click="filter = 'easy'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'easy' ? 'bg-green-500 text-white border-green-700 shadow-lg shadow-green-500/30' : 'bg-white text-green-400 border-green-100']">Easy</button>
-          <button @click="filter = 'medium'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'medium' ? 'bg-yellow-400 text-white border-yellow-600 shadow-lg shadow-yellow-500/30' : 'bg-white text-yellow-500 border-yellow-100']">Medium</button>
-          <button @click="filter = 'hard'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'hard' ? 'bg-red-500 text-white border-red-700 shadow-lg shadow-red-500/30' : 'bg-white text-red-400 border-red-100']">Hard</button>
+          <button @click="filter = 'all'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'all' ? 'bg-purple-500 text-white border-purple-700 shadow-lg shadow-purple-500/30' : 'bg-white text-purple-700 border-purple-200']">All</button>
+          <button @click="filter = 'easy'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'easy' ? 'bg-green-500 text-white border-green-700 shadow-lg shadow-green-500/30' : 'bg-white text-green-700 border-green-200']">Easy</button>
+          <button @click="filter = 'medium'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'medium' ? 'bg-yellow-400 text-white border-yellow-600 shadow-lg shadow-yellow-500/30' : 'bg-white text-amber-700 border-amber-200']">Medium</button>
+          <button @click="filter = 'hard'" :class="['shrink-0 px-6 py-3 rounded-full font-black text-lg transition-all border-b-4', filter === 'hard' ? 'bg-red-500 text-white border-red-700 shadow-lg shadow-red-500/30' : 'bg-white text-red-700 border-red-200']">Hard</button>
         </div>
 
         <div v-if="loading" class="text-center font-black text-purple-400 text-xl py-10">Loading Puzzles... 🚀</div>
@@ -31,7 +31,7 @@
             </div>
             
             <h3 class="text-2xl font-black text-gray-800 mb-2 pr-10">{{ challenge.title }}</h3>
-            <p class="text-sm font-bold text-gray-400 mb-6 line-clamp-2">{{ challenge.description }}</p>
+            <p class="text-sm font-medium text-gray-600 mb-6 line-clamp-2">{{ challenge.description }}</p>
             
             <div class="flex justify-between items-center mb-6">
               <span class="text-xs font-black bg-blue-100 text-blue-600 px-3 py-1.5 rounded-full uppercase tracking-wider">{{ challenge.level?.name || `Level ${challenge.level_id}` }}</span>

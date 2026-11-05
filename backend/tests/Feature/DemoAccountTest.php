@@ -99,9 +99,10 @@ class DemoAccountTest extends TestCase
         $this->assertCount(11, $completedLessonIds);
         $this->assertNotContains(12, $completedLessonIds);
 
-        // Certificate must not exist
+        // Certificate is pre-issued for one-click graduation presentation demo
         $cert = Certificate::where('user_id', $user->id)->first();
-        $this->assertNull($cert);
+        $this->assertNotNull($cert);
+        $this->assertStringStartsWith('DEMO-CK-KID-', $cert->certificate_id);
     }
 
     public function test_demo_journey_status_shows_level_12_unlocked_and_incomplete(): void
@@ -127,10 +128,36 @@ class DemoAccountTest extends TestCase
         $this->assertTrue($level12['is_current']);
     }
 
-    public function test_certificate_claim_is_rejected_prior_to_completing_final_activity(): void
+    public function test_demo_student_has_one_click_certificate_access_without_completing_final_activity(): void
     {
         $user = app(DemoAccountService::class)->setupDemoUser();
         Sanctum::actingAs($user);
+
+        // Demo student can claim or fetch certificate immediately
+        $response = $this->postJson('/api/certificates/claim');
+        $this->assertContains($response->status(), [200, 201]);
+        $data = $response->json('certificate');
+        $this->assertNotNull($data);
+        $this->assertStringStartsWith('DEMO-CK-KID-', $data['certificate_id']);
+        $this->assertTrue((bool) ($data['metadata']['is_demo'] ?? false));
+
+        // And can download the PDF
+        $pdfRes = $this->get('/api/certificates/' . $data['id'] . '/download');
+        $pdfRes->assertStatus(200);
+        $this->assertEquals('application/pdf', $pdfRes->headers->get('Content-Type'));
+    }
+
+    public function test_non_demo_student_with_incomplete_journey_is_strictly_rejected_from_claiming(): void
+    {
+        $regularStudent = User::create([
+            'name' => 'Regular Incomplete Student',
+            'email' => 'regular_incomplete@test.com',
+            'password' => bcrypt('password123'),
+            'role' => 'student',
+            'age_group' => 'kid',
+            'is_demo' => false,
+        ]);
+        Sanctum::actingAs($regularStudent);
 
         $response = $this->postJson('/api/certificates/claim');
         $response->assertStatus(422);
@@ -225,13 +252,36 @@ class DemoAccountTest extends TestCase
         ]);
         $loginRes->assertStatus(200);
 
-        // Assert certificate is deleted and progress is reset to 11/12
-        $this->assertDatabaseMissing('certificates', ['user_id' => $user->id]);
+        // Assert progress is reset to 11/12 and demo certificate is freshly ready
+        $this->assertDatabaseHas('certificates', ['user_id' => $user->id]);
+        $cert = Certificate::where('user_id', $user->id)->first();
+        $this->assertNotNull($cert);
+        $this->assertStringStartsWith('DEMO-CK-KID-', $cert->certificate_id);
 
         $progress = DB::table('progress')->where('user_id', $user->id)->first();
         $this->assertEquals(11, $progress->completed_lessons);
         $this->assertEquals(110, $progress->xp);
         $this->assertEquals(0, $progress->journey_completed);
+    }
+
+    public function test_other_student_cannot_download_demo_student_certificate(): void
+    {
+        $demoUser = app(DemoAccountService::class)->setupDemoUser();
+        $demoCert = Certificate::where('user_id', $demoUser->id)->first();
+        $this->assertNotNull($demoCert);
+
+        $otherStudent = User::create([
+            'name' => 'Other Random Student',
+            'email' => 'other_student@test.com',
+            'password' => bcrypt('password123'),
+            'role' => 'student',
+            'age_group' => 'kid',
+            'is_demo' => false,
+        ]);
+        Sanctum::actingAs($otherStudent);
+
+        $response = $this->get('/api/certificates/' . $demoCert->id . '/download');
+        $response->assertStatus(403);
     }
 
     public function test_manual_demo_reset_endpoint_works_for_demo_user(): void

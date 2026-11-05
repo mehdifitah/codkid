@@ -44,7 +44,7 @@ class SetupDemoAccountCommand extends Command
         $this->line("  - Learning Path:{$user->age_group} (Kid Track - 12 Levels)");
         $this->line("  - Is Demo:      " . ($user->isDemo() ? 'TRUE' : 'FALSE'));
         $this->line("  - Initial State:Levels 1-11 Completed (110 XP), Level 12 Capstone Ready");
-        $this->line("  - Certificate:  LOCKED (Unlocks only upon passing Level 12 final activity)");
+        $this->line("  - Certificate:  READY / ONE-CLICK (Pre-issued for Graduation Presentation Demo)");
 
         return self::SUCCESS;
     }

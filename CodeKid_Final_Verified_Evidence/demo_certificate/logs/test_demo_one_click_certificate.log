@@ -1,0 +1,61 @@
+[2026-11-01T11:19:41.187Z] ========================================================================
+[2026-11-01T11:19:41.188Z] STARTING ONE-CLICK CERTIFICATE GRADUATION DEMO SUITE
+[2026-11-01T11:19:41.188Z] Destination: C:/codkid/CodeKid_Final_Verified_Evidence/demo_certificate
+[2026-11-01T11:19:41.188Z] ========================================================================
+[2026-11-01T11:19:41.188Z] 
+--- Step 0: Initializing demo student via artisan command ---
+[2026-11-01T11:19:42.461Z] Initializing CodeKid graduation presentation demo account: demo.kid@codekid.test...
+✓ Graduation Presentation Demo Student Account Ready!
+  - Student Name: Demo Student
+  - Email:        demo.kid@codekid.test
+  - Password:     DemoGraduation2026!
+  - Role:         student (Strictly Student)
+  - Learning Path:kid (Kid Track - 12 Levels)
+  - Is Demo:      TRUE
+  - Initial State:Levels 1-11 Completed (110 XP), Level 12 Capstone Ready
+  - Certificate:  READY / ONE-CLICK (Pre-issued for Graduation Presentation Demo)
+[2026-11-01T11:19:43.668Z] 
+--- TEST 1: Login & Dashboard Certificate Button ---
+[2026-11-01T11:19:51.151Z] >>> [PASS] TC-CERT-01 - Dashboard "Get My Certificate" Button Visibility
+[2026-11-01T11:19:51.151Z]     Detail: Demo student sees prominent graduation demo certificate button on dashboard. Text: "🎓
+GRADUATION PRESENTATION DEMO
+Get My Certificate
+
+One-click instant preview & genuine PDF download
+
+VIEW & DOWNLOAD
+→"
+[2026-11-01T11:19:51.151Z] 
+--- TEST 2: One-Click Certificate Preview ---
+[2026-11-01T11:19:52.888Z] Certificate Preview Fields:
+[2026-11-01T11:19:52.888Z]   - Brand:           CODEKID ACADEMY
+[2026-11-01T11:19:52.888Z]   - Heading:         CERTIFICATE OF COMPLETION
+[2026-11-01T11:19:52.888Z]   - Student Name:    Demo Student
+[2026-11-01T11:19:52.888Z]   - Track Title:     KID TRACK: FOUNDATIONS OF COMPUTER SCIENCE & VISUAL CODING [DEMO PRESENTATION]
+[2026-11-01T11:19:52.888Z]   - Congratulations: For outstanding dedication in completing the curriculum, mastering algorithmic logic, computational thinking, problem-solving, and successfully demonstrating core programming fundamentals.
+[2026-11-01T11:19:52.888Z]   - Issue Date:      November 1, 2026
+[2026-11-01T11:19:52.888Z]   - Certificate ID:  ID: DEMO-CK-KID-2026-EYH7HF
+[2026-11-01T11:19:52.888Z]   - Demo Badge:      🎓 DEMONSTRATION CERTIFICATE — FOR ACADEMIC EVALUATION ONLY
+[2026-11-01T11:19:52.888Z]   - Seal Text:       ACADEMIC DEMO
+[2026-11-01T11:19:53.280Z] >>> [PASS] TC-CERT-02 - One-Click Instant Certificate Preview
+[2026-11-01T11:19:53.281Z]     Detail: Certificate preview rendered immediately without requiring lesson completion. Verified all 9 required presentation elements. ID: ID: DEMO-CK-KID-2026-EYH7HF
+[2026-11-01T11:19:53.281Z] 
+--- TEST 3: Genuine PDF Download ---
+[2026-11-01T11:19:55.803Z] Downloaded PDF: CodeKid-Certificate-DEMO-CK-KID-2026-EYH7HF.pdf
+[2026-11-01T11:19:55.803Z]   - Size:   5946 bytes
+[2026-11-01T11:19:55.803Z]   - Header: %PDF-1.7
+[2026-11-01T11:19:55.803Z] >>> [PASS] TC-CERT-03 - Genuine PDF Download Verification
+[2026-11-01T11:19:55.803Z]     Detail: Successfully generated and downloaded genuine landscape PDF certificate (5946 bytes, header: %PDF-1.7). Filename: CodeKid-Certificate-DEMO-CK-KID-2026-EYH7HF.pdf
+[2026-11-01T11:19:55.803Z] 
+--- TEST 4: Back to Dashboard Navigation ---
+[2026-11-01T11:19:58.980Z] >>> [PASS] TC-CERT-04 - Return to Dashboard Navigation
+[2026-11-01T11:19:58.980Z]     Detail: Presenter can seamlessly return to the dashboard from the certificate view using the prominent Back to Dashboard button.
+[2026-11-01T11:19:58.980Z] 
+--- TEST 5: Reset Persistence ---
+[2026-11-01T11:20:04.983Z] >>> [PASS] TC-CERT-05 - Reset Persistence & Re-issuance
+[2026-11-01T11:20:04.983Z]     Detail: Demo account reset preserves one-click certificate accessibility. Presenter can demonstrate certificate anytime after reset. Certificate ID: ID: DEMO-CK-KID-2026-EYH7HF
+[2026-11-01T11:20:04.983Z] 
+--- TEST 6: Security Protection for Non-Demo Learners ---
+[2026-11-01T11:20:15.410Z] Direct API claim attempt by incomplete student: status=422
+[2026-11-01T11:20:15.410Z] >>> [PASS] TC-CERT-06 - Security Isolation: Non-Demo Students Locked
+[2026-11-01T11:20:15.410Z]     Detail: Regular students with incomplete journeys cannot access demo button, receive Certificate Locked UI, and direct API claim is rejected with HTTP 422.

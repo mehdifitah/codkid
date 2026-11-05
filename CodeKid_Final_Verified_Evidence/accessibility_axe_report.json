@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-24T11:25:03.650Z",
+  "timestamp": "2026-10-31T11:15:03.151Z",
   "standards": "WCAG 2.1 AA / Section 508",
   "keyboardTesting": {
     "testedControls": [
@@ -15,12 +15,12 @@
       },
       {
         "control": "Password Input (#password)",
-        "focused": false,
+        "focused": true,
         "screenshot": "acc01_focus_password.png"
       },
       {
         "control": "Forgot Password Link (#forgot-password-link)",
-        "focused": false,
+        "focused": true,
         "screenshot": "acc01_focus_forgot_link.png"
       },
       {
@@ -40,25 +40,25 @@
   },
   "scans": {
     "login_en": {
-      "url": "http://localhost:3000/login",
+      "url": "http://127.0.0.1:3000/login",
       "language": "en",
       "violationsCount": 0,
       "violations": []
     },
     "login_ar": {
-      "url": "http://localhost:3000/login",
+      "url": "http://127.0.0.1:3000/login",
       "language": "ar",
       "violationsCount": 0,
       "violations": []
     },
     "dashboard_en": {
-      "url": "http://localhost:3000/dashboard",
+      "url": "http://127.0.0.1:3000/dashboard",
       "language": "en",
       "violationsCount": 0,
       "violations": []
     },
     "dashboard_ar": {
-      "url": "http://localhost:3000/dashboard",
+      "url": "http://127.0.0.1:3000/dashboard",
       "language": "ar",
       "violationsCount": 0,
       "violations": []

@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full flex flex-col overflow-hidden relative transition-colors duration-500" :class="theme === 'kids' ? 'bg-sky-50' : 'bg-slate-950'">
+  <div class="h-full flex flex-col overflow-hidden relative transition-colors duration-500" :class="theme === 'kids' ? 'bg-sky-50 text-slate-900' : 'bg-slate-950 text-slate-100'">
     
     <!-- Header -->
     <header :class="[

@@ -1,0 +1,121 @@
+CODEKID
+SUPERVISOR REVIEW COMMENTS
+Chapters 1, 2 and 3
+These comments identify the revisions that must be completed before final academic grading.
+Overall Review
+The report is generally well structured and follows the main sequence required by the CSC 1498 course specification. Chapters 1 and 2 are close to final approval. Chapter 3 covers the required stages of requirements collection, analysis, design, implementation, testing, and debugging, but several technical and reporting issues must be corrected before final grading. The final report must also remain internally consistent with the system that was actually implemented.
+Chapter 1 - Introduction
+Status: Minor revisions required
+The chapter structure is correct and follows the university template: Background, Problem Overview, Aims and Objectives, and Report's Layout.
+The problem, project gap, objectives, age groups, visual learning path, and CodeKid Coding Engine are now clearly introduced.
+Review the tense used in the final report. Chapter 1 still describes CodeKid as a 'proposed' platform and states that the Coding Engine is 'planned' to execute commands step by step. If the system has now been implemented, update these statements so that they accurately reflect the final project status.
+Keep terminology consistent across the report, especially the learning structure, age groups, system roles, Coding Engine, and learning-path mechanism.
+Chapter 2 - Background and Related Works
+Status: Minor revisions required
+The chapter is appropriately organized as a literature review and related-work chapter. It covers programming education, introductory-programming difficulties, block-based programming, Blockly, age-appropriate design, scaffolding, gamification, related systems, comparative analysis, and the project gap.
+The comparison of Scratch, ScratchJr, Code.org, and CodeKid is in the correct chapter and uses a suitable set of criteria.
+Review the wording 'Proposed CodeKid / Planned / Intended' in Table 2.1. In the final report, distinguish clearly between features that were originally proposed, features actually implemented, and features still incomplete or unverified.
+Maintain the distinction between scientific evidence and project-defined decisions. In particular, the exact 7-10 / 11-14 grouping and the CodeKid progression mechanism must not be presented as established scientific classifications.
+Continue synthesizing literature by topic rather than writing the chapter as a sequence of isolated paper summaries.
+Chapter 3 - Methodology
+Status: Revisions required before final approval and grading
+The overall Chapter 3 structure is appropriate and broadly follows the CSC 1498 project sequence. However, the following technical corrections are required.
+1. Requirements Collection
+The requirements-collection method is acceptable. It is appropriate to state that the requirements were derived from literature, related-system analysis, and project objectives, and that no questionnaire, interview, or classroom observation was conducted.
+Replace wording such as 'Supervisor's final intended scope' with a more academic expression such as 'Approved project scope'. The report should describe the project rather than the supervisory process.
+2. Use Case Diagram - Must Be Revised
+The current Use Case Diagram is too general. Several different functions are combined into single use cases, for example 'Learn / program / execute' and 'Projects / certificates'.
+Separate the Student use cases into meaningful actions, for example:
+Authenticate
+View Learning Path
+View Lesson
+Complete Activity
+Create Program
+Execute Program
+View Execution Feedback
+Complete Stage
+Save Project
+View Progress
+Request/View Certificate
+Separate the Administrator use cases, for example:
+Authenticate
+Manage Users
+Manage Learning Content
+View Learner Journeys
+Manage/Revoke Certificates
+Use direct actor-to-use-case associations and standard UML notation. The revised diagram should correspond to the finalized functional requirements.
+3. Activity Diagrams - Must Be Redrawn Using UML Notation
+The logic of both activity diagrams is generally appropriate, but the current diagrams are closer to flowcharts than complete UML Activity Diagrams.
+Both diagrams should include:
+an Initial Node;
+a Final Node;
+Decision Nodes represented by diamonds;
+Guard Conditions such as [valid], [invalid], [yes], and [no];
+clear retry paths without ambiguous crossing arrows.
+Apply these corrections to both the Learning-Path Completion/Progression diagram and the CodeKid Coding Engine Execution diagram.
+4. Complete Learning Stage Sequence Diagram - Must Be Updated
+The sequence diagram does not fully match the implementation described later in the chapter.
+The report states that LessonValidationService performs server-side validation of THINK and TRY submissions before progress is recorded. Therefore, this service must appear in the sequence diagram.
+A more accurate interaction is: Student -> Lesson UI -> Lesson Controller/API -> LessonValidationService -> Journey/Progress Service -> Database.
+Use an alt fragment or equivalent UML notation to show both outcomes: validation succeeds -> completion is saved; validation fails -> feedback is returned and progress is not updated.
+5. Learning-Stage State Diagram - Verify the Actual State Logic
+The states Locked -> Available -> In Progress -> Completed are reasonable, but the transition from In Progress back to Available must be checked against the actual application behavior.
+If an unfinished stage remains active, it may need to remain In Progress rather than return to Available.
+Clarify whether In Progress is stored persistently or is only a temporary UI/session state. Do not document a persistent state that the system does not actually store.
+6. System Architecture - Update to Match the Current Implementation
+The architecture provides a useful high-level separation between Vue/TypeScript, Blockly/CodeMirror, client execution, Laravel services, and MySQL.
+Update the final architecture to show the current server-side completion-validation path, including the Lesson/API Controller, LessonValidationService, Journey/Progress Service, and Database.
+The architecture must be consistent with the implementation and security logic described later in Chapter 3.
+7. ER Diagram - Must Be Reconciled with the Real Database
+Using a standard ER model instead of EER is acceptable if Student and Administrator are stored in one users entity with a role attribute.
+Required ER corrections:
+Use clear cardinality notation such as 1, 0..1, 0..*, or Crow's Foot notation.
+Add the missing relationship between CHALLENGES and CHALLENGE_ATTEMPTS because challenge_id is shown as a foreign key.
+Verify the relationship between PROJECTS and PROJECT_BLOCKS from the actual migration.
+Resolve the inconsistency between users.age_group and the reported child_profiles table.
+Include child_profiles in the model if it exists in the implemented database and participates in the student profile/age-group design.
+Verify every PK, FK, cardinality, and optional relationship against the actual Laravel migrations.
+The final ER diagram must represent the implemented database, not an approximate or inferred schema.
+8. Learning Terminology - Clarify the Two Sequences
+Chapter 3 uses both Learn-Think-Solve-Build and Learn-See-Think-Try. The distinction between the two must be stated clearly and used consistently throughout the report.
+If Learn-Think-Solve-Build is the overall learning journey and Learn-See-Think-Try is the internal structure of each lesson, state this explicitly and maintain that distinction everywhere.
+9. Testing - Final Verification Is Still Incomplete
+Several central test cases remain marked Not Verified. These include full UI execution, invalid/excessive program handling, save/reopen project, progress persistence after login, mobile acceptance, and usability/accessibility.
+These cases must be executed before final submission if the corresponding features are presented as completed.
+For every final test, record:
+test date;
+test environment;
+input/action;
+expected result;
+actual result;
+Pass/Fail status;
+evidence where appropriate.
+10. Do Not Use AI as Verification Evidence
+The expression 'development AI test record' should not be used as the academic evidence that the system works.
+Replace it with the actual evidence source, such as automated test execution log, PHPUnit output, Vitest report, repository test record, or manually recorded acceptance test.
+AI may assist development or documentation, but it should not be presented as the authority validating system correctness.
+11. Resolve the Legacy Teacher Role
+The final project scope defines Student and Administrator roles, but Chapter 3 states that a historical Teacher value still exists in the database schema.
+Before the final report:
+inspect the database for existing Teacher records;
+decide whether the legacy role will be migrated/removed;
+ensure the final ER diagram and schema description match the final decision.
+The report should not claim two final roles while leaving a third valid role in the database schema without a clear explanation.
+12. Testing Methodology vs. Results
+Keep the testing approach, environment, test cases, pass/fail criteria, and procedure in Chapter 3.
+Present the detailed final test outcomes, evaluation findings, and discussion primarily in Chapter 4.
+Avoid turning Chapter 3 into a Results chapter.
+Required Revisions Before Final Grading
+☐ Correct the Use Case Diagram.
+☐ Correct both Activity Diagrams using proper UML notation.
+☐ Update the Complete Stage Sequence Diagram with server-side validation.
+☐ Verify and correct the Learning-Stage State Diagram.
+☐ Update the System Architecture to match the final implementation.
+☐ Correct and verify the ER diagram against the actual migrations.
+☐ Resolve child_profiles / age_group and all database cardinalities.
+☐ Resolve the legacy Teacher role.
+☐ Execute the currently Not Verified tests.
+☐ Replace AI-based verification wording with actual test evidence.
+☐ Make the learning-model terminology consistent.
+☐ Separate testing methodology in Chapter 3 from detailed results/evaluation in Chapter 4.
+☐ Review proposal-stage wording in Chapters 1 and 2 so that the final report reflects what was actually implemented.

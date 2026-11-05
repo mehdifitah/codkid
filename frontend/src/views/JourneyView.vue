@@ -111,24 +111,24 @@
 
       <!-- Certificate Banner / Unlock Box -->
       <div class="rounded-[2rem] p-6 sm:p-8 border shadow-xl relative overflow-hidden transition-all"
-           :class="journey.progress.is_completed 
+           :class="isCertificateReady 
              ? (theme === 'kids' ? 'bg-gradient-to-br from-amber-500/30 via-[#184554] to-[#0b1f2b] border-amber-400/50' : 'bg-gradient-to-br from-indigo-900/40 via-slate-900 to-slate-950 border-indigo-500/50')
              : (theme === 'kids' ? 'bg-[#184554]/50 border-dashed border-[#29718a]' : 'bg-slate-900/40 border-dashed border-slate-800')">
         
         <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div class="flex items-center gap-4 text-center sm:text-left">
             <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0"
-                 :class="journey.progress.is_completed ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-white/5 text-slate-400 border border-white/10'">
-              {{ journey.progress.is_completed ? '🎓' : '🔒' }}
+                 :class="isCertificateReady ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-white/5 text-slate-400 border border-white/10'">
+              {{ isCertificateReady ? '🎓' : '🔒' }}
             </div>
             <div>
               <div class="flex items-center gap-2 justify-center sm:justify-start">
                 <h3 class="text-lg sm:text-xl font-black text-white">Official Completion Certificate</h3>
-                <span v-if="journey.progress.is_completed" class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-green-500/20 text-green-300 border border-green-500/30">Unlocked</span>
+                <span v-if="isCertificateReady" class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-green-500/20 text-green-300 border border-green-500/30">Unlocked</span>
                 <span v-else class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-white/10 text-slate-300">Locked</span>
               </div>
               <p class="text-xs sm:text-sm font-medium opacity-80 mt-1 max-w-md">
-                <span v-if="journey.progress.is_completed">
+                <span v-if="isCertificateReady">
                   Congratulations! You have earned your verified CodeKid Certificate of Completion in {{ isTeen ? 'Teen Computational Thinking' : 'Kid Visual Programming' }}.
                 </span>
                 <span v-else>
@@ -140,7 +140,7 @@
 
           <!-- Certificate Action Buttons -->
           <div class="shrink-0 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <template v-if="journey.progress.is_completed">
+            <template v-if="isCertificateReady">
               <button v-if="!journey.certificate" @click="claimCertificate" :disabled="claiming"
                       class="px-5 py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-green-500 hover:bg-green-400 active:scale-95 transition-all shadow-lg shadow-green-500/30 flex items-center justify-center gap-1.5 disabled:opacity-50">
                 <span>{{ claiming ? 'Issuing...' : 'Claim Certificate 🎓' }}</span>
@@ -286,6 +286,10 @@ const isTeen = computed(() => auth.ageGroup === 'teen')
 const journey = ref<any>(null)
 const loading = ref(true)
 const claiming = ref(false)
+
+const isCertificateReady = computed(() => {
+  return Boolean(journey.value?.progress?.is_completed || journey.value?.certificate || auth.isDemo)
+})
 
 const loadJourney = async () => {
   try {

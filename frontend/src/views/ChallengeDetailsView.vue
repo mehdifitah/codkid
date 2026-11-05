@@ -32,11 +32,11 @@
           <div class="p-6 flex-1 flex flex-col">
             <div class="flex justify-between items-center mb-4">
               <span class="text-xs font-black uppercase px-3 py-1.5 bg-purple-100 text-purple-700 rounded-full tracking-widest">{{ challenge.difficulty }}</span>
-              <span class="text-sm font-black text-gray-400 uppercase tracking-widest">{{ challenge.level?.name }}</span>
+              <span class="text-sm font-black text-gray-500 uppercase tracking-widest">{{ challenge.level?.name }}</span>
             </div>
             
             <h1 class="text-3xl font-black text-gray-800 mb-4 tracking-tight leading-tight">{{ challenge.title }}</h1>
-            <p class="text-lg font-bold text-gray-500 mb-8 leading-relaxed">{{ challenge.description }}</p>
+            <p class="text-lg font-medium text-gray-600 mb-8 leading-relaxed">{{ challenge.description }}</p>
 
             <div class="bg-blue-50 rounded-3xl p-6 mb-8 border-4 border-blue-100 relative">
               <div class="absolute -top-5 -right-2 text-4xl transform rotate-12">🎯</div>
@@ -46,7 +46,7 @@
 
             <div class="space-y-4 mb-8 bg-gray-50 p-6 rounded-3xl border-4 border-gray-100">
               <h3 class="font-black text-gray-800 text-xl tracking-tight">Rules</h3>
-              <ul class="list-disc pl-5 font-bold text-gray-500 space-y-2">
+              <ul class="list-disc pl-5 font-semibold text-gray-600 space-y-2">
                 <li v-if="challenge.allowed_blocks">Allowed blocks: <span class="bg-white border-2 border-gray-200 px-2 py-0.5 rounded-lg text-purple-600">{{ JSON.parse(challenge.allowed_blocks).join(', ') }}</span></li>
                 <li v-if="challenge.max_blocks">Maximum <span class="text-red-500">{{ challenge.max_blocks }}</span> blocks allowed.</li>
               </ul>

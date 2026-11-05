@@ -27,7 +27,7 @@
               ? (theme === 'kids' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/40' : 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/40')
               : (completedLevels.includes(lvl.id)
                   ? (theme === 'kids' ? 'bg-green-100 text-green-700 border-2 border-green-500' : 'bg-emerald-900/50 text-emerald-400 border border-emerald-500')
-                  : (theme === 'kids' ? 'bg-white border-2 border-slate-200 text-slate-400' : 'bg-slate-800 border border-slate-700 text-slate-400'))
+                  : (theme === 'kids' ? 'bg-white border-2 border-slate-200 text-slate-600' : 'bg-slate-800 border border-slate-700 text-slate-400'))
           ]"
         >
           {{ lvl.id }}
