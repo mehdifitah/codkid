@@ -40,9 +40,14 @@
             </div>
           </div>
 
-          <div v-if="auth.error" class="text-red-600 font-bold text-sm bg-red-50 px-4 py-3 rounded-xl border border-red-100 flex items-center">
-            <svg class="w-5 h-5 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            {{ auth.error }}
+          <div v-if="auth.error" class="text-red-300 font-semibold text-xs bg-red-950/70 p-3 rounded-xl border border-red-500/50 flex flex-col gap-1.5 text-left">
+            <div class="flex items-center gap-1.5 font-bold text-red-200">
+              <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>{{ auth.error }}</span>
+            </div>
+            <button v-if="!showServerPanel" type="button" @click="showServerPanel = true" class="text-xs text-[#ffb47b] underline self-start hover:text-white">
+              ⚙️ Tap to configure server connection
+            </button>
           </div>
 
           <div class="pt-2">
@@ -53,6 +58,87 @@
         </form>
         
         <p class="mt-8 text-center text-sm font-medium text-[#9ad1de]">{{ t('need_account') }} <RouterLink id="create-account-link" to="/register" class="text-[#ffb47b] font-bold hover:text-[#ff7e60] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1">{{ t('create_one') }}</RouterLink></p>
+
+        <!-- Server Connection Controls -->
+        <div class="mt-6 pt-3 border-t border-[#29718a]/40 text-center">
+          <!-- Toggle Pill -->
+          <button 
+            type="button" 
+            @click="showServerPanel = !showServerPanel"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/60 hover:bg-slate-900/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-inner transition-colors max-w-full truncate"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span class="truncate">Server: {{ currentDisplay }}</span>
+            <span class="text-slate-400 text-[10px]">⚙️</span>
+          </button>
+
+          <!-- Expandable Server Panel -->
+          <div v-if="showServerPanel" class="mt-3 p-3.5 bg-[#0b1f2b]/80 border border-[#29718a] rounded-2xl text-left space-y-2.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#9ad1de] uppercase tracking-wider">⚙️ Server Connection</span>
+              <button type="button" @click="showServerPanel = false" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+            </div>
+
+            <!-- Server Input -->
+            <div>
+              <input 
+                v-model="serverIpInput" 
+                type="text" 
+                placeholder="https://... or 192.168.x.x:8000" 
+                class="w-full px-3 py-2 text-xs bg-[#184554]/70 border border-[#29718a] rounded-lg text-white font-mono focus:outline-none focus:ring-1 focus:ring-[#6ba3b8]"
+              />
+            </div>
+
+            <!-- Quick Preset Buttons -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button 
+                type="button" 
+                @click="applyPreset(DEFAULT_CLOUD_URL)" 
+                class="px-2 py-1 text-[11px] rounded bg-emerald-900/60 hover:bg-emerald-800/80 border border-emerald-500/50 text-emerald-200 font-medium"
+              >
+                ☁️ Cloud Live
+              </button>
+              <button 
+                type="button" 
+                @click="applyPreset(DEFAULT_LOCAL_IP + ':8000')" 
+                class="px-2 py-1 text-[11px] rounded bg-blue-900/60 hover:bg-blue-800/80 border border-blue-500/50 text-blue-200 font-medium"
+              >
+                🏠 Wi-Fi ({{ DEFAULT_LOCAL_IP }})
+              </button>
+              <button 
+                type="button" 
+                @click="resetToDefault" 
+                class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+              >
+                Reset
+              </button>
+            </div>
+
+            <!-- Test Connection Result -->
+            <div v-if="testResult" class="text-[11px] font-semibold px-2 py-1 rounded" :class="testResult.success ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/40' : 'bg-red-950/80 text-red-300 border border-red-600/40'">
+              {{ testResult.success ? '✅ ' : '❌ ' }}{{ testResult.message }}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 pt-1">
+              <button 
+                type="button" 
+                :disabled="isTesting"
+                @click="runTest" 
+                class="flex-1 py-1.5 px-2 bg-[#29718a]/50 hover:bg-[#29718a] text-white text-xs font-bold rounded-lg transition-colors border border-[#6ba3b8]/40 disabled:opacity-50"
+              >
+                {{ isTesting ? 'Testing...' : '⚡ Test Connection' }}
+              </button>
+              <button 
+                type="button" 
+                @click="saveServer" 
+                class="flex-1 py-1.5 px-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition-colors shadow"
+              >
+                Save & Apply
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -60,11 +146,12 @@
 
 <script setup lang="ts">
 import WowBackground from '../components/WowBackground.vue'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
 import { setLanguage } from '../i18n'
+import { DEFAULT_CLOUD_URL, DEFAULT_LOCAL_IP, getBaseURL, getDisplayServer, testConnection } from '../services/api'
 
 const { t, locale } = useI18n()
 
@@ -77,6 +164,52 @@ const password = ref('')
 const auth = useAuthStore()
 const router = useRouter()
 
+// Server Connection Management
+const showServerPanel = ref(false)
+const savedServer = ref(localStorage.getItem('codekid_server_ip') || '')
+const serverIpInput = ref(savedServer.value || DEFAULT_CLOUD_URL)
+const isTesting = ref(false)
+const testResult = ref<{ success: boolean; message: string } | null>(null)
+
+const currentDisplay = computed(() => {
+  return getDisplayServer()
+})
+
+const applyPreset = (preset: string) => {
+  serverIpInput.value = preset
+  testResult.value = null
+}
+
+const resetToDefault = () => {
+  localStorage.removeItem('codekid_server_ip')
+  savedServer.value = ''
+  serverIpInput.value = DEFAULT_CLOUD_URL
+  testResult.value = null
+}
+
+const runTest = async () => {
+  isTesting.value = true
+  testResult.value = null
+  try {
+    const res = await testConnection(serverIpInput.value)
+    testResult.value = res
+  } catch (err: any) {
+    testResult.value = { success: false, message: 'Test failed' }
+  } finally {
+    isTesting.value = false
+  }
+}
+
+const saveServer = () => {
+  const clean = serverIpInput.value.trim()
+  if (clean) {
+    localStorage.setItem('codekid_server_ip', clean)
+    savedServer.value = clean
+    auth.error = null
+    showServerPanel.value = false
+  }
+}
+
 const handleLogin = async () => {
   try {
     await auth.login({ email: email.value.trim(), password: password.value })
@@ -85,8 +218,11 @@ const handleLogin = async () => {
     } else {
       router.push('/dashboard')
     }
-  } catch (e) {
-    // Error is handled in the store
+  } catch (e: any) {
+    // If connection error, expand panel to help user
+    if (auth.error?.toLowerCase().includes('cannot connect')) {
+      showServerPanel.value = true
+    }
   }
 }
 </script>

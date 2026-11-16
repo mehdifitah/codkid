@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CodeKid</string>
+    <string name="title_activity_main">CodeKid</string>
+    <string name="package_name">com.codekid.app</string>
+    <string name="custom_url_scheme">com.codekid.app</string>
+</resources>

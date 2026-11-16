@@ -58,7 +58,12 @@ export const useAuthStore = defineStore('auth', {
           localStorage.setItem('theme', t)
         }
       } catch (err: any) {
-        this.error = err.response?.data?.message || 'Login failed'
+        if (!err.response) {
+          const currentUrl = api.defaults.baseURL || 'backend server'
+          this.error = `Cannot connect to server (${currentUrl}). Make sure your laptop backend is running on port 8000 on the same Wi-Fi.`
+        } else {
+          this.error = err.response?.data?.message || 'Login failed. Please check your credentials.'
+        }
         throw err
       } finally {
         this.loading = false
