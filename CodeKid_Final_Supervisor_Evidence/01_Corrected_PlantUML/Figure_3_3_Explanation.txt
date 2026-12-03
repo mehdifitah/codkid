@@ -1,0 +1,24 @@
+﻿CODEKID -- FIGURE 3.3 CORRECTION EXPLANATION
+Diagram: UML Activity Diagram - Complete a Learning Level (Figure 3.3 / d-12.png)
+Source File: Figure_3_3_Corrected.puml
+Rendered Outputs: d-12.png (High-Resolution Raster), d-12.svg (Lossless Vector)
+
+1. SUPERVISOR ISSUE IDENTIFICATION:
+In the original Figure 3.3 (d-12.png), the decision diamond following "Server Validates Submission (LessonValidationService)" had a logical defect:
+The "[not passed]" branch routed through "Show Validation Feedback" -> "Retry Lesson?", but upon selecting "[no]" (or falling through), the flow erroneously converged into the lower merge node that preceded "Save Completion & Award +10 XP (JourneyService)". This meant a failed validation could theoretically award XP and unlock levels.
+
+2. CORRECTION IMPLEMENTED:
+- The decision flow has been strictly separated into two terminal paths:
+  a. SUCCESS BRANCH ([yes]): If validation passes, the flow proceeds to "Save Completion & Award +10 XP (JourneyService)", evaluates "Unlock Next Level (if all level lessons completed)", updates "Refresh Learning Path", and reaches a final activity termination state (Stop).
+  b. FAILED BRANCH ([no]): If validation fails, the student receives "Show Validation Feedback". The decision "Retry Lesson?" presents two exclusive choices:
+     - [yes]: Loops back cleanly to the lesson activity ("Study Lesson (Learn / See / Think / Try)") via the pre-activity decision merge diamond.
+     - [no]: Routes directly to "Leave Lesson Incomplete / No XP Awarded" and terminates at a separate final state (Stop).
+- Under NO circumstance can the failed validation branch reach the XP award, level unlock, or database save actions.
+
+3. VERIFICATION AGAINST REAL APPLICATION CODE:
+- LessonController.php (Lines 59-74): When $this->validationService->validateCompletion($lesson, $request->all()) fails, it throws a ValidationException (HTTP 422), instantly aborting execution. The database update (DB::table('progress')->update(['xp' => $xp + 10])) is never reached.
+- LessonValidationService.php: Server-side validation deterministically verifies both the interactive quiz step ('think') and the simulation execution ('try'). If simulated commands collide with an obstacle, exit boundaries, or fail to reach the target, success is false and ValidationException is thrown.
+- JourneyService.php (Lines 170-203): isLevelUnlocked() verifies that all lessons of the preceding level are completed before unlocking the next level. Incomplete or failed lessons never increment completed_lessons_count.
+
+4. PLANTUML SOURCE STATUS:
+Original .puml files were not preserved on disk. This source code has been faithfully reconstructed to match the exact visual styling (skinparam palette, font sizes, rounded corners, diamond fill) and standard UML activity notation of the approved report figures.

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class AdminController extends Controller
 {
@@ -45,10 +46,14 @@ class AdminController extends Controller
     {
         $this->authorizeAdmin($request);
 
+        if (is_string($request->email)) {
+            $request->merge(['email' => strtolower(trim($request->email))]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::min(12)->max(128)],
             'role' => ['required', Rule::in(['student', 'admin'])],
             'age_group' => ['required', Rule::in(['kid', 'kids', 'teen', 'teens'])],
         ]);
@@ -70,6 +75,10 @@ class AdminController extends Controller
 
         $user = User::findOrFail($id);
 
+        if (is_string($request->email)) {
+            $request->merge(['email' => strtolower(trim($request->email))]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
@@ -85,7 +94,7 @@ class AdminController extends Controller
         ]);
 
         if ($request->filled('password')) {
-            $request->validate(['password' => 'string|min:8']);
+            $request->validate(['password' => ['string', Password::min(12)->max(128)]]);
             $user->update(['password' => Hash::make($request->password)]);
         }
 

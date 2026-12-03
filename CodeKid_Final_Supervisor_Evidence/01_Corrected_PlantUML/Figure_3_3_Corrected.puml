@@ -1,0 +1,36 @@
+﻿@startuml
+skinparam activity {
+  BackgroundColor #EBF3F9
+  BorderColor #5B9BD5
+  FontColor #1F2937
+  FontSize 12
+  DiamondBackgroundColor #FFF2CC
+  DiamondBorderColor #D6B656
+  DiamondFontColor #1F2937
+}
+skinparam ArrowColor #222222
+skinparam ArrowFontSize 11
+
+start
+:Log In and View Age-Group Learning Path;
+:Open Available Level;
+
+repeat
+  :Study Lesson (Learn / See / Think / Try);
+  :Submit Lesson Completion;
+  :Server Validates Submission (LessonValidationService);
+
+  if (Passed?) then ([yes])
+    :Save Completion & Award +10 XP (JourneyService);
+    :Unlock Next Level (if all level lessons completed);
+    :Refresh Learning Path;
+    stop
+  else ([no])
+    :Show Validation Feedback;
+  endif
+repeat while (Retry Lesson?) is ([yes])
+->[no];
+:Leave Lesson Incomplete / No XP Awarded;
+stop
+
+@enduml

@@ -1,14 +1,5 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#22576b] to-[#0b1f2b] flex items-center justify-center p-4 relative overflow-hidden font-sans dir-aware">
-    <!-- Language Switcher Header Landmark -->
-    <header class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
-      <label for="login-language-select" class="sr-only">Language</label>
-      <select id="login-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-white/95 backdrop-blur-md border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-2 focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
-        <option value="en">🇺🇸 English</option>
-        <option value="ar">🇸🇦 العربية</option>
-      </select>
-    </header>
-
     <!-- Wow Background (Decorative, aria-hidden inside component) -->
     <WowBackground />
 
@@ -19,20 +10,53 @@
         <h1 class="text-4xl font-black tracking-tighter text-slate-100 drop-shadow-lg">Code<span class="text-[#ffb47b]">Kid</span></h1>
       </div>
 
-      <div class="w-full max-w-sm bg-[#184554]/60 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-xl border-t-2 border-[#29718a]">
-        <h2 class="text-2xl font-black text-white mb-1 tracking-tight">{{ t('sign_in') }}</h2>
-        <p class="text-[#9ad1de] font-medium text-sm mb-8">{{ t('continue_adventure') }}</p>
+      <div class="w-full max-w-sm bg-[#184554]/60 backdrop-blur-xl p-7 rounded-[2.5rem] shadow-xl border-t-2 border-[#29718a]">
+        
+        <!-- Engine Mode Switcher (Native Mobile App Only) -->
+        <div v-if="isNativeApp" class="flex items-center p-1 bg-[#0b1f2b]/80 rounded-2xl mb-4 border border-[#29718a]/40 shadow-inner">
+          <button 
+            type="button" 
+            @click="changeMode(true)"
+            :class="standalone ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-900/30' : 'text-slate-400 hover:text-white'"
+            class="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>📱 On-Device (Phone)</span>
+            <span class="text-[9px] bg-emerald-950/70 text-emerald-200 px-1 py-0.5 rounded font-bold">100% Offline</span>
+          </button>
+          <button 
+            type="button" 
+            @click="changeMode(false)"
+            :class="!standalone ? 'bg-[#29718a] text-white shadow-lg' : 'text-slate-400 hover:text-white'"
+            class="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>🌐 Laptop Server</span>
+          </button>
+        </div>
 
-        <form class="space-y-5" @submit.prevent="handleLogin">
-          <div class="space-y-4">
+        <!-- Standalone Phone Mode Info (Native Mobile App Only) -->
+        <div v-if="isNativeApp && standalone" class="mb-4 p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-left text-xs">
+          <div class="flex items-center gap-1.5 font-bold mb-1.5 text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Standalone On-Device Active</span>
+          </div>
+          <p class="text-[11px] text-emerald-100/80 mb-2 leading-relaxed">
+            Runs locally on your phone with password-verified offline student accounts.
+          </p>
+        </div>
+
+        <h2 class="text-2xl font-black text-white mb-1 tracking-tight">{{ t('sign_in') }}</h2>
+        <p class="text-[#9ad1de] font-medium text-sm mb-6">{{ t('continue_adventure') }}</p>
+
+        <form class="space-y-4" @submit.prevent="handleLogin">
+          <div class="space-y-3.5">
             <div>
               <label for="email-address" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('email') }}</label>
-              <input id="email-address" v-model="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
+              <input id="email-address" v-model="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-4 py-3 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="name@example.com">
             </div>
             <div>
               <label for="password" class="block text-xs font-bold text-[#9ad1de] uppercase tracking-widest mb-1.5 ml-1 rtl:ml-0 rtl:mr-1">{{ t('password') }}</label>
-              <input id="password" v-model="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-4 py-3.5 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
-              <div class="flex justify-end mt-1.5 mr-1 rtl:mr-0 rtl:ml-1">
+              <input id="password" v-model="password" name="password" type="password" autocomplete="current-password" required class="appearance-none block w-full px-4 py-3 bg-[#0b1f2b]/50 border-2 border-[#29718a]/50 text-white rounded-xl focus:bg-[#184554] focus:outline-none focus:ring-2 focus:ring-[#6ba3b8] focus:border-transparent font-medium text-white transition-all text-left rtl:text-right" placeholder="••••••••">
+              <div class="flex justify-end mt-1 mr-1 rtl:mr-0 rtl:ml-1">
                 <RouterLink id="forgot-password-link" to="/forgot-password" class="text-xs font-semibold text-[#ffb47b] hover:text-[#ffc496] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1 transition-colors">
                   {{ t('forgot_password') }}
                 </RouterLink>
@@ -40,27 +64,27 @@
             </div>
           </div>
 
-          <div v-if="auth.error" class="text-red-300 font-semibold text-xs bg-red-950/70 p-3 rounded-xl border border-red-500/50 flex flex-col gap-1.5 text-left">
-            <div class="flex items-center gap-1.5 font-bold text-red-200">
-              <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <div v-if="auth.error" class="text-red-300 font-semibold text-xs bg-red-950/70 p-3.5 rounded-xl border border-red-500/50 flex flex-col gap-2 text-left">
+            <div class="flex items-start gap-1.5 font-bold text-red-200">
+              <svg class="w-4 h-4 shrink-0 text-red-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
               <span>{{ auth.error }}</span>
             </div>
-            <button v-if="!showServerPanel" type="button" @click="showServerPanel = true" class="text-xs text-[#ffb47b] underline self-start hover:text-white">
-              ⚙️ Tap to configure server connection
+            <button v-if="!showServerPanel && auth.error.toLowerCase().includes('cannot connect')" type="button" @click="showServerPanel = true" class="text-xs text-[#ffb47b] underline self-start hover:text-white">
+              ⚙️ Configure laptop server connection
             </button>
           </div>
 
-          <div class="pt-2">
-            <button id="login-submit-button" type="submit" :disabled="auth.loading" class="w-full flex justify-center py-4 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#ffb47b] to-[#ff7e60] hover:from-[#ffc496] hover:to-[#ff9177] focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0">
+          <div class="pt-1">
+            <button id="login-submit-button" type="submit" :disabled="auth.loading" class="w-full flex justify-center py-3.5 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#ffb47b] to-[#ff7e60] hover:from-[#ffc496] hover:to-[#ff9177] focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 active:translate-y-0">
               {{ auth.loading ? t('signing_in') : t('log_in') }}
             </button>
           </div>
         </form>
         
-        <p class="mt-8 text-center text-sm font-medium text-[#9ad1de]">{{ t('need_account') }} <RouterLink id="create-account-link" to="/register" class="text-[#ffb47b] font-bold hover:text-[#ff7e60] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1">{{ t('create_one') }}</RouterLink></p>
+        <p class="mt-6 text-center text-sm font-medium text-[#9ad1de]">{{ t('need_account') }} <RouterLink id="create-account-link" to="/register" class="text-[#ffb47b] font-bold hover:text-[#ff7e60] focus:outline-none focus:ring-2 focus:ring-[#ffb47b] rounded px-1">{{ t('create_one') }}</RouterLink></p>
 
         <!-- Server Connection Controls -->
-        <div class="mt-6 pt-3 border-t border-[#29718a]/40 text-center">
+        <div class="mt-5 pt-3 border-t border-[#29718a]/40 text-center">
           <!-- Toggle Pill -->
           <button 
             type="button" 
@@ -150,19 +174,33 @@ import { ref, computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
-import { setLanguage } from '../i18n'
-import { DEFAULT_CLOUD_URL, DEFAULT_LOCAL_IP, getBaseURL, getDisplayServer, testConnection } from '../services/api'
+import { Capacitor } from '@capacitor/core'
+import { 
+  DEFAULT_CLOUD_URL, 
+  DEFAULT_LOCAL_IP, 
+  getDisplayServer, 
+  testConnection, 
+  isStandaloneMode, 
+  setStandaloneMode 
+} from '../services/api'
 
-const { t, locale } = useI18n()
-
-const changeLanguage = () => {
-  setLanguage(locale.value as 'en' | 'ar')
-}
+const { t } = useI18n()
 
 const email = ref('')
 const password = ref('')
 const auth = useAuthStore()
 const router = useRouter()
+
+// Standalone Mode State (Native APK Only)
+const isNativeApp = Capacitor.isNativePlatform()
+const standalone = ref(isStandaloneMode())
+
+const changeMode = (val: boolean) => {
+  if (!isNativeApp) return
+  standalone.value = val
+  setStandaloneMode(val)
+  auth.error = null
+}
 
 // Server Connection Management
 const showServerPanel = ref(false)

@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rules\Password;
@@ -48,14 +50,28 @@ class PasswordResetController extends Controller
                     'created_at' => now(),
                 ]
             );
+
+            // Dispatch actual password reset email
+            try {
+                $resetUrl = url('/reset-password?token=' . $plainToken . '&email=' . urlencode($user->email));
+                Mail::raw(
+                    "Hello {$user->name},\n\nYou recently requested to reset your password for your CodeKid account.\n\nUse the following link to reset your password:\n{$resetUrl}\n\nReset Token: {$plainToken}\n\nThis link is valid for 60 minutes.\nIf you did not request a password reset, please ignore this email.\n\nBest regards,\nThe CodeKid Team",
+                    function ($message) use ($user) {
+                        $message->to($user->email)
+                                ->subject('CodeKid — Password Reset Request');
+                    }
+                );
+            } catch (\Throwable $e) {
+                Log::warning("Failed to dispatch password reset email to {$user->email}: " . $e->getMessage());
+            }
         }
 
         $responsePayload = [
             'message' => 'If your email is registered with CodeKid, you will receive password recovery instructions.',
         ];
 
-        // In testing / local environment, provide the token to allow automated verification
-        if (app()->environment('local', 'testing') && $plainToken) {
+        // In automated test runner environment only, provide token for test assertions
+        if (app()->environment('testing') && $plainToken) {
             $responsePayload['test_token'] = $plainToken;
         }
 

@@ -137,4 +137,28 @@ describe('Blank Canvas Runtime', () => {
     expect(engine.currentState.step).toBe(1000);
     expect(engine.currentState.errorMessage).toBe('INFINITE_LOOP');
   });
+
+  it('Test F - Correct compound addition assignment (+=)', () => {
+    const code = `
+      int x = 5;
+      x += 2;
+    `;
+    const result = TextParser.parse(code);
+    expect(result.errors.length).toBe(0);
+    expect(result.commands[1].type).toBe('ADD_TO_VARIABLE');
+    expect(result.commands[1].value).toBe(2);
+
+    const engine = new ExecutionEngine({ 
+      width: 400, height: 300, playerStart: {x:0, y:0}, playerStartDirection: 'EAST', walls: [], obstacles: [], collectibles: [], objects: [] 
+    }, () => {});
+    engine.loadProgram(result.commands);
+    engine.currentState.status = 'RUNNING';
+
+    while (engine.currentState.status === 'RUNNING') {
+      engine.step();
+    }
+
+    expect(engine.currentState.status).toBe('SUCCESS');
+    expect(engine.currentState.variables['x']).toBe(7);
+  });
 });

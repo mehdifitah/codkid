@@ -217,11 +217,22 @@ export class TextParser {
           this.consumeSemi(current, tokens, result, t.line);
           return { type: 'INCREMENT', variable: t.value, sourceLine: t.line };
         }
+        else if (next && next.value === '--') {
+          current += 2;
+          this.consumeSemi(current, tokens, result, t.line);
+          return { type: 'DECREMENT', variable: t.value, sourceLine: t.line };
+        }
         else if (next && next.value === '+=') {
           current += 2;
           const valT = tokens[current++];
           this.consumeSemi(current, tokens, result, t.line);
-          return { type: 'SET_VARIABLE', variable: t.value, value: Number(valT?.value || 0), sourceLine: t.line }; 
+          return { type: 'ADD_TO_VARIABLE', variable: t.value, value: Number(valT?.value || 0), sourceLine: t.line }; 
+        }
+        else if (next && next.value === '-=') {
+          current += 2;
+          const valT = tokens[current++];
+          this.consumeSemi(current, tokens, result, t.line);
+          return { type: 'ADD_TO_VARIABLE', variable: t.value, value: -Number(valT?.value || 0), sourceLine: t.line }; 
         }
         else if (next && next.value === '=') {
           current += 2;

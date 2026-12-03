@@ -1,0 +1,84 @@
+﻿@startuml
+hide circle
+skinparam linetype ortho
+skinparam roundcorner 5
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F8F9FA
+  BorderColor #222222
+  ArrowColor #222222
+  FontSize 12
+  FontColor #1F2937
+}
+
+entity "LEVELS" as LEVELS {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR
+  * age_group : VARCHAR
+  * order : INT
+}
+
+entity "ACHIEVEMENTS" as ACHIEVEMENTS {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR
+  * criteria : VARCHAR
+  * points : INT
+}
+
+entity "USERS" as USERS {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR
+  * email : VARCHAR <<UNIQUE>>
+  * role : ENUM('student','teacher','admin')
+  age_group : VARCHAR <<NULL>>
+}
+
+entity "PROGRESS" as PROGRESS {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK, NOT NULL, non-unique>>
+  current_level_id : BIGINT <<FK, NULL>>
+  * xp : INT
+  completed_lesson_ids : LONGTEXT
+  completed_level_ids : LONGTEXT
+}
+
+entity "USER_ACHIEVEMENTS" as USER_ACHIEVEMENTS {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK, UK(user_id, achievement_id)>>
+  * achievement_id : BIGINT <<FK, UK(user_id, achievement_id)>>
+  created_at : TIMESTAMP
+}
+
+entity "CERTIFICATES" as CERTIFICATES {
+  * id : BIGINT <<PK>>
+  --
+  * certificate_id : VARCHAR <<UNIQUE>>
+  * verification_token : VARCHAR <<UNIQUE>>
+  * user_id : BIGINT <<FK, UK(user_id, learning_path)>>
+  * learning_path : VARCHAR <<UK(user_id, learning_path)>>
+  * status : VARCHAR
+  revoked_reason : TEXT <<NULL>>
+}
+
+entity "CODE_GAME_PROGRESS" as CODE_GAME_PROGRESS {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK, NOT NULL>>
+  * game_key : VARCHAR
+  * level_id : INT <<no FK>>
+  * completed : TINYINT
+}
+
+LEVELS ||--o{ PROGRESS : current_level
+ACHIEVEMENTS ||--o{ USER_ACHIEVEMENTS : awarded_as
+USERS ||--o{ PROGRESS : tracks
+USERS ||--o{ USER_ACHIEVEMENTS : earns
+USERS ||--o{ CERTIFICATES : issued_to
+USERS ||--o{ CODE_GAME_PROGRESS : records
+
+@enduml

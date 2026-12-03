@@ -1,0 +1,151 @@
+﻿{
+  "test_id": "TC-10",
+  "description": "API Request and Response Evidence for Student Progress Persistence",
+  "tested_student": {
+    "id": 25,
+    "email": "test_acceptance_student@codekid.test",
+    "role": "student",
+    "age_group": "kid"
+  },
+  "phases": [
+    {
+      "phase": "1. Baseline Initial State (Before Lesson)",
+      "request": {
+        "method": "GET",
+        "url": "/api/progress",
+        "headers": {
+          "Authorization": "Bearer [REDACTED_SANCTUM_TOKEN_INITIAL]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "progress": {
+            "id": 25,
+            "user_id": 25,
+            "xp": 0,
+            "completed_lessons": 0,
+            "completed_challenges": 0,
+            "current_level_id": 1,
+            "completed_lesson_ids": [],
+            "completed_level_ids": [],
+            "journey_completed": false
+          }
+        }
+      }
+    },
+    {
+      "phase": "2. Lesson Completion Submission",
+      "request": {
+        "method": "POST",
+        "url": "/api/lessons/1/complete",
+        "headers": {
+          "Authorization": "Bearer [REDACTED_SANCTUM_TOKEN_INITIAL]",
+          "Content-Type": "application/json"
+        },
+        "payload": {
+          "think_answer": 1,
+          "try_commands": [
+            { "type": "MOVE", "distance": 1 },
+            { "type": "MOVE", "distance": 1 }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Lesson completed successfully!",
+          "newly_completed": true,
+          "journey": {
+            "completed_levels_count": 0,
+            "total_levels_count": 12,
+            "percentage": 8,
+            "is_completed": false,
+            "current_level": {
+              "id": 2,
+              "order": 2,
+              "name": "Level 2: Give Me Commands"
+            },
+            "resume_url": "/learn/2/lesson/4"
+          }
+        }
+      }
+    },
+    {
+      "phase": "3. Updated Progress State (Immediately Post-Completion)",
+      "request": {
+        "method": "GET",
+        "url": "/api/progress",
+        "headers": {
+          "Authorization": "Bearer [REDACTED_SANCTUM_TOKEN_INITIAL]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "progress": {
+            "id": 25,
+            "user_id": 25,
+            "xp": 10,
+            "completed_lessons": 1,
+            "completed_challenges": 0,
+            "current_level_id": 2,
+            "completed_lesson_ids": [1],
+            "completed_level_ids": [],
+            "journey_completed": false
+          }
+        }
+      }
+    },
+    {
+      "phase": "4. Re-Authentication (Post-Logout)",
+      "request": {
+        "method": "POST",
+        "url": "/api/login",
+        "payload": {
+          "email": "test_acceptance_student@codekid.test",
+          "password": "[REDACTED_CREDENTIALS]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "[REDACTED_SANCTUM_TOKEN_RELOGIN]",
+          "user": {
+            "id": 25,
+            "name": "Test Acceptance Student",
+            "email": "test_acceptance_student@codekid.test",
+            "role": "student",
+            "age_group": "kid"
+          }
+        }
+      }
+    },
+    {
+      "phase": "5. Progress Verification After Re-Login & Page Refresh (F5)",
+      "request": {
+        "method": "GET",
+        "url": "/api/progress",
+        "headers": {
+          "Authorization": "Bearer [REDACTED_SANCTUM_TOKEN_RELOGIN]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "progress": {
+            "id": 25,
+            "user_id": 25,
+            "xp": 10,
+            "completed_lessons": 1,
+            "completed_challenges": 0,
+            "current_level_id": 2,
+            "completed_lesson_ids": [1],
+            "completed_level_ids": [],
+            "journey_completed": false
+          }
+        }
+      }
+    }
+  ]
+}

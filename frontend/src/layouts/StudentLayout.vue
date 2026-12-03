@@ -37,21 +37,7 @@
           CodeKid.
         </div>
         
-        <div class="flex items-center space-x-3 rtl:space-x-reverse">
-          <div :class="[
-            'flex items-center rounded-full px-3 py-1.5 shadow-sm font-bold',
-            theme === 'kids' ? 'bg-[#4b8499]/40 text-white border border-[#6ba3b8]/30 backdrop-blur-md' : 'bg-slate-800 border border-slate-700'
-          ]">
-            <span class="text-sm ltr:me-1 rtl:ml-1" aria-hidden="true">🌐</span>
-            <label for="student-language-select" class="sr-only">Language</label>
-            <select id="student-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" :class="[
-              'bg-transparent border-none text-xs font-bold focus:ring-0 cursor-pointer outline-none appearance-none',
-              theme === 'kids' ? 'text-white' : 'text-slate-300'
-            ]">
-              <option value="en" class="text-slate-800">English</option>
-              <option value="ar" class="text-slate-800">العربية</option>
-            </select>
-          </div>
+        <div class="flex items-center space-x-3">
           <button 
             type="button"
             @click="isProfileOpen = true"
@@ -122,14 +108,13 @@ import { ref, computed } from 'vue'
 import { RouterLink, RouterView, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
-import { setLanguage } from '../i18n'
 
 import api from '../services/api'
 
 const isProfileOpen = ref(false)
 const isResettingDemo = ref(false)
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 
 const isFullScreenApp = computed(() => {
@@ -152,10 +137,6 @@ const resetDemo = async () => {
   } finally {
     isResettingDemo.value = false
   }
-}
-
-const changeLanguage = () => {
-  setLanguage(locale.value as 'en' | 'ar')
 }
 
 const logout = async () => {

@@ -1,0 +1,38 @@
+﻿CODEKID -- TC-04 EVIDENCE & EXECUTION LOG STATUS
+Test ID: TC-04 (Connected Blockly Program Execution in Blank Canvas)
+
+1. EXECUTION LOG STATUS:
+- ORIGINAL LOG FROM 18 NOVEMBER 2026: ORIGINAL LOG NOT AVAILABLE AS A PERSISTED DISK FILE.
+  The terminal execution on 18 November 2026 (rerun at 23:13:20 UTC) was performed interactively via Node.js console and was not redirected to a separate dated .log file on disk.
+- ARCHIVED VERIFIED SUITE EXECUTION LOG:
+  The archived execution log preserved on disk is located at:
+  C:\codkid\CodeKid_Final_Verified_Evidence\logs\playwright_runner.log
+  Dated: 2026-10-31T11:15:00.850Z to 11:16:26Z.
+  The exact lines for TC-04 from this log are extracted in `playwright_tc04_archived_run_20261031.log`.
+
+2. WHY THE NEW TEST CANNOT PASS USING FALLBACK COORDINATES:
+In early prototype test scripts, if the canvas stage or execution engine failed to expose its internal state to the browser window, a fallback object was used:
+`const hero = engine?.currentState?.objects?.find(o => o.id === 'hero') || { x: 50, y: 150 };`
+`const finalHero = ... || { x: 80, y: 150 };`
+This meant that even if the Blockly program failed to execute or the hero never moved, `80 - 50 = 30` would be computed artificially, producing a false positive!
+
+In the corrected test runner (`run_tc04_only.mjs` and `run_supervisor_verified_suite.mjs`):
+- All fallback default coordinates have been COMPLETELY REMOVED.
+- The evaluation strictly queries the live engine instance:
+  ```javascript
+  const engine = window._codekid_engine || window.__codekid_engine;
+  const hero = engine?.currentState?.objects?.find(o => o.id === 'hero');
+  if (!engine || !hero) {
+    throw new Error('Hero state unavailable');
+  }
+  ```
+- If the hero object or engine state is missing or corrupted, the test IMMEDIATELY THROWS A FATAL ERROR.
+- If the Blockly blocks are disconnected, malformed, or fail to step the hero forward by 10px each loop iteration, `deltaX` will be 0 or != 30, and the test FAILS.
+- Therefore, the test can ONLY pass if the browser physically initializes Blockly, connects the Move block inside the Repeat block, compiles the AST to command objects, executes 3 clock ticks in the ExecutionEngine, and genuinely moves the canvas hero coordinate from X=50 to X=80.
+
+3. VERIFIED RESULTS SUMMARY:
+- Initial Position: (X: 50, Y: 150)
+- Program Executed: Repeat 3 times { Move hero by X: 10, Y: 0 }
+- Final Position: (X: 80, Y: 150)
+- Delta X: +30px (Exact match: 50 + 3 * 10 = 80)
+- Engine Status: SUCCESS / READY (Completed without runtime errors)

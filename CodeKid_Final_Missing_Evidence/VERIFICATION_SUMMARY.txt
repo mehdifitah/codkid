@@ -1,0 +1,74 @@
+﻿================================================================================
+CODEKID — FINAL MISSING EVIDENCE VERIFICATION SUMMARY
+================================================================================
+Project       : CodeKid (Graduation Project, University of Tabuk)
+Date Generated: 2026-11-21 (21 November 2026)
+Deliverable   : CodeKid_Final_Missing_Evidence.zip
+Root Folder   : C:\codkid\CodeKid_Final_Missing_Evidence\
+================================================================================
+
+1. TASK 1: TC-04 NEW STRICT EXECUTION TEST (VERIFIED PASS)
+--------------------------------------------------------------------------------
+- Test Identifier: Acceptance Test TC-04 (Blockly Program Execution in Blank Canvas)
+- Execution Status: 100% PASS with process exit code 0.
+- Execution Timestamp: 2026-11-21T10:18:26.365Z
+- Test Runner Used: frontend/tests/run_tc04_only.mjs
+- Application Services Active During Run:
+  * MariaDB Server: 127.0.0.1:3306 (Active, version 11.7.2-MariaDB)
+  * Laravel Backend: 127.0.0.1:8000 (Active, PHP 8.2.12 built-in server)
+  * Vite Frontend: 127.0.0.1:3000 (Active, Vite 8.2.2 development server)
+  * Edge Headless Browser: 1280x800 Chromium instance
+- Program Verification Details:
+  * Blockly Program Assembled: Repeat 3 times -> Move hero by X:10, Y:0
+  * Assembly Success: true
+  * Initial Engine Coordinates: X = 50, Y = 150
+  * Final Engine Coordinates: X = 80, Y = 150 (Status: SUCCESS)
+  * Movement Delta: deltaX = 30px (80 - 50 = +30px exactly)
+  * Fallback Coordinates: 100% REMOVED. Values are queried live from:
+    window._codekid_engine.currentState.objects.find(o => o.id === 'hero')
+  * Strict Safeguards: The test script immediately throws a fatal Error and exits
+    with code 1 if window._codekid_engine is unavailable, if the hero object is
+    missing, or if deltaX !== 30.
+- Transparency Note:
+  This is a NEW, fresh, authentic test execution conducted on 21 November 2026.
+  It is not the interactive session from 18 November 2026 (which was run interactively
+  in terminal without output redirection to a disk file).
+
+2. TASK 2: FINAL MARIADB VERSION (VERIFIED AGAINST LIVE DATABASE)
+--------------------------------------------------------------------------------
+- SQL Queries Executed:
+  SELECT VERSION();
+  SELECT @@hostname, @@port;
+- Verified Version: 11.7.2-MariaDB
+- Active Hostname: DESKTOP-HVQIN5G
+- Active Port: 3306
+- Date of Verification: 21 November 2026 (10:52:29 UTC+1)
+- Deployment Classification: Local development environment (running on local Windows
+  workstation loopback 127.0.0.1 via XAMPP standalone binary distribution)
+- Application Database Configuration:
+  * File: backend/.env
+  * Connection: mysql
+  * Host: 127.0.0.1
+  * Port: 3306
+  * Database Name: codekid
+  * Username: root
+  * Password: [REDACTED / EMPTY]
+
+3. SCOPE AND LIMITATIONS (WHAT CANNOT BE CLAIMED)
+--------------------------------------------------------------------------------
+- 18 November 2026 Log: The original 18 November terminal session was not piped to
+  a disk file at the time of execution. The 31 October 2026 log remains preserved
+  in the historical archive, and this 21 November 2026 log provides the fresh,
+  strict, complete terminal run with process exit code 0.
+- Hardware PWA Installation (PWA-02): While Service Worker caching, Web App
+  Manifest, and offline fallbacks are fully functional in browser emulation,
+  installation on physical mobile devices (iOS Safari WebClip / Android WebAPK)
+  requires a live public HTTPS deployment with a signed SSL certificate.
+
+4. DELIVERABLE CONTENTS
+--------------------------------------------------------------------------------
+1. TC04_New_Strict_Execution.log      - Complete terminal output, timestamps & exit code 0
+2. run_tc04_only.mjs                  - Exact Playwright test runner without fallbacks
+3. CodeKid_Final_Database_Version.txt - Live MariaDB version and environment report
+4. VERIFICATION_SUMMARY.txt           - This document
+================================================================================

@@ -1,0 +1,19 @@
+﻿CODEKID -- TC-10 VERIFICATION CONCLUSION
+Test ID: TC-10 (Progress Persistence Across Sessions)
+
+1. WHAT WAS ACTUALLY VERIFIED:
+- Baseline Clean State: Student (ID 25) initialized with xp=0, completed_lessons=0, current_level_id=1.
+- Server-Side Lesson Completion: Student completed Lesson 1 by passing both THINK and TRY interactive tasks. Server-side LessonValidationService validated the payload and JourneyService updated the database row.
+- XP & Level Mutation:
+  * XP increased from 0 to 10 (+10 XP awarded).
+  * Completed lessons increased from 0 to 1 ([1] appended to completed_lesson_ids JSON).
+  * Current unlocked level advanced from Level 1 to Level 2.
+- Session Termination: Both browser localStorage and sessionStorage were completely cleared, and client redirected to /login.
+- Re-Authentication: Student logged in with fresh credentials, receiving a new Sanctum Bearer token.
+- Dashboard Hydration: Upon login, the Dashboard UI hydrated without flash-of-zeros. The rendered DOM verified:
+  * #dashboard-xp-count: 10
+  * #dashboard-missions-count: 1
+  * Level Badge text: "Level 2"
+  * Level Heading: "Level 2: Give Me Commands"
+- Full Browser Refresh (F5): Page was hard-reloaded with `page.reload({ waitUntil: 'networkidle' })`. Progress remained stably at XP=10, Missions=1, Level=2.
+- Database & API Consistency: Direct HTTP calls to `/api/progress` before logout and after re-login returned 100% identical values.

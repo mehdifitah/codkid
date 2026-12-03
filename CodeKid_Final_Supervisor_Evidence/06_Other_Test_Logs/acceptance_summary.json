@@ -1,0 +1,74 @@
+[
+  {
+    "testId": "ACC-01",
+    "name": "Automated (axe-core) and Interactive Keyboard Accessibility",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:15:22.971Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Evaluated through independent automated and interactive methodologies: 1) Automated axe-core audits: 4 complete scans across English and Arabic Login and Dashboard views reported 0 automated violations. 2) Interactive keyboard navigation: strict document.activeElement checks verified natural visual sequential focus (#login-language-select -> #email-address -> #password -> #forgot-password-link -> #login-submit-button -> #create-account-link), Shift+Tab reverse navigation, visible high-contrast focus rings for all controls, and Enter-key form submission. Note: Full WCAG 2.1 AA compliance requires ongoing manual evaluation across all dynamic user states.",
+    "evidenceFile": "accessibility_axe_report.json, screenshots/acc01_focus_language.png, screenshots/acc01_focus_email.png, screenshots/acc01_focus_password.png, screenshots/acc01_focus_forgot_link.png, screenshots/acc01_focus_submit.png, screenshots/acc01_focus_register_link.png"
+  },
+  {
+    "testId": "TC-10",
+    "name": "Progress Persistence across Sessions",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:15:58.472Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Dedicated test student (ID 25) completed Lesson 1, gaining +10 XP (0 -> 10), completing 1 lesson (0 -> 1), and unlocking Level 2 (1 -> 2). Following full session logout and re-authentication, the Dashboard UI hydrated without flash-of-zeros: visible UI (XP: 10, Missions: 1, Level: Level 2) and Laravel/MySQL /api/progress API showed 100% identical values. Subsequent full page refresh (F5) verified stable persistence.",
+    "evidenceFile": "screenshots/tc10_01_starting_progress.png, screenshots/tc10_02_lesson_finished.png, screenshots/tc10_03_updated_progress.png, screenshots/tc10_04_logged_out.png, screenshots/tc10_05_relogin_restored_progress.png, screenshots/tc10_06_page_refresh_persists.png"
+  },
+  {
+    "testId": "TC-04",
+    "name": "Blockly / Program Execution in Blank Canvas",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:16:07.116Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Assembled genuine connected Blockly blocks: Repeat 3 times { Move hero by X: 10, Y: 0 } in Blank Canvas Blocks workspace. Initial position: (X: 50, Y: 150). Executed in Blockly mode; hero position advanced to (X: 80, Y: 150) representing an exact +30px delta on X axis with status COMPLETED and zero runtime errors.",
+    "evidenceFile": "screenshots/tc04_01_blank_canvas_connected_blocks_before_execution.png, screenshots/tc04_02_blank_canvas_after_execution.png"
+  },
+  {
+    "testId": "TC-05",
+    "name": "Invalid Program & Execution-Step Limit Handling",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:16:10.612Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Malformed command rejected at compile time with clear error (\"Line 1: Unknown command 'unknownAction'\") without executing. 1,500-step loop genuinely executed, incremented step counter, and safely halted at exact 1,000-step boundary with status ERROR (TOO_MANY_STEPS / INFINITE_LOOP), displayed on stage banner and status pill. UI remained completely responsive; Reset returned engine cleanly to READY.",
+    "evidenceFile": "screenshots/tc05_01_malformed_command_error.png, screenshots/tc05_02_step_limit_safeguard.png, screenshots/tc05_03_responsive_after_reset.png"
+  },
+  {
+    "testId": "TC-06",
+    "name": "Save and Reopen Project Verification (Blockly Restoration)",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:16:17.320Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Created distinct connected Blockly hierarchy: Repeat 7 times { Move hero DX:42, DY:15 }. Saved to backend MySQL via PUT /api/projects/:id. Following full page reload from clean network state, the exact block hierarchy was deserialized into Blockly workspace: Repeat block retained TIMES='7', nested Move Object block retained OBJECT='hero', DX='42', DY='15' connected via DO input statement socket. Structure and field values verified identical before and after reload.",
+    "evidenceFile": "screenshots/tc06_01_blockly_distinct_saved.png, screenshots/tc06_02_blockly_distinct_reopened.png"
+  },
+  {
+    "testId": "TC-12",
+    "name": "Mobile Usability and Viewport Testing (375px & 390px)",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:16:26.277Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Tested responsive layouts across 375px (iPhone SE) and 390px (iPhone 12/13/14) viewports. Code and Preview sub-tabs toggle properly without layout breakdown; sticky action buttons (Execute, Stop, Reset) remain accessible and touch-friendly; horizontal overflow is 0 (scrollWidth <= clientWidth). Tested under automated browser emulation.",
+    "evidenceFile": "screenshots/tc12_01_mobile_375px_dashboard.png, screenshots/tc12_02_mobile_375px_editor_preview.png, screenshots/tc12_03_mobile_375px_editor_code.png, screenshots/tc12_04_mobile_390px_editor_code.png, screenshots/tc12_05_mobile_390px_editor_preview.png"
+  },
+  {
+    "testId": "PWA-01",
+    "name": "PWA Manifest, Service Worker & Localhost Evaluation",
+    "status": "PASS",
+    "testDate": "2026-10-31T11:16:26.278Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Verified web app manifest (name: \"CodeKid\", display: standalone, theme_color: #184554, icons 192x192, 512x512, maskable), Service Worker asset precaching (31 assets), and NetworkOnly strategy for all /api endpoints. In-app install prompts and iOS Add-to-Home-Screen guides implemented.",
+    "evidenceFile": "frontend/dist/manifest.webmanifest, frontend/dist/sw.js"
+  },
+  {
+    "testId": "PWA-02",
+    "name": "Physical-Phone PWA Installation (iOS & Android)",
+    "status": "NOT VERIFIED",
+    "testDate": "2026-10-31T11:16:26.278Z",
+    "environment": "Microsoft Edge (Chromium) / Windows 11 / Playwright & axe-core",
+    "detail": "Physical device installation requires public HTTPS origin with SSL certificates and real hardware. Safe staging instructions provided for Safari iOS (Share -> Add to Home Screen) and Chrome Android (Install App) in REMAINING_MANUAL_CHECKS.md. Local browser emulation cannot substitute for physical hardware verification.",
+    "evidenceFile": "REMAINING_MANUAL_CHECKS.md"
+  }
+]

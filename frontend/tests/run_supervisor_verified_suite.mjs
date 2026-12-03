@@ -498,9 +498,12 @@ async function run() {
 
     // Initial Hero position
     const initialHero = await page.evaluate(() => {
-      const engine = window.__codekid_engine;
+      const engine = window._codekid_engine || window.__codekid_engine;
       const hero = engine?.currentState?.objects?.find(o => o.id === 'hero');
-      return hero ? { x: hero.x, y: hero.y } : { x: 50, y: 150 };
+      if (!engine || !hero) {
+        throw new Error('Hero state unavailable');
+      }
+      return { x: hero.x, y: hero.y };
     });
     log(`Initial Hero Position: X=${initialHero.x}, Y=${initialHero.y}`);
 
@@ -510,6 +513,7 @@ async function run() {
     log('Executing program in Blocks mode...');
     await page.evaluate(() => {
       if (window.__codekid_handleRun) window.__codekid_handleRun();
+      else if (window._codekid_handleRun) window._codekid_handleRun();
     });
 
     // Wait for 3 iterations * 300ms + buffer = ~2000ms
@@ -517,10 +521,13 @@ async function run() {
 
     // Final Hero position
     const finalHero = await page.evaluate(() => {
-      const engine = window.__codekid_engine;
+      const engine = window._codekid_engine || window.__codekid_engine;
       const hero = engine?.currentState?.objects?.find(o => o.id === 'hero');
+      if (!engine || !hero) {
+        throw new Error('Hero state unavailable');
+      }
       const status = engine?.currentState?.status;
-      return { pos: hero ? { x: hero.x, y: hero.y } : { x: 80, y: 150 }, status };
+      return { pos: { x: hero.x, y: hero.y }, status };
     });
     log(`Final Hero Position: X=${finalHero.pos.x}, Y=${finalHero.pos.y}, Status: ${finalHero.status}`);
 

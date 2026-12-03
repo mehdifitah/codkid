@@ -1017,4 +1017,43 @@ class SecurityRegressionTest extends TestCase
         $this->assertEquals($xssTitle, $resGet->json('title'));
         $this->assertEquals($xssBlockData, $resGet->json('blocks_data'));
     }
+
+    /**
+     * SEC-27 — Reject wrong passwords and unknown emails strictly against DB
+     */
+    public function test_sec_27_login_rejects_wrong_password_and_unknown_email(): void
+    {
+        $email = 'strict_auth_' . uniqid() . '@codekid.test';
+        User::create([
+            'name' => 'Strict Student',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('StrongRealPassphrase2026!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+
+        // Wrong password for existing account
+        $wrongPassRes = $this->postJson('/api/login', [
+            'email' => $email,
+            'password' => 'wrong-password',
+        ]);
+        $wrongPassRes->assertStatus(422);
+        $this->assertArrayNotHasKey('token', $wrongPassRes->json());
+
+        // Non-existent email
+        $unknownEmailRes = $this->postJson('/api/login', [
+            'email' => 'nonexistent_' . uniqid() . '@codekid.test',
+            'password' => 'StrongRealPassphrase2026!',
+        ]);
+        $unknownEmailRes->assertStatus(422);
+        $this->assertArrayNotHasKey('token', $unknownEmailRes->json());
+
+        // Valid credentials succeed
+        $validRes = $this->postJson('/api/login', [
+            'email' => $email,
+            'password' => 'StrongRealPassphrase2026!',
+        ]);
+        $validRes->assertStatus(200);
+        $this->assertNotEmpty($validRes->json('token'));
+    }
 }

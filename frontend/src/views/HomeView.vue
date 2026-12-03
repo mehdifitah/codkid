@@ -11,16 +11,7 @@
     <nav class="relative z-40 sticky top-0 bg-[#184554]/60 backdrop-blur-xl border-b border-[#29718a]/50 shadow-lg shrink-0 transition-all duration-300">
       <div class="px-6 h-20 flex justify-between items-center pt-safe max-w-7xl mx-auto">
         <div class="text-3xl font-black text-white tracking-tighter drop-shadow-md">CodeKid.</div>
-        <div class="space-x-4 rtl:space-x-reverse flex items-center">
-          <!-- Language Switcher -->
-          <div class="flex items-center rounded-full px-3 py-1.5 shadow-sm border bg-[#4b8499]/40 border-[#6ba3b8]/30 mr-2 rtl:ml-2">
-            <span class="text-sm ltr:mr-1 rtl:ml-1">🌐</span>
-            <select v-model="locale" @change="changeLanguage" class="bg-transparent border-none text-xs font-bold text-white focus:ring-0 cursor-pointer outline-none appearance-none">
-              <option value="en" class="text-slate-800">English</option>
-              <option value="ar" class="text-slate-800">العربية</option>
-            </select>
-          </div>
-
+        <div class="space-x-4 flex items-center">
           <RouterLink to="/login" class="text-[#c3e6ed] font-bold text-sm hover:text-white transition-colors">{{ t('log_in') }}</RouterLink>
           <RouterLink to="/register" class="px-6 py-2.5 bg-gradient-to-r from-[#ffb47b] to-[#ff7e60] text-white font-black text-sm rounded-full shadow-lg shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all">{{ t('join_free') }}</RouterLink>
         </div>
@@ -91,13 +82,8 @@
 import WowBackground from '../components/WowBackground.vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { setLanguage } from '../i18n'
 
-const { t, locale } = useI18n()
-
-const changeLanguage = () => {
-  setLanguage(locale.value as 'en' | 'ar')
-}
+const { t } = useI18n()
 </script>
 
 <style>

@@ -60,7 +60,7 @@ describe('PWA Configuration and Manifest Verification', () => {
     expect(hasMaskable, 'Missing maskable 512x512 icon in manifest').toBe(true);
   });
 
-  it('verifies bilingual i18n keys for PWA installation and update notification', () => {
+  it('verifies English i18n keys for PWA installation and update notification', () => {
     const pwaKeys = [
       'install_app',
       'install_desc',
@@ -77,9 +77,9 @@ describe('PWA Configuration and Manifest Verification', () => {
     const enMessages = (i18n.global.messages as any).value?.en || (i18n.global.messages as any).en;
     const arMessages = (i18n.global.messages as any).value?.ar || (i18n.global.messages as any).ar;
 
+    expect(arMessages).toBeUndefined();
     pwaKeys.forEach(k => {
       expect(enMessages[k], `Missing EN key: ${k}`).toBeDefined();
-      expect(arMessages[k], `Missing AR key: ${k}`).toBeDefined();
     });
   });
 

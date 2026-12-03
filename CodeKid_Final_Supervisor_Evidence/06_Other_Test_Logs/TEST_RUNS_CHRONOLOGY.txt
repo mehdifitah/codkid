@@ -1,0 +1,33 @@
+﻿CODEKID -- TEST SUITE LOGS AND RUN DATES CHRONOLOGY
+===================================================
+
+1. RUN DATE: 22 OCTOBER 2026 (Historical Baseline)
+   - Scope: Initial backend security & schema audit
+   - PHPUnit: 34 tests, 126 assertions (PHPUnit_full.log)
+   - Vitest: 5 test suites, 20 tests passed (Vitest_full.log)
+   - Storage: historical_runs_archive/
+
+2. RUN DATE: 23 OCTOBER 2026 (Intermediate Integration Run)
+   - Scope: Added authorization policies, initial contrast audit
+   - PHPUnit: 48 tests, 175 assertions (phpunit_20261023_48tests.log)
+   - Vitest: 6 test suites, 23 tests passed (vitest_20261023_23tests.log)
+   - Playwright: Early acceptance checks (playwright_20261023.log)
+   - Storage: historical_runs_archive/
+
+3. RUN DATE: 24 OCTOBER 2026 (Archived Unit/Integration Suite)
+   - Scope: Full curriculum, age-group, bounded engine, and security suites
+   - PHPUnit: 50 tests, 185 assertions, OK (backend_phpunit_20261024.log)
+   - Vitest: 8 test files, 28 tests passed (frontend_vitest_20261024.log)
+   - Vite Build: Production bundle built in 4.34s (frontend_build_20261024.log)
+
+4. RUN DATE: 31 OCTOBER 2026 (Archived Final Verified Acceptance Suite)
+   - Scope: End-to-end browser acceptance suite across Chromium/Edge
+   - Script: run_supervisor_verified_suite.mjs (853 lines)
+   - Execution Log: playwright_runner_20261031.log
+   - Summary: acceptance_summary.json
+   - Verified Tests: ACC-01 (PASS), TC-10 (PASS), TC-04 (PASS), TC-05 (PASS), TC-06 (PASS), TC-12 (PASS), PWA-01 (PASS), PWA-02 (NOT VERIFIED - requires physical hardware).
+
+5. RUN DATE: 18-19 NOVEMBER 2026 (Supervisor Follow-Up Run)
+   - Scope: Script refined to eliminate fallback coordinates and enforce strict hero state evaluation.
+   - Script: run_tc04_only.mjs & run_supervisor_verified_suite.mjs updated.
+   - Execution: Terminal execution interactive run; no separate disk .log was generated. Evidence is provided via the verified script, exact assertion code, and comparison against the 31 October baseline.

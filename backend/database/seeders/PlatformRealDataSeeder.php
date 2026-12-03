@@ -583,5 +583,8 @@ class PlatformRealDataSeeder extends Seeder
                 ]);
             }
         }
+
+        // 8. Ensure the presentation demo student account exists and is initialized
+        app(\App\Services\DemoAccountService::class)->setupDemoUser();
     }
 }

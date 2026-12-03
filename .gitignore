@@ -1,2 +1,32 @@
-.npm-cache
+# Environment and sensitive configuration files
+.env
+.env.*
+!.env.example
+*.key
 
+# Database files and SQLite dumps
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+*.sql
+
+# Dependencies
+node_modules/
+vendor/
+.npm-cache/
+
+# Logs and runtime caches
+*.log
+storage/logs/*
+.phpunit.cache/
+.phpunit.result.cache
+
+# Distribution and archives
+*.zip
+*.tar.gz
+dist/
+
+# OS-generated files
+.DS_Store
+Thumbs.db

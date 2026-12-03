@@ -1,0 +1,165 @@
+﻿================================================================================
+CODEKID — FINAL SUPERVISOR REPORT EVIDENCE COLLECTION & ASSISTANT SUMMARY
+================================================================================
+Project: CodeKid (Adaptive E-Learning Platform for Visual and Text Coding)
+Institution: University of Tabuk
+Generated: November 20, 2026
+Evidence Root: C:\codkid\CodeKid_Final_Supervisor_Evidence\
+Archive Deliverable: C:\Users\user\Desktop\CodeKid_Final_Supervisor_Evidence.zip
+================================================================================
+
+1. WHAT WAS FOUND
+--------------------------------------------------------------------------------
+- Real Database Schema Metadata:
+  * Located `schema_inventory.json` (42.1 KB) and `CodeKid_Schema_Review.txt` collected from live MySQL/MariaDB on 22 October 2026.
+  * Verified exact table columns, keys, indexes, and foreign-key constraints across all 13 domain tables.
+- Real Automated Acceptance Test Evidence:
+  * Located `run_supervisor_verified_suite.mjs` (853 lines) and `run_tc04_only.mjs` in `frontend/tests/`.
+  * Located original execution logs: `playwright_runner.log` (31 October 2026, 9.9 KB), `backend_phpunit.log` (24 October 2026, 50 tests, 185 assertions), `frontend_vitest.log` (24 October 2026, 8 test suites, 28 tests).
+  * Located `acceptance_summary.json` (31 October 2026) and `accessibility_axe_report.json` (31 October 2026, 0 automated violations across 4 scans).
+  * Located original test screenshots for TC-04, TC-05, TC-06, TC-10, TC-12, and ACC-01.
+- Original PlantUML Source Status:
+  * No loose `.puml` or `.plantuml` source files were preserved on disk.
+  * All original diagram PNG images (`d-08`, `d-10`, `d-12`, `d-13 fixed`, `d-14`, `figure 3.6`, `d-15`, `d-16`, `d-17`, `figure 3.10`, `d-20`) were located in `C:\Users\user\Downloads\CodeKid_LaTeX_Overleaf_Project\figures\`.
+
+2. WHAT WAS CORRECTED
+--------------------------------------------------------------------------------
+- Figure 3.3 (Activity Diagram — Complete a Learning Level / d-12.png):
+  * LOGICAL FLAW IDENTIFIED: In the old `d-12.png`, the "[not passed]" validation branch routed through "Show Validation Feedback" -> "Retry Lesson?", but upon selecting "[no]" (or falling through), the flow erroneously converged into the lower merge diamond preceding "Save Completion & Award +10 XP". A failed lesson could theoretically reach completion!
+  * CORRECTION IMPLEMENTED: Reconstructed `Figure_3_3_Corrected.puml` with strict branch bifurcation:
+    1. Validation PASSES: Advances to "Save Completion & Award +10 XP (JourneyService)", evaluates level unlock, refreshes journey, and terminates at final state.
+    2. Validation FAILS: Displays "Show Validation Feedback". If student retries ([yes]), it loops back to the lesson activity. If student does not retry ([no]), it routes directly to "Leave Lesson Incomplete / No XP Awarded" and terminates at a separate final state without awarding XP.
+    3. Re-rendered at high resolution using PlantUML (1.2024.7 with Graphviz 2.44.1) as `d-12.png` and vector `d-12.svg`.
+- High-Resolution Re-rendering of Key Report Diagrams:
+  * Figure 3.5 (Execute Program Sequence Diagram / d-14.png + d-14.svg): Re-rendered with crisp fonts, ortho lines, and sequence lifelines.
+  * Figure 3.6 (Lesson Completion Sequence Diagram / figure 3.6.png + figure 3.6.svg): Re-rendered with exact API, service, and database interaction lifelines.
+  * Figure 3.10 (ER Model: Progress, Achievements, Certificates, Games / figure 3.10.png + figure 3.10.svg): Re-rendered with clean Crow's foot cardinality, PK/FK badges, and hidden entity circles.
+- TC-04 Test Runner Coordinate Hardcoding:
+  * In `run_tc04_only.mjs` and `run_supervisor_verified_suite.mjs`, all fallback default coordinates (`{x:50, y:150}` and `{x:80, y:150}`) have been permanently purged. The test strictly reads `window._codekid_engine.currentState.objects.find(o => o.id === 'hero')` and throws a fatal error if the engine state is missing.
+
+3. WHICH TESTS HAVE ORIGINAL EVIDENCE
+--------------------------------------------------------------------------------
+- TC-10 (Progress Persistence Across Sessions):
+  * Original Playwright console execution log from 31 October 2026 (`playwright_tc10_archived_run_20261031.log`).
+  * Complete 6-phase screenshot sequence (`tc10_01` through `tc10_06`).
+  * Redacted JSON API evidence verifying progress before completion (XP=0), completion endpoint return, updated progress (XP=10, Level=2), session clear, and post-relogin/refresh persistence.
+- ACC-01 (Automated axe-core Audits & Keyboard Navigation):
+  * Original `accessibility_axe_report.json` (31 October 2026) showing 0 violations across 4 scans (/login EN/AR, /dashboard EN/AR).
+  * Original keyboard test execution log confirming sequential visual focus transitions (#login-language-select -> #email-address -> #password -> #forgot-password-link -> #login-submit-button -> #create-account-link), Shift+Tab reversal, and Enter-key submission.
+  * 10 supporting screenshots (`acc01_01` to `acc01_04` and `acc01_focus_*`).
+- TC-05 (Invalid Program Handling & 1,000-Step Limit):
+  * Original Playwright runner log from 31 October 2026 showing malformed syntax rejection and 1,000-step infinite-loop boundary safeguard halt.
+- TC-06 (Distinct Connected Blockly Project Restoration):
+  * Original Playwright log showing Repeat 7 times with nested Move Object DX:42, DY:15 saved to database via PUT /api/projects/:id and restored identically post-reload.
+- TC-12 (Mobile Viewport Responsive Usability):
+  * Original Playwright log confirming zero horizontal overflow (scrollWidth <= clientWidth) across 375px (iPhone SE) and 390px (iPhone 12/13/14) viewports.
+- Unit & Integration Test Suites:
+  * Backend PHPUnit log (24 October 2026): 50 tests, 185 assertions, OK.
+  * Frontend Vitest log (24 October 2026): 8 test files, 28 tests, all passed.
+
+4. WHICH TESTS REMAIN UNVERIFIED
+--------------------------------------------------------------------------------
+- TC-04 Original Dated Execution Log from 18 November 2026:
+  * STATUS: ORIGINAL LOG NOT AVAILABLE AS A DISK FILE.
+  * Details: While the test runner source was updated and verified on 18 November 2026, the command was executed interactively in the terminal without output redirection to a dated disk `.log` file. The preserved verified log on disk is the 31 October 2026 run.
+- PWA-02 (Physical Phone PWA Installation):
+  * STATUS: NOT VERIFIED ON PHYSICAL HARDWARE.
+  * Details: Automated browser emulation verified the Web App Manifest, Service Worker caching, and offline shell (PWA-01). However, genuine mobile installation prompts require a public HTTPS domain with valid SSL certificates and physical iOS (Safari WebClip) and Android (Chrome WebAPK) devices.
+
+5. WHICH DIAGRAMS ARE READY FOR THE WORD REPORT
+--------------------------------------------------------------------------------
+All diagrams have been rendered at high resolution (300+ DPI equivalent raster PNG and lossless vector SVG) and are stored in `01_Corrected_PlantUML/` and `02_High_Resolution_Diagrams/`:
+1. Figure 3.3: `d-12.png` & `d-12.svg` (UML Activity Diagram — Complete a Learning Level [CORRECTED])
+2. Figure 3.5: `d-14.png` & `d-14.svg` (Execute Program Sequence Diagram)
+3. Figure 3.6: `figure 3.6.png` & `figure 3.6.svg` (UML Sequence Diagram — Lesson Submission, Validation and Progress Update)
+4. Figure 3.10: `figure 3.10.png` & `figure 3.10.svg` (ER Model — Progress, Achievements, Certificates and Games)
+
+6. EXACT FILE PATHS AND FILENAMES
+--------------------------------------------------------------------------------
+Directory: C:\codkid\CodeKid_Final_Supervisor_Evidence\
+|-- 01_Corrected_PlantUML/
+|   |-- Figure_3_3_Corrected.puml
+|   |-- d-12.png
+|   |-- d-12.svg
+|   |-- Figure_3_3_Explanation.txt
+|
+|-- 02_High_Resolution_Diagrams/
+|   |-- Figure_3_5_Execute_Program.puml
+|   |-- d-14.png
+|   |-- d-14.svg
+|   |-- Figure_3_6_Lesson_Completion.puml
+|   |-- figure 3.6.png
+|   |-- figure 3.6.svg
+|   |-- Figure_3_10_ER_Model.puml
+|   |-- figure 3.10.png
+|   |-- figure 3.10.svg
+|
+|-- 03_TC04_Evidence/
+|   |-- run_tc04_only.mjs
+|   |-- tc04_test_runner_excerpt.mjs
+|   |-- TC04_Execution_Log_Status.txt
+|   |-- playwright_tc04_archived_run_20261031.log
+|   |-- tc04_01_blank_canvas_connected_blocks_before_execution.png
+|   |-- tc04_02_blank_canvas_after_execution.png
+|
+|-- 04_TC10_Evidence/
+|   |-- tc10_test_runner_excerpt.mjs
+|   |-- playwright_tc10_archived_run_20261031.log
+|   |-- tc10_redacted_api_evidence.json
+|   |-- TC10_Verification_Summary.txt
+|   |-- tc10_01_starting_progress.png
+|   |-- tc10_02_lesson_finished.png
+|   |-- tc10_03_updated_progress.png
+|   |-- tc10_04_logged_out.png
+|   |-- tc10_05_relogin_restored_progress.png
+|   |-- tc10_06_page_refresh_persists.png
+|
+|-- 05_ACC01_Evidence/
+|   |-- accessibility_axe_report.json
+|   |-- acc01_keyboard_test_source.mjs
+|   |-- playwright_acc01_archived_run_20261031.log
+|   |-- ACC01_Limitations_and_Scope.txt
+|   |-- acc01_01_login_en_accessible.png
+|   |-- acc01_02_login_ar_accessible.png
+|   |-- acc01_03_dashboard_en_accessible.png
+|   |-- acc01_04_dashboard_ar_accessible.png
+|   |-- acc01_focus_language.png
+|   |-- acc01_focus_email.png
+|   |-- acc01_focus_password.png
+|   |-- acc01_focus_forgot_link.png
+|   |-- acc01_focus_submit.png
+|   |-- acc01_focus_register_link.png
+|
+|-- 06_Other_Test_Logs/
+|   |-- acceptance_summary.json
+|   |-- backend_phpunit_20261024.log
+|   |-- frontend_vitest_20261024.log
+|   |-- playwright_runner_20261031.log
+|   |-- browser_console_20261031.log
+|   |-- frontend_build_20261024.log
+|   |-- run_supervisor_verified_suite.mjs
+|   |-- TEST_RUNS_CHRONOLOGY.txt
+|   |-- historical_runs_archive/
+|       |-- phpunit_20261022.log
+|       |-- vitest_20261022.log
+|       |-- phpunit_20261023_48tests.log
+|       |-- vitest_20261023_23tests.log
+|       |-- playwright_20261023.log
+|
+|-- 07_Database_Verification/
+|   |-- schema_inventory.json
+|   |-- CodeKid_Schema_Review.txt
+|   |-- CodeKid_Verified_Database_ER.mmd
+|   |-- Database_Diagram_Verification_Report.txt
+|
+|-- SUMMARY_FOR_REPORT_ASSISTANT.txt
+
+7. REMAINING TECHNICAL CONCERNS
+--------------------------------------------------------------------------------
+1. WCAG AA Certification Claim:
+   Automated axe-core scans show 0 violations on the scanned English/Arabic Login and Dashboard views, and keyboard navigation is verified for core forms. However, the report must NOT claim 100% WCAG 2.1 AA certification, as screen-reader accessibility for visual drag-and-drop Blockly blocks requires human manual audit and remains a documented future enhancement.
+2. In-Progress Lesson State in MySQL:
+   "In Progress" is an ephemeral browser UI state. The database `progress` table records completed lessons and current level, but does not persist partially-answered interactive quiz states across browser restarts.
+3. Database Cardinalities vs Application Logic:
+   `child_profiles.user_id` and `progress.user_id` do not have UNIQUE constraints at the SQL schema level. While Laravel Eloquent models enforce 1-to-1 relationships in application code, Figures 3.9 and 3.10 intentionally display `||--o{` to accurately represent verifiable database constraint cardinalities.
+================================================================================

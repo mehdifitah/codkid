@@ -23,25 +23,48 @@ class CodeGameController extends Controller
     public function completeLevel(Request $request, $game_key, $level_id)
     {
         $request->validate([
-            'command_count' => 'required|integer',
+            'command_count' => 'required|integer|min:1',
         ]);
+
+        $levelId = (int)$level_id;
+        if ($levelId < 1 || $levelId > 5) {
+            return response()->json(['error' => 'Invalid level identifier.'], 400);
+        }
+
+        // Authoritative server-side level definitions to prevent client payload manipulation
+        $authoritativeTargets = [
+            'cube-counter' => [
+                1 => 1,
+                2 => 3,
+                3 => 1,
+                4 => 4,
+                5 => 0,
+            ],
+            'loop-runner' => [
+                1 => 1,
+                2 => 3,
+                3 => 2,
+                4 => 3,
+                5 => 4,
+            ]
+        ];
 
         if ($game_key === 'cube-counter') {
             $request->validate([
                 'final_x' => 'required|integer',
-                'target_x' => 'required|integer',
             ]);
-            if ($request->final_x !== $request->target_x) {
-                return response()->json(['error' => 'Level not solved correctly'], 400);
+            $expectedTarget = $authoritativeTargets['cube-counter'][$levelId] ?? null;
+            if ($expectedTarget === null || (int)$request->final_x !== $expectedTarget) {
+                return response()->json(['error' => 'Level not solved correctly. Expected target state mismatch.'], 400);
             }
         } elseif ($game_key === 'loop-runner') {
             $request->validate([
-                'items_collected' => 'required|integer',
-                'required_items' => 'required|integer',
+                'items_collected' => 'required|integer|min:0',
                 'reached_target' => 'required|boolean',
             ]);
-            if ($request->items_collected < $request->required_items || !$request->reached_target) {
-                return response()->json(['error' => 'Level not solved correctly'], 400);
+            $requiredItems = $authoritativeTargets['loop-runner'][$levelId] ?? 1;
+            if ((int)$request->items_collected < $requiredItems || !$request->reached_target) {
+                return response()->json(['error' => 'Level not solved correctly. Required items not collected or target not reached.'], 400);
             }
         } elseif ($game_key === 'if-gate') {
             $request->validate([
@@ -49,8 +72,10 @@ class CodeGameController extends Controller
                 'hit_trap' => 'required|boolean',
             ]);
             if (!$request->reached_target || $request->hit_trap) {
-                return response()->json(['error' => 'Level not solved correctly'], 400);
+                return response()->json(['error' => 'Level not solved correctly. Trap triggered or goal not reached.'], 400);
             }
+        } else {
+            return response()->json(['error' => 'Unknown game key specified.'], 400);
         }
 
         $userId = $request->user()->id;

@@ -812,7 +812,9 @@ onMounted(async () => {
 
       if (typeof window !== 'undefined') {
         (window as any).__codekid_workspace = workspace;
+        (window as any)._codekid_workspace = workspace;
         (window as any).__codekid_engine = engine;
+        (window as any)._codekid_engine = engine;
         (window as any).__codekid_Blockly = Blockly;
         (window as any).__codekid_setTextCode = (code: string) => {
           textCode.value = code;
@@ -850,7 +852,9 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     (window as any).__codekid_workspace = null;
+    (window as any)._codekid_workspace = null;
     (window as any).__codekid_engine = null;
+    (window as any)._codekid_engine = null;
     (window as any).__codekid_Blockly = null;
     (window as any).__codekid_setTextCode = null;
     (window as any).__codekid_getTextCode = null;

@@ -51,7 +51,7 @@ describe('Password Security and Strength Criteria', () => {
     expect(password === mismatch).toBe(false);
   });
 
-  it('ensures bilingual i18n keys for password security exist in both en and ar', () => {
+  it('ensures English i18n keys for password security exist', () => {
     const requiredKeys = [
       'password_strength',
       'password_weak',
@@ -70,9 +70,9 @@ describe('Password Security and Strength Criteria', () => {
     const enMessages = (i18n.global.messages as any).value?.en || (i18n.global.messages as any).en;
     const arMessages = (i18n.global.messages as any).value?.ar || (i18n.global.messages as any).ar;
 
+    expect(arMessages).toBeUndefined();
     requiredKeys.forEach(k => {
       expect(enMessages[k], `Missing EN message for: ${k}`).toBeDefined();
-      expect(arMessages[k], `Missing AR message for: ${k}`).toBeDefined();
     });
   });
 });

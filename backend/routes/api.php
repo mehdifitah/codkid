@@ -8,12 +8,12 @@ use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\AuthController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'forgotPassword']);
-Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'resetPassword']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
+Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'forgotPassword'])->middleware('throttle:10,1');
+Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1');
 
-Route::get('/certificates/verify/{identifier}', [\App\Http\Controllers\CertificateController::class, 'verify']);
+Route::get('/certificates/verify/{identifier}', [\App\Http\Controllers\CertificateController::class, 'verify'])->middleware('throttle:30,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -54,13 +54,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/teacher/students', [\App\Http\Controllers\TeacherController::class, 'getStudents']);
     Route::get('/teacher/students/{id}', [\App\Http\Controllers\TeacherController::class, 'getStudentDetails']);
 
-    // Admin endpoints
-    Route::get('/admin/stats', [\App\Http\Controllers\AdminController::class, 'getStats']);
-    Route::get('/admin/users', [\App\Http\Controllers\AdminController::class, 'getUsers']);
-    Route::post('/admin/users', [\App\Http\Controllers\AdminController::class, 'storeUser']);
-    Route::put('/admin/users/{id}', [\App\Http\Controllers\AdminController::class, 'updateUser']);
-    Route::delete('/admin/users/{id}', [\App\Http\Controllers\AdminController::class, 'destroyUser']);
-    Route::get('/admin/journeys', [\App\Http\Controllers\AdminController::class, 'getJourneys']);
-    Route::get('/admin/certificates', [\App\Http\Controllers\AdminController::class, 'getCertificates']);
-    Route::post('/admin/certificates/{id}/revoke', [\App\Http\Controllers\AdminController::class, 'revokeCertificate']);
+    // Admin endpoints (enforced by RoleMiddleware + controller check)
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/stats', [\App\Http\Controllers\AdminController::class, 'getStats']);
+        Route::get('/users', [\App\Http\Controllers\AdminController::class, 'getUsers']);
+        Route::post('/users', [\App\Http\Controllers\AdminController::class, 'storeUser']);
+        Route::put('/users/{id}', [\App\Http\Controllers\AdminController::class, 'updateUser']);
+        Route::delete('/users/{id}', [\App\Http\Controllers\AdminController::class, 'destroyUser']);
+        Route::get('/journeys', [\App\Http\Controllers\AdminController::class, 'getJourneys']);
+        Route::get('/certificates', [\App\Http\Controllers\AdminController::class, 'getCertificates']);
+        Route::post('/certificates/{id}/revoke', [\App\Http\Controllers\AdminController::class, 'revokeCertificate']);
+    });
 });

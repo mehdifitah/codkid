@@ -18,19 +18,16 @@ class LessonValidationService
     public function validateCompletion(Lesson $lesson, array $payload): array
     {
         if (empty($lesson->content)) {
-            // Non-interactive or test fixture lesson
-            return [
-                'valid' => true,
-                'message' => 'No interactive tasks required for this lesson.',
-            ];
+            throw ValidationException::withMessages([
+                'lesson' => ['Lesson content is empty or unconfigured. Cannot register completion on an empty lesson.'],
+            ]);
         }
 
         $steps = json_decode($lesson->content, true);
-        if (!is_array($steps)) {
-            return [
-                'valid' => true,
-                'message' => 'Lesson has text-only or non-interactive content.',
-            ];
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($steps)) {
+            throw ValidationException::withMessages([
+                'lesson' => ['Lesson content is corrupted or contains invalid JSON structure.'],
+            ]);
         }
 
         $hasThinkStep = false;

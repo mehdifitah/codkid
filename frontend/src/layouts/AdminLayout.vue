@@ -33,13 +33,6 @@
           </div>
         </div>
 
-        <!-- Language Switcher -->
-        <label for="admin-desktop-lang" class="sr-only">Language</label>
-        <select id="admin-desktop-lang" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="w-full bg-neutral-900 border-neutral-800 text-xs font-bold text-neutral-400 focus:ring-0 cursor-pointer rounded-lg mb-2 py-2">
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-        </select>
-
         <button @click="logout" class="w-full flex items-center justify-center px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 rounded-lg transition-colors font-bold text-xs uppercase tracking-widest border border-neutral-800">
           {{ t('terminate_session') }}
         </button>
@@ -49,15 +42,10 @@
     <!-- Mobile Header -->
     <div class="md:hidden absolute top-0 left-0 right-0 h-16 bg-neutral-950 border-b border-neutral-900 flex items-center justify-between px-4 z-50">
       <span class="text-lg font-black text-white tracking-tight">CodeKid <span class="text-red-500 font-normal">Admin</span></span>
-      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+      <div class="flex items-center space-x-2">
         <button @click="isProfileOpen = true" class="h-8 w-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-xs shadow-inner active:scale-90 transition-transform">
           {{ auth.user?.name.charAt(0).toUpperCase() || 'A' }}
         </button>
-        <label for="admin-mobile-lang" class="sr-only">Language</label>
-        <select id="admin-mobile-lang" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-transparent border-none text-xs font-bold text-neutral-400 focus:ring-0 cursor-pointer p-0">
-          <option value="en">EN</option>
-          <option value="ar">AR</option>
-        </select>
         <button @click="logout" class="text-xs font-bold text-neutral-400 uppercase tracking-widest">{{ t('sign_out') }}</button>
       </div>
     </div>
@@ -79,17 +67,12 @@ import UserProfileModal from '../components/UserProfileModal.vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useI18n } from 'vue-i18n'
-import { setLanguage } from '../i18n'
 
 const isProfileOpen = ref(false)
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const auth = useAuthStore()
 const router = useRouter()
-
-const changeLanguage = () => {
-  setLanguage(locale.value as 'en' | 'ar')
-}
 
 const logout = async () => {
   await auth.logout()

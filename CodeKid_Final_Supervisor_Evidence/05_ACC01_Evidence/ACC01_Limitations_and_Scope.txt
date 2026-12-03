@@ -1,0 +1,18 @@
+﻿CODEKID -- ACC-01 ACCESSIBILITY TESTING SCOPE & EXPLICIT LIMITATIONS
+Standard Tested: WCAG 2.1 Level AA & Section 508 Guidelines
+
+1. METHODOLOGY & RESULTS:
+- Automated Scanning (axe-core):
+  * Scanned Views: /login (EN), /login (AR), /dashboard (EN), /dashboard (AR).
+  * Automated Violations: 0 violations across all 4 scans.
+  * Verified Rules: Color contrast thresholds (>= 4.5:1), form control label associations (aria-label, html-for), unique element IDs, valid HTML5 landmark regions (<header>, <main>, <nav>).
+- Interactive Keyboard Navigation (Playwright):
+  * Verified sequential Tab order: #login-language-select -> #email-address -> #password -> #forgot-password-link -> #login-submit-button -> #create-account-link.
+  * Verified Shift+Tab reverse traversal.
+  * Verified visible high-contrast focus rings on all interactive elements (focus:ring-2 focus:ring-[#6ba3b8]).
+  * Verified form submission using physical Enter keypress without mouse interaction.
+
+2. EXPLICIT LIMITATIONS (SUPERVISOR COMPLIANCE NOTE):
+- Automated axe-core audits detect approximately 30% to 57% of potential digital accessibility barriers. Zero violations on automated audits is an essential baseline, but DOES NOT constitute complete WCAG 2.1 AA certification.
+- Non-tested components: Dynamic drag-and-drop Blockly SVG block assembly currently relies on visual pointer / touch manipulation; accessible screen-reader block assembly (via Keyboard Navigation Plugins or WAI-ARIA Treegrid patterns) remains a documented future enhancement.
+- Dynamic modal states, complex canvas animations, and third-party media elements require periodic expert manual audits with assistive screen readers (e.g., NVDA, JAWS, VoiceOver).

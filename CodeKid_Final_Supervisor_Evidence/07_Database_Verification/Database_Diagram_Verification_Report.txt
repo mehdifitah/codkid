@@ -1,0 +1,63 @@
+﻿CODEKID -- DATABASE SCHEMA & DIAGRAM ACCURACY VERIFICATION REPORT
+==================================================================
+Source of Truth: Real MySQL/MariaDB INFORMATION_SCHEMA metadata collected in schema_inventory.json (2026-10-22T11:47:41Z) and verified against Laravel backend migration definitions.
+
+1. FIGURE 3.9 (ER Model -- Learners, Curriculum and Projects) VERIFICATION:
+-------------------------------------------------------------------------
+- Table `users`:
+  * Columns: id (BIGINT PK), name (VARCHAR), email (VARCHAR UNIQUE), email_verified_at (TIMESTAMP NULL), password (VARCHAR), role (ENUM), age_group (VARCHAR NULL), created_at, updated_at.
+  * Accuracy: EXACT MATCH.
+- Table `child_profiles`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK, NOT NULL), avatar (VARCHAR NULL), age (INT NULL).
+  * Foreign Key: child_profiles.user_id -> users.id.
+  * Cardinality Nuance: While the application architecture treats profiles as 1-to-1, MySQL schema has NO UNIQUE index on user_id. Therefore, the database-enforced constraint is strictly 1-to-many (`users ||--o{ child_profiles`). Figure 3.9 accurately depicts `||--o{` to represent verifiable schema constraints.
+- Table `projects`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK, NOT NULL), title (VARCHAR), project_type (VARCHAR), is_public (TINYINT).
+  * Foreign Key: projects.user_id -> users.id (ON DELETE CASCADE).
+  * Cardinality: `users ||--o{ projects` (Mandatory parent, optional children). EXACT MATCH.
+- Table `project_blocks`:
+  * Columns: id (BIGINT PK), project_id (BIGINT FK, NOT NULL, non-unique), blocks_data (LONGTEXT).
+  * Foreign Key: project_blocks.project_id -> projects.id.
+  * Cardinality: `projects ||--o{ project_blocks`. EXACT MATCH.
+- Table `levels`:
+  * Columns: id (BIGINT PK), name (VARCHAR), difficulty (VARCHAR), age_group (VARCHAR), order (INT), is_active (TINYINT).
+  * Accuracy: EXACT MATCH.
+- Table `lessons`:
+  * Columns: id (BIGINT PK), level_id (BIGINT FK, NOT NULL), title (VARCHAR), content (LONGTEXT), order (INT), age_group (VARCHAR).
+  * Foreign Key: lessons.level_id -> levels.id.
+  * Cardinality: `levels ||--o{ lessons`. EXACT MATCH.
+- Table `challenges`:
+  * Columns: id (BIGINT PK), level_id (BIGINT FK, NOT NULL), lesson_id (BIGINT FK, NULLABLE), title (VARCHAR), max_steps (INT).
+  * Foreign Keys: challenges.level_id -> levels.id (NOT NULL); challenges.lesson_id -> lessons.id (NULLABLE).
+  * Cardinality: `levels ||--o{ challenges` (Mandatory level); `lessons o|--o{ challenges` (Optional lesson link). Standalone challenges exist outside lessons. EXACT MATCH.
+- Table `challenge_attempts`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK, NOT NULL), challenge_id (BIGINT FK, NOT NULL), success (TINYINT), score (INT).
+  * Cardinality: `users ||--o{ challenge_attempts` and `challenges ||--o{ challenge_attempts`. EXACT MATCH.
+
+2. FIGURE 3.10 (ER Model -- Progress, Achievements, Certificates and Games) VERIFICATION:
+---------------------------------------------------------------------------------------
+- Table `progress`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK, NOT NULL, non-unique in schema), current_level_id (BIGINT FK, NULLABLE), xp (INT), completed_lesson_ids (LONGTEXT), completed_level_ids (LONGTEXT).
+  * Foreign Keys: progress.user_id -> users.id; progress.current_level_id -> levels.id.
+  * Cardinality Nuance: progress.user_id is not unique in MySQL schema; cardinality in Figure 3.10 is `users ||--o{ progress`. current_level_id is nullable (learner starting out may have null current_level_id until loaded); cardinality is `levels o|--o{ progress`. EXACT MATCH.
+- Table `achievements`:
+  * Columns: id (BIGINT PK), name (VARCHAR), criteria (VARCHAR), points (INT).
+  * Accuracy: EXACT MATCH.
+- Table `user_achievements`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK), achievement_id (BIGINT FK), created_at (TIMESTAMP).
+  * Unique Constraint: UNIQUE index on `(user_id, achievement_id)` prevents duplicate awards.
+  * Cardinality: `users ||--o{ user_achievements` and `achievements ||--o{ user_achievements`. EXACT MATCH.
+- Table `certificates`:
+  * Columns: id (BIGINT PK), certificate_id (VARCHAR UNIQUE), verification_token (VARCHAR UNIQUE), user_id (BIGINT FK), learning_path (VARCHAR), status (VARCHAR), revoked_reason (TEXT NULL).
+  * Unique Constraint: UNIQUE index on `(user_id, learning_path)` enforces exactly one certificate per student per curriculum track (Kid or Teen).
+  * Cardinality: `users ||--o{ certificates` (A user can earn up to 2 certificates: one Kid, one Teen). EXACT MATCH.
+- Table `code_game_progress`:
+  * Columns: id (BIGINT PK), user_id (BIGINT FK, NOT NULL), game_key (VARCHAR), level_id (INT <<no FK>>), completed (TINYINT).
+  * Foreign Key: code_game_progress.user_id -> users.id.
+  * Critical Schema Nuance: `level_id` is an integer identifying the mini-game stage (e.g., Level 1, 2, 3 of Cube Counter); it has NO foreign key pointing to the curriculum `levels` table. Figure 3.10 explicitly documents this as `level_id : INT <<no FK>>`. EXACT MATCH.
+
+3. REMAINING ARCHITECTURAL INCONSISTENCIES & REMARKS FOR REVIEW:
+---------------------------------------------------------------
+1. Legacy Teacher Accounts: The `users` table contains 14 Student records, 1 Administrator record, and 2 historical Teacher records. The approved report focuses on Student and Administrator workflows. The Teacher rows remain in stored data for foreign-key safety and must not be deleted without approval.
+2. JSON Array Storage in Progress: `completed_lesson_ids` and `completed_level_ids` are serialized JSON strings in the `progress` table rather than separate pivot/join tables. This design simplifies mobile caching and bulk querying, but foreign keys are not enforced per array element at the SQL level.
+3. Denormalized Unique Constraints: Application-level business rules enforce single progress and child_profile instances per user, but the relational schema allows multiple rows due to the omission of a UNIQUE constraint on `user_id`. Figures 3.9 and 3.10 faithfully depict the relational database reality.

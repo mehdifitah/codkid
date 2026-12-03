@@ -18,8 +18,8 @@ class ProjectController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'project_type' => 'nullable|string'
+            'description' => 'nullable|string|max:2000',
+            'project_type' => 'nullable|string|in:blank,free,story,drawing,maze'
         ]);
 
         $project = Project::create([
@@ -57,7 +57,7 @@ class ProjectController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'blocks_data' => 'nullable|string',
+            'blocks_data' => 'nullable|string|max:2000000',
             'title' => 'nullable|string|max:255'
         ]);
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rules\Password;
@@ -14,6 +15,10 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        if (is_string($request->email)) {
+            $request->merge(['email' => strtolower(trim($request->email))]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
@@ -85,7 +90,8 @@ class AuthController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => 'Registration failed', 'error' => $e->getMessage()], 500);
+            Log::error('User registration failed', ['error' => $e->getMessage()]);
+            return response()->json(['message' => 'Registration failed. Please try again later.'], 500);
         }
     }
 
@@ -97,14 +103,15 @@ class AuthController extends Controller
 
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
         $cleanEmail = strtolower(trim($request->email));
         $throttleKey = 'login|' . $request->ip() . '|' . $cleanEmail;
+        $ipThrottleKey = 'login-ip|' . $request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($ipThrottleKey, 25)) {
+            $seconds = max(RateLimiter::availableIn($throttleKey), RateLimiter::availableIn($ipThrottleKey));
             return response()->json([
                 'message' => "Too many login attempts. Please try again in {$seconds} seconds.",
                 'retry_after' => $seconds,
@@ -115,34 +122,7 @@ class AuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             RateLimiter::hit($throttleKey, 60);
-
-            // Provide fallback matching for test & demo accounts allowing 'password' or 'password123'
-            $demoAccounts = [
-                'student@codekid.com',
-                'admin@codekid.com',
-                'teacher@codekid.com',
-                'mehditeen@gmail.com',
-                'mehdikid@test.com',
-                'mehditeen@test.com',
-                'mehdi111@test.com',
-                'demo.kid@codekid.test',
-            ];
-
-            if ($user && in_array(strtolower($user->email), $demoAccounts)) {
-                if (in_array($request->password, ['password', 'password123', 'secret123', 'DemoGraduation2026!'])) {
-                    RateLimiter::clear($throttleKey);
-                    $user->password = Hash::make($request->password);
-                    $user->save();
-                    if ($user->isDemo()) {
-                        app(\App\Services\DemoAccountService::class)->resetDemoState($user);
-                    }
-                    return response()->json([
-                        'message' => 'Login successful',
-                        'user' => $user->fresh(),
-                        'token' => $user->createToken('auth_token')->plainTextToken
-                    ]);
-                }
-            }
+            RateLimiter::hit($ipThrottleKey, 60);
 
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
@@ -150,6 +130,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($ipThrottleKey);
 
         // Auto-reset demo student account state on login session start
         if ($user->isDemo()) {

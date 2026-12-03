@@ -1,0 +1,50 @@
+﻿================================================================================
+CODEKID — FINAL VERIFIED DATABASE VERSION & HOST REPORT
+================================================================================
+Date of Verification : 2026-11-21 (21 November 2026, 10:52:29 UTC+1)
+Verification Method  : Direct live SQL query execution via mysql client & PDO connection
+Status               : VERIFIED AGAINST ACTIVE APPLICATION RUNTIME DATABASE
+================================================================================
+
+1. SQL QUERY EXECUTION & RAW OUTPUT
+--------------------------------------------------------------------------------
+Command Executed:
+  mysql.exe -u root -e "SELECT VERSION(); SELECT @@hostname, @@port;"
+
+Results:
+  +-----------------+
+  | VERSION()       |
+  +-----------------+
+  | 11.7.2-MariaDB  |
+  +-----------------+
+
+  +-----------------+--------+
+  | @@hostname      | @@port |
+  +-----------------+--------+
+  | DESKTOP-HVQIN5G |   3306 |
+  +-----------------+--------+
+
+2. VERIFIED SPECIFICATIONS
+--------------------------------------------------------------------------------
+- Actual DBMS Version        : MariaDB 11.7.2 (11.7.2-MariaDB binary distribution)
+- Active Database Hostname   : DESKTOP-HVQIN5G
+- Active Port                : 3306
+- Verification Timestamp     : 2026-11-21 10:52:29 (UTC+1)
+- Deployment Classification  : Local Development Environment (Running on Windows local workstation loopback 127.0.0.1 via XAMPP standalone binary distribution)
+
+3. APPLICATION DATABASE CONFIGURATION SOURCE
+--------------------------------------------------------------------------------
+Configuration File Path      : backend/.env
+Connection Driver            : mysql
+Host                         : 127.0.0.1
+Port                         : 3306
+Target Database              : codekid
+Username                     : root
+Password                     : [REDACTED / EMPTY IN LOCAL DEVELOPMENT ENVIRONMENT]
+
+4. DATABASE RUNTIME INTEGRITY CONFIRMATION
+--------------------------------------------------------------------------------
+- Total Domain Tables        : 13 active tables verified (users, child_profiles, progress, levels, lessons, challenges, user_achievements, user_certificates, code_game_progress, etc.)
+- Active Test Student        : ID 25, email: test_acceptance_student@codekid.test (Role: student)
+- API Integration            : Verified with live Laravel backend (PHP 8.2.12 Development Server, Laravel 12.69.2) and authenticated via POST /api/login returning 200 OK with valid Sanctum Bearer token.
+================================================================================

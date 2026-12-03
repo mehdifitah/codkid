@@ -1,0 +1,50 @@
+﻿@startuml
+skinparam sequence {
+  ArrowColor #222222
+  ActorBorderColor #5B9BD5
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #F1F5F9
+  
+  ParticipantBorderColor #5B9BD5
+  ParticipantBackgroundColor #EBF3F9
+  ParticipantFontColor #1F2937
+  ParticipantFontSize 13
+  
+  ActorBackgroundColor #EBF3F9
+  ActorFontColor #1F2937
+  ActorFontSize 13
+  
+  GroupBorderColor #1E293B
+  GroupHeaderFontColor #000000
+  GroupFontColor #000000
+}
+
+actor Student
+participant "Editor UI\n(Vue 3)" as UI
+participant "Parser\n(Block / Text)" as Parser
+participant "ExecutionEngine" as Engine
+participant "Visual Stage\nPreview" as Stage
+participant "Goal Validator" as Validator
+
+Student -> UI: Press Execute
+UI -> Parser: parse(workspace or text)
+
+alt Invalid Syntax
+    Parser --> UI: ParseError (line, message)
+    UI --> Student: Display syntax error banner
+else Valid Command[]
+    Parser -> Engine: Command[]
+    loop Each Command [step < 1000 && status == RUNNING]
+        Engine -> Engine: executeCommand(cmd)
+        Engine -> Stage: renderState(currentState)
+    end
+    alt Step >= 1000 or Runtime Error
+        Engine --> UI: status = ERROR (TOO_MANY_STEPS)
+        UI --> Student: Display runtime error banner
+    else Execution Completed
+        Engine -> Validator: evaluateGoal(finalState)
+        Validator --> UI: validationResult
+        UI --> Student: Display completion feedback
+    end
+end
+@enduml

@@ -19,6 +19,10 @@ class JourneyAndCertificateTest extends TestCase
         parent::setUp();
 
         // Seed levels and lessons for both tracks
+        $textLessonContent = json_encode([
+            ['type' => 'text', 'title' => 'Intro', 'body' => 'Overview text for test']
+        ]);
+
         for ($i = 1; $i <= 12; $i++) {
             $lvl = Level::create([
                 'name' => "Kid Level {$i}",
@@ -33,6 +37,7 @@ class JourneyAndCertificateTest extends TestCase
                 'description' => "Desc",
                 'order' => 1,
                 'age_group' => 'kid',
+                'content' => $textLessonContent,
             ]);
         }
 
@@ -50,6 +55,7 @@ class JourneyAndCertificateTest extends TestCase
                 'description' => "Desc",
                 'order' => 1,
                 'age_group' => 'teen',
+                'content' => $textLessonContent,
             ]);
         }
     }

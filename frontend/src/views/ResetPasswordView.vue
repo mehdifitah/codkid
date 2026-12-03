@@ -1,14 +1,5 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#22576b] to-[#0b1f2b] flex items-center justify-center p-4 relative overflow-hidden font-sans dir-aware">
-    <!-- Language Switcher Header Landmark -->
-    <header class="absolute top-4 end-4 sm:top-8 sm:end-8 z-50">
-      <label for="reset-language-select" class="sr-only">Language</label>
-      <select id="reset-language-select" aria-label="Select Language" v-model="locale" @change="changeLanguage" class="bg-white/95 backdrop-blur-md border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-2 focus:ring-[#6ba3b8] focus:border-blue-500 block p-2 shadow-sm font-bold">
-        <option value="en">🇺🇸 English</option>
-        <option value="ar">🇸🇦 العربية</option>
-      </select>
-    </header>
-
     <!-- Wow Background -->
     <WowBackground />
 
@@ -130,15 +121,10 @@ import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator.v
 import { ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { setLanguage } from '../i18n'
 import api from '../services/api'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
-
-const changeLanguage = () => {
-  setLanguage(locale.value as 'en' | 'ar')
-}
 
 const email = ref('')
 const token = ref('')
