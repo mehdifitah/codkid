@@ -29,14 +29,15 @@ class PlatformRealDataSeeder extends Seeder
             $tu->delete();
         }
 
-        // 2. Ensure core accounts exist with clean data and known passwords
+        // 2. Ensure core accounts exist with clean data
         $coreAccounts = [
             [
                 'email' => 'admin@codekid.com',
                 'name' => 'Admin User',
                 'role' => 'admin',
                 'age_group' => 'kid',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make(env('ADMIN_INITIAL_PASSWORD') ?: \Illuminate\Support\Str::password(20)),
+                'preserve_existing_password' => true,
             ],
             [
                 'email' => 'teacher@codekid.com',
@@ -83,14 +84,19 @@ class PlatformRealDataSeeder extends Seeder
         ];
 
         foreach ($coreAccounts as $acc) {
+            $preservePassword = $acc['preserve_existing_password'] ?? false;
+            unset($acc['preserve_existing_password']);
             $user = User::where('email', $acc['email'])->first();
             if ($user) {
-                $user->update([
+                $updateData = [
                     'name' => $acc['name'],
                     'role' => $acc['role'],
                     'age_group' => $acc['age_group'],
-                    'password' => $acc['password'],
-                ]);
+                ];
+                if (!$preservePassword) {
+                    $updateData['password'] = $acc['password'];
+                }
+                $user->update($updateData);
             } else {
                 User::create($acc);
             }

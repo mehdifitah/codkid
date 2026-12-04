@@ -87,17 +87,21 @@ class DemoAccountTest extends TestCase
         $this->assertEquals('kid', $user->age_group);
         $this->assertTrue($user->isDemo());
 
-        // Check progress pre-graduation state: 11 levels and 11 lessons completed
+        // Check progress fully completed state: all 12 levels, 12 lessons, 4 projects, 15 game levels completed
         $progress = DB::table('progress')->where('user_id', $user->id)->first();
         $this->assertNotNull($progress);
-        $this->assertEquals(11, $progress->completed_lessons);
-        $this->assertEquals(110, $progress->xp);
-        $this->assertEquals(0, $progress->journey_completed);
+        $this->assertEquals(12, $progress->completed_lessons);
+        $this->assertEquals(240, $progress->xp);
+        $this->assertEquals(1, $progress->journey_completed);
         $this->assertEquals(12, $progress->current_level_id);
 
         $completedLessonIds = json_decode($progress->completed_lesson_ids, true);
-        $this->assertCount(11, $completedLessonIds);
-        $this->assertNotContains(12, $completedLessonIds);
+        $this->assertCount(12, $completedLessonIds);
+        $this->assertContains(12, $completedLessonIds);
+
+        // All 4 showcase projects and all 15 code game levels seeded
+        $this->assertEquals(4, DB::table('projects')->where('user_id', $user->id)->count());
+        $this->assertEquals(15, DB::table('code_game_progress')->where('user_id', $user->id)->where('completed', true)->count());
 
         // Certificate is pre-issued for one-click graduation presentation demo
         $cert = Certificate::where('user_id', $user->id)->first();
@@ -105,7 +109,7 @@ class DemoAccountTest extends TestCase
         $this->assertStringStartsWith('DEMO-CK-KID-', $cert->certificate_id);
     }
 
-    public function test_demo_journey_status_shows_level_12_unlocked_and_incomplete(): void
+    public function test_demo_journey_status_shows_all_12_levels_completed(): void
     {
         $user = app(DemoAccountService::class)->setupDemoUser();
         Sanctum::actingAs($user);
@@ -114,18 +118,16 @@ class DemoAccountTest extends TestCase
         $response->assertStatus(200);
 
         $data = $response->json();
-        $this->assertEquals(11, $data['progress']['completed_levels_count']);
+        $this->assertEquals(12, $data['progress']['completed_levels_count']);
         $this->assertEquals(12, $data['progress']['total_levels_count']);
-        $this->assertEquals(92, $data['progress']['percentage']);
-        $this->assertFalse($data['progress']['is_completed']);
-        $this->assertEquals('/learn/12/lesson/12', $data['resume_target']['url']);
+        $this->assertEquals(100, $data['progress']['percentage']);
+        $this->assertTrue($data['progress']['is_completed']);
 
-        // Final level 12 is unlocked but not completed
+        // Final level 12 is unlocked and completed
         $level12 = collect($data['levels'])->firstWhere('order', 12);
         $this->assertNotNull($level12);
         $this->assertTrue($level12['is_unlocked']);
-        $this->assertFalse($level12['is_completed']);
-        $this->assertTrue($level12['is_current']);
+        $this->assertTrue($level12['is_completed']);
     }
 
     public function test_demo_student_has_one_click_certificate_access_without_completing_final_activity(): void
@@ -183,9 +185,9 @@ class DemoAccountTest extends TestCase
         $this->assertTrue($completeRes->json('journey.is_completed'));
         $this->assertEquals(12, $completeRes->json('journey.completed_levels_count'));
 
-        // Claim Certificate
+        // Claim Certificate (returns 200 if already issued or 201 on new issuance)
         $claimRes = $this->postJson('/api/certificates/claim');
-        $claimRes->assertStatus(201);
+        $this->assertContains($claimRes->status(), [200, 201]);
 
         $cert = $claimRes->json('certificate');
         $this->assertNotNull($cert);
@@ -252,16 +254,16 @@ class DemoAccountTest extends TestCase
         ]);
         $loginRes->assertStatus(200);
 
-        // Assert progress is reset to 11/12 and demo certificate is freshly ready
+        // Assert progress is reset to 12/12 completed state and demo certificate is freshly ready
         $this->assertDatabaseHas('certificates', ['user_id' => $user->id]);
         $cert = Certificate::where('user_id', $user->id)->first();
         $this->assertNotNull($cert);
         $this->assertStringStartsWith('DEMO-CK-KID-', $cert->certificate_id);
 
         $progress = DB::table('progress')->where('user_id', $user->id)->first();
-        $this->assertEquals(11, $progress->completed_lessons);
-        $this->assertEquals(110, $progress->xp);
-        $this->assertEquals(0, $progress->journey_completed);
+        $this->assertEquals(12, $progress->completed_lessons);
+        $this->assertEquals(240, $progress->xp);
+        $this->assertEquals(1, $progress->journey_completed);
     }
 
     public function test_other_student_cannot_download_demo_student_certificate(): void
@@ -291,7 +293,7 @@ class DemoAccountTest extends TestCase
 
         $response = $this->postJson('/api/demo/reset');
         $response->assertStatus(200);
-        $response->assertJsonFragment(['message' => 'Presentation demo account successfully reset to Level 12 Capstone state (11/12 levels completed).']);
+        $response->assertJsonFragment(['message' => 'Presentation demo account successfully reset to 100% completed state (all levels, lessons, challenges, games, and projects completed).']);
     }
 
     public function test_non_demo_students_and_admins_cannot_use_demo_reset(): void

@@ -31,7 +31,7 @@ class DemoController extends Controller
         $this->demoService->resetDemoState($user);
 
         return response()->json([
-            'message' => 'Presentation demo account successfully reset to Level 12 Capstone state (11/12 levels completed).',
+            'message' => 'Presentation demo account successfully reset to 100% completed state (all levels, lessons, challenges, games, and projects completed).',
             'user' => $user->fresh(),
         ]);
     }

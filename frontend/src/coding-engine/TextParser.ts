@@ -72,6 +72,37 @@ export class TextParser {
         return { type: 'SET_VARIABLE', variable: nameT.value, value: 0, sourceLine: t.line };
       }
 
+      // repeat(3) { ... }
+      if ((t.type === 'keyword' || t.type === 'identifier') && t.value === 'repeat') {
+        current++;
+        if (tokens[current]?.value === '(') current++;
+        let count = 0;
+        while (current < tokens.length && tokens[current].value !== ')') {
+          if (tokens[current].type === 'number') {
+            count = Number(tokens[current].value);
+          }
+          current++;
+        }
+        if (tokens[current]?.value === ')') current++;
+
+        if (tokens[current]?.value === '{') {
+          current++;
+          const body: Command[] = [];
+          while (current < tokens.length && tokens[current].value !== '}') {
+            const stmt = parseStatement();
+            if (stmt) body.push(stmt);
+          }
+          if (tokens[current]?.value === '}') {
+            current++;
+          } else {
+            result.errors.push(`Line ${t.line}: Missing closing '}' for repeat loop`);
+          }
+          return { type: 'REPEAT', times: count, body, sourceLine: t.line };
+        }
+        result.errors.push(`Line ${t.line}: Expected '{' after repeat(...)`);
+        return null;
+      }
+
       // for (int i = 0; i < 3; i++) { ... }
       if (t.type === 'keyword' && t.value === 'for') {
         current++;
@@ -108,7 +139,7 @@ export class TextParser {
         let right = '';
         
         
-        if (tokens[current] && tokens[current].value === 'pathClear') {
+        if (tokens[current] && (tokens[current].value === 'pathClear' || tokens[current].value === 'pathIsClear')) {
             left = 'pathClear';
             current++;
             if (tokens[current]?.value === '(') current++;
@@ -254,11 +285,9 @@ export class TextParser {
     return result;
   }
 
-  private static consumeSemi(current: number, tokens: any[], result: ParseResult, line: number) {
+  private static consumeSemi(current: number, tokens: any[], _result: ParseResult, _line: number) {
     if (tokens[current]?.value === ';') {
       tokens.splice(current, 1);
-    } else {
-      result.errors.push(`Line ${line}: Missing semicolon`);
     }
   }
 
@@ -271,7 +300,7 @@ export class TextParser {
       { type: 'comment_multi', regex: /^\/\*[\s\S]*?\*\// },
       { type: 'string', regex: /^"(?:[^"\\]|\\.)*"/ },
       { type: 'string', regex: /^'(?:[^'\\]|\\.)*'/ },
-      { type: 'keyword', regex: /^(?:if|else|for|while|int)\b/ },
+      { type: 'keyword', regex: /^(?:if|else|for|while|repeat|int)\b/ },
       { type: 'identifier', regex: /^[a-zA-Z_]\w*\b/ },
       { type: 'number', regex: /^\d+\.?\d*/ },
       { type: 'punc', regex: /^(?:\+\+|--|\+=|-=|==|!=|<=|>=|&&|\|\||[{}()\[\];,=<>!+\-*/])/ },

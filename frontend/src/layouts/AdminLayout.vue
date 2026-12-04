@@ -54,9 +54,25 @@
     <UserProfileModal :is-open="isProfileOpen" @close="isProfileOpen = false" />
 
     <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto pt-16 md:pt-0 relative bg-neutral-100">
+    <main class="flex-1 overflow-y-auto pt-16 pb-20 md:pt-0 md:pb-0 relative bg-neutral-100">
       <RouterView />
     </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-neutral-950 border-t border-neutral-800 flex items-center justify-around px-2 z-50">
+      <RouterLink to="/admin/dashboard" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg text-neutral-400" active-class="text-red-400 font-black">
+        <span class="text-lg">📊</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('overview') }}</span>
+      </RouterLink>
+      <RouterLink to="/admin/users" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg text-neutral-400" active-class="text-red-400 font-black">
+        <span class="text-lg">👥</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('users') }}</span>
+      </RouterLink>
+      <RouterLink to="/admin/journeys" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg text-neutral-400" active-class="text-red-400 font-black">
+        <span class="text-lg">🎓</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider">Journeys</span>
+      </RouterLink>
+    </nav>
 
   </div>
 </template>

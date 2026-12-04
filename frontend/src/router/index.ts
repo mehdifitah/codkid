@@ -3,8 +3,12 @@ import { useAuthStore } from '../stores/auth'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
+import ForgotPasswordView from '../views/ForgotPasswordView.vue'
+import ResetPasswordView from '../views/ResetPasswordView.vue'
+import CertificateVerifyView from '../views/CertificateVerifyView.vue'
 import StudentLayout from '../layouts/StudentLayout.vue'
 import DashboardView from '../views/DashboardView.vue'
+import JourneyView from '../views/JourneyView.vue'
 import LearnView from '../views/LearnView.vue'
 import LevelDetailsView from '../views/LevelDetailsView.vue'
 import LessonDetailsView from '../views/LessonDetailsView.vue'
@@ -14,9 +18,15 @@ import CodeLabView from '../views/CodeLabView.vue'
 import ProjectsView from '../views/ProjectsView.vue'
 import ProjectEditorView from '../views/ProjectEditorView.vue'
 import CertificateView from '../views/CertificateView.vue'
+import CodeGamesView from '../views/CodeGamesView.vue'
+import CubeCounterView from '../views/CubeCounterView.vue'
+import LoopRunnerView from '../views/LoopRunnerView.vue'
+import IfGateView from '../views/IfGateView.vue'
+import ProfileView from '../views/ProfileView.vue'
 import AdminLayout from '../layouts/AdminLayout.vue'
 import AdminDashboardView from '../views/AdminDashboardView.vue'
 import AdminUsersView from '../views/AdminUsersView.vue'
+import AdminJourneysView from '../views/AdminJourneysView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,16 +34,16 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
-    { path: '/forgot-password', name: 'forgotPassword', component: () => import('../views/ForgotPasswordView.vue'), meta: { guestOnly: true } },
-    { path: '/reset-password/:token?', name: 'resetPassword', component: () => import('../views/ResetPasswordView.vue'), meta: { guestOnly: true } },
-    { path: '/verify/:identifier?', name: 'verifyCertificate', component: () => import('../views/CertificateVerifyView.vue') },
+    { path: '/forgot-password', name: 'forgotPassword', component: ForgotPasswordView, meta: { guestOnly: true } },
+    { path: '/reset-password/:token?', name: 'resetPassword', component: ResetPasswordView, meta: { guestOnly: true } },
+    { path: '/verify/:identifier?', name: 'verifyCertificate', component: CertificateVerifyView },
     {
       path: '/student',
       component: StudentLayout,
       meta: { requiresAuth: true },
       children: [
         { path: '/dashboard', name: 'dashboard', component: DashboardView },
-        { path: '/journey', name: 'journey', component: () => import('../views/JourneyView.vue') },
+        { path: '/journey', name: 'journey', component: JourneyView },
         { path: '/learn', name: 'learn', component: LearnView },
         { path: '/learn/:levelId', name: 'levelDetails', component: LevelDetailsView },
         { path: '/learn/:levelId/lesson/:lessonId', name: 'lessonDetails', component: LessonDetailsView },
@@ -44,11 +54,12 @@ const router = createRouter({
         { path: '/projects', name: 'projects', component: ProjectsView },
         { path: '/projects/:id', name: 'projectEditor', component: ProjectEditorView },
         { path: '/certificate', name: 'certificate', component: CertificateView },
-        { path: '/code-games', name: 'codeGames', component: () => import('../views/CodeGamesView.vue') },
-        { path: '/code-games/cube-counter', name: 'cubeCounter', component: () => import('../views/CubeCounterView.vue') },
-        { path: '/code-games/loop-runner', name: 'loopRunner', component: () => import('../views/LoopRunnerView.vue') },
-        { path: '/code-games/if-gate', name: 'ifGate', component: () => import('../views/IfGateView.vue') },
-        { path: '/profile', name: 'profile', component: () => import('../views/ProfileView.vue') }
+        { path: '/achievements', redirect: '/certificate' },
+        { path: '/code-games', name: 'codeGames', component: CodeGamesView },
+        { path: '/code-games/cube-counter', name: 'cubeCounter', component: CubeCounterView },
+        { path: '/code-games/loop-runner', name: 'loopRunner', component: LoopRunnerView },
+        { path: '/code-games/if-gate', name: 'ifGate', component: IfGateView },
+        { path: '/profile', name: 'profile', component: ProfileView }
       ]
     },
     {
@@ -66,7 +77,7 @@ const router = createRouter({
       children: [
         { path: 'dashboard', name: 'adminDashboard', component: AdminDashboardView },
         { path: 'users', name: 'adminUsers', component: AdminUsersView },
-        { path: 'journeys', name: 'adminJourneys', component: () => import('../views/AdminJourneysView.vue') }
+        { path: 'journeys', name: 'adminJourneys', component: AdminJourneysView }
       ]
     },
     {

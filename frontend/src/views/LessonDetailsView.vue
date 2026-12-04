@@ -245,6 +245,7 @@ const blocklyDiv = ref<HTMLElement | null>(null)
 let workspace: Blockly.WorkspaceSvg | null = null
 const world = ref<World | null>(null)
 let engine: ExecutionEngine | null = null
+let runTimer: ReturnType<typeof setTimeout> | null = null
 const engineState = ref<ExecutionState | null>(null)
 const generatedCode = ref('')
 
@@ -365,6 +366,10 @@ const updateGeneratedCode = () => {
 }
 
 const resetEngine = () => {
+  if (runTimer) {
+    clearTimeout(runTimer)
+    runTimer = null
+  }
   if (engine) {
     engine.reset()
     engineState.value = JSON.parse(JSON.stringify(engine.currentState))
@@ -382,9 +387,10 @@ const runAutoDemo = () => {
     engine!.step()
     engineState.value = JSON.parse(JSON.stringify(engine!.currentState))
     if (engineState.value.status === 'RUNNING') {
-      setTimeout(step, 400)
+      runTimer = setTimeout(step, 400)
     } else {
-      triggerFeedback(true) // Auto correct when demo finishes
+      runTimer = null
+      triggerFeedback(engineState.value.status === 'SUCCESS')
     }
   }
   step()
@@ -402,11 +408,13 @@ const runUserCode = () => {
     engineState.value = JSON.parse(JSON.stringify(engine!.currentState))
     
     if (engineState.value.status === 'RUNNING') {
-      setTimeout(step, 300)
+      runTimer = setTimeout(step, 300)
     } else if (engineState.value.status === 'SUCCESS') {
+      runTimer = null
       userTryCommands.value = commands
       triggerFeedback(true)
     } else {
+      runTimer = null
       triggerFeedback(false)
     }
   }
@@ -415,6 +423,10 @@ const runUserCode = () => {
 
 // Watch step change to setup interactive
 watch(currentStep, () => {
+  if (runTimer) {
+    clearTimeout(runTimer)
+    runTimer = null
+  }
   isCorrect.value = false
   answeredIndex.value = -1
   nextTick(() => {
@@ -475,6 +487,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  if (runTimer) clearTimeout(runTimer)
   if (workspace) workspace.dispose()
 })
 </script>

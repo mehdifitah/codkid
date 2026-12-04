@@ -103,7 +103,7 @@
           </div>
 
                       <!-- Grid -->
-            <div class="flex-1 flex items-center justify-center min-h-0 relative">
+            <div class="flex-1 flex items-center justify-center min-h-0 relative max-w-full overflow-x-auto">
               <div :class="[
                 'shadow-xl relative transition-all block',
                 theme === 'kids' ? 'bg-sky-100/50 p-2 rounded-2xl border-4 border-sky-200 shadow-sky-900/10' : 'bg-slate-800 p-1 rounded-xl border border-slate-700 shadow-black/50 overflow-hidden'
@@ -336,8 +336,71 @@ const defaultWorld: World = {
   collectibles: []
 }
 
-const world = ref<World>(defaultWorld)
+const MISSION_OBSTACLES: Record<number, { x: number; y: number }[]> = {
+  1: [{ x: 0, y: 1 }, { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+  2: [{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 3, y: 0 }, { x: 3, y: 1 }],
+  3: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 2, y: 2 }],
+  4: [{ x: 1, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 2 }, { x: 3, y: 2 }],
+  5: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }],
+  6: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 3 }],
+  7: [{ x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 3 }],
+  8: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 2 }, { x: 1, y: 3 }],
+  9: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 2 }],
+  10: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }, { x: 6, y: 1 }],
+  11: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 1, y: 4 }],
+  12: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 5, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }, { x: 1, y: 4 }]
+}
+
+const buildWorldFromChallenge = (data: any): World => {
+  let initJson: any = { x: 0, y: 0, dir: 'EAST' }
+  if (data.initial_world) {
+    try {
+      initJson = typeof data.initial_world === 'string' ? JSON.parse(data.initial_world) : data.initial_world
+    } catch {}
+  }
+  let goalJson: any = { x: 3, y: 0 }
+  if (data.goal) {
+    try {
+      goalJson = typeof data.goal === 'string' ? JSON.parse(data.goal) : data.goal
+    } catch {}
+  }
+
+  const startX = Number(initJson?.x ?? 0)
+  const startY = Number(initJson?.y ?? 0)
+  const startDir = (initJson?.dir || initJson?.playerStartDirection || 'EAST') as World['playerStartDirection']
+  const targetX = Number(goalJson?.x ?? 3)
+  const targetY = Number(goalJson?.y ?? 0)
+
+  const width = Math.max(Number(initJson?.width ?? 6), startX + 2, targetX + 1)
+  const height = Math.max(Number(initJson?.height ?? 5), startY + 2, targetY + 1)
+
+  const rawObstacles: { x: number; y: number }[] = Array.isArray(initJson?.obstacles)
+    ? initJson.obstacles
+    : (MISSION_OBSTACLES[Number(data.id)] || [])
+
+  // Never place an obstacle on start, target, or outside grid bounds
+  const safeObstacles = rawObstacles.filter(o =>
+    o.x >= 0 && o.x < width &&
+    o.y >= 0 && o.y < height &&
+    !(o.x === startX && o.y === startY) &&
+    !(o.x === targetX && o.y === targetY)
+  )
+
+  return {
+    width,
+    height,
+    playerStart: { x: startX, y: startY },
+    playerStartDirection: startDir,
+    target: { x: targetX, y: targetY },
+    obstacles: safeObstacles,
+    collectibles: Array.isArray(initJson?.collectibles) ? initJson.collectibles : []
+  }
+}
+
+const world = ref<World>(JSON.parse(JSON.stringify(defaultWorld)))
 let engine = new ExecutionEngine(world.value)
+let runTimer: ReturnType<typeof setTimeout> | null = null
+const lastCommandsCount = ref(0)
 
 const engineState = ref<ExecutionState>(JSON.parse(JSON.stringify(engine.currentState)))
 const bumpState = ref<{x: number, y: number} | null>(null)
@@ -374,9 +437,8 @@ onMounted(async () => {
       const { data } = await api.get(`/challenges/${route.query.challenge}`)
       challenge.value = data
       maxBlocks.value = data.max_blocks
-      if (data.goal) {
-        let goalJson = typeof data.goal === 'string' ? JSON.parse(data.goal) : data.goal
-        world.value.target = { x: goalJson.x, y: goalJson.y }
+      if (data.goal || data.initial_world) {
+        world.value = buildWorldFromChallenge(data)
         engine = new ExecutionEngine(world.value)
         engineState.value = JSON.parse(JSON.stringify(engine.currentState))
       }
@@ -410,18 +472,41 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  if (runTimer) clearTimeout(runTimer)
   if (workspace) workspace.dispose()
 })
 
 const getCommands = (): Command[] => {
   if (editorMode.value === 'blocks') {
-    return BlockParser.parseWorkspace(workspace!)
+    const cmds = BlockParser.parseWorkspace(workspace!)
+    lastCommandsCount.value = cmds.length
+    return cmds
   } else {
-    const parser = new TextParser()
     try {
-      return parser.parse(codeText.value)
-    } catch(e: any) {
-      terminalEvents.value.push({ id: Math.random().toString(), type: 'ERROR', message: `Parse Error (Line ${e.line}): ${e.message}`, line: e.line, timestamp: Date.now() })
+      const parsed = TextParser.parse(codeText.value)
+      if (parsed.errors && parsed.errors.length > 0) {
+        parsed.errors.forEach((errMsg) => {
+          terminalEvents.value.push({
+            id: Math.random().toString(),
+            type: 'ERROR',
+            message: `Parse Error: ${errMsg}`,
+            timestamp: Date.now()
+          })
+        })
+        engineState.value.status = 'ERROR'
+        return []
+      }
+      lastCommandsCount.value = parsed.commands.length
+      return parsed.commands
+    } catch (e: any) {
+      const linePrefix = e?.line ? ` (Line ${e.line})` : ''
+      terminalEvents.value.push({
+        id: Math.random().toString(),
+        type: 'ERROR',
+        message: `Parse Error${linePrefix}: ${e?.message || 'Invalid code syntax'}`,
+        line: e?.line,
+        timestamp: Date.now()
+      })
       engineState.value.status = 'ERROR'
       return []
     }
@@ -440,8 +525,9 @@ const updateEvents = () => {
       
       // Check for errors to show bump and hint
       const errEvent = newEvents.find(e => e.type === 'ERROR')
-      if (errEvent && errEvent.data && typeof errEvent.data.targetX === 'number') {
-        const { targetX, targetY } = errEvent.data
+      const errDetails = errEvent?.details || (errEvent as any)?.data
+      if (errEvent && errDetails && typeof errDetails.targetX === 'number') {
+        const { targetX, targetY } = errDetails
         lastError.value = { msg: errEvent.message, x: targetX, y: targetY }
         
         // Calculate halfway bump position for animation
@@ -475,8 +561,9 @@ const handleRun = async () => {
     updateEvents()
     
     if (engineState.value.status === 'RUNNING') {
-      setTimeout(executeNext, executionSpeed.value) // Slower for visual tracing
+      runTimer = setTimeout(executeNext, executionSpeed.value) // Slower for visual tracing
     } else {
+      runTimer = null
       checkCompletion()
     }
   }
@@ -498,19 +585,26 @@ const handleStep = () => {
 }
 
 const handleReset = () => {
+  if (runTimer) {
+    clearTimeout(runTimer)
+    runTimer = null
+  }
   engine = new ExecutionEngine(world.value)
   engineState.value = JSON.parse(JSON.stringify(engine.currentState))
   terminalEvents.value = []
-    lastError.value = null
+  lastError.value = null
 }
 
 const checkCompletion = async () => {
   if (engineState.value.status === 'SUCCESS' && challenge.value) {
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
     try {
+      const usedUnits = editorMode.value === 'blocks'
+        ? Math.max(1, blockCount.value)
+        : Math.max(1, lastCommandsCount.value)
       const res = await api.post(`/challenges/${challenge.value.id}/attempts`, {
-        blocks_used: blockCount.value,
-        execution_steps: engineState.value.step,
+        blocks_used: usedUnits,
+        execution_steps: Math.max(1, engineState.value.step),
         success: true,
         score: 100,
         submitted_solution: editorMode.value === 'code' ? codeText.value : JSON.stringify(getCommands())

@@ -699,7 +699,7 @@ JSON
     "duration": 5,
     "age_group": "kid",
     "title": "Remember Things",
-    "description": "Meet variables \u2014 memory boxes for your program.",
+    "description": "Meet variables — memory boxes for your program.",
     "content": [
       {
         "type": "text",
@@ -1057,7 +1057,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Kids Graduation Challenge!",
-        "body": "You have learned all the core foundations of computer science:<br><br>\u2714\ufe0f Commands & Sequence<br>\u2714\ufe0f Moving & Turning<br>\u2714\ufe0f Repeat Loops<br>\u2714\ufe0f IF Conditions<br>\u2714\ufe0f Variables<br>\u2714\ufe0f Debugging<br><br>Now put it all together for the final mission!"
+        "body": "You have learned all the core foundations of computer science:<br><br>✔️ Commands & Sequence<br>✔️ Moving & Turning<br>✔️ Repeat Loops<br>✔️ IF Conditions<br>✔️ Variables<br>✔️ Debugging<br><br>Now put it all together for the final mission!"
       },
       {
         "type": "interactive",
@@ -1066,6 +1066,9 @@ JSON
         "title": "The Grand Solution",
         "body": "Watch Robo navigate the graduation maze!",
         "commands": [
+          {
+            "type": "TURN_RIGHT"
+          },
           {
             "type": "REPEAT",
             "times": 3,
@@ -1076,7 +1079,7 @@ JSON
             ]
           },
           {
-            "type": "TURN_RIGHT"
+            "type": "TURN_LEFT"
           },
           {
             "type": "REPEAT",
@@ -1386,7 +1389,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "What Defines an Algorithm?",
-        "body": "An <strong>algorithm</strong> is an unambiguous, step-by-step procedure designed to solve a computational problem.<br><br>Key properties of algorithms:<br>\u2022 <strong>Determinism:</strong> Given the same input, it always produces the same output.<br>\u2022 <strong>Finiteness:</strong> It must terminate after a finite number of steps.<br>\u2022 <strong>Correctness:</strong> It guarantees meeting the goal specification."
+        "body": "An <strong>algorithm</strong> is an unambiguous, step-by-step procedure designed to solve a computational problem.<br><br>Key properties of algorithms:<br>• <strong>Determinism:</strong> Given the same input, it always produces the same output.<br>• <strong>Finiteness:</strong> It must terminate after a finite number of steps.<br>• <strong>Correctness:</strong> It guarantees meeting the goal specification."
       },
       {
         "type": "interactive",
@@ -1396,9 +1399,6 @@ JSON
         "body": "Observe an algorithm circumventing barrier blocks efficiently.",
         "commands": [
           {
-            "type": "MOVE"
-          },
-          {
             "type": "TURN_RIGHT"
           },
           {
@@ -1406,6 +1406,9 @@ JSON
           },
           {
             "type": "TURN_LEFT"
+          },
+          {
+            "type": "MOVE"
           },
           {
             "type": "MOVE"
@@ -1572,7 +1575,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "State Mutation & Assignment Operators",
-        "body": "In programming, <code>=</code> is the <strong>assignment operator</strong>, not mathematical equality.<br><br><code>score = score + 10;</code><br>Evaluates the right-hand side first, then writes the result back into memory.<br><br>In C++ and JavaScript, we use shorthand operators:<br>\u2022 <code>score += 10;</code> (Add and assign)<br>\u2022 <code>score++;</code> (Increment by 1)<br>\u2022 <code>lives--;</code> (Decrement by 1)"
+        "body": "In programming, <code>=</code> is the <strong>assignment operator</strong>, not mathematical equality.<br><br><code>score = score + 10;</code><br>Evaluates the right-hand side first, then writes the result back into memory.<br><br>In C++ and JavaScript, we use shorthand operators:<br>• <code>score += 10;</code> (Add and assign)<br>• <code>score++;</code> (Increment by 1)<br>• <code>lives--;</code> (Decrement by 1)"
       },
       {
         "type": "interactive",
@@ -1663,7 +1666,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Relational Operators",
-        "body": "Computers make decisions by evaluating <strong>expressions</strong> using relational operators:<br><br>\u2022 <code>==</code> Equal to (note: two equals signs!)<br>\u2022 <code>!=</code> Not equal to<br>\u2022 <code>&gt;</code> Greater than<br>\u2022 <code>&lt;</code> Less than<br>\u2022 <code>&gt;=</code> Greater than or equal to<br><br>Every comparison strictly evaluates to either <code>true</code> or <code>false</code>."
+        "body": "Computers make decisions by evaluating <strong>expressions</strong> using relational operators:<br><br>• <code>==</code> Equal to (note: two equals signs!)<br>• <code>!=</code> Not equal to<br>• <code>&gt;</code> Greater than<br>• <code>&lt;</code> Less than<br>• <code>&gt;=</code> Greater than or equal to<br><br>Every comparison strictly evaluates to either <code>true</code> or <code>false</code>."
       },
       {
         "type": "interactive",
@@ -2224,9 +2227,6 @@ JSON
         "body": "Watch a repeated modular sequence navigate a stepped path.",
         "commands": [
           {
-            "type": "MOVE"
-          },
-          {
             "type": "TURN_RIGHT"
           },
           {
@@ -2234,6 +2234,9 @@ JSON
           },
           {
             "type": "TURN_LEFT"
+          },
+          {
+            "type": "MOVE"
           },
           {
             "type": "MOVE"
@@ -2399,7 +2402,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Algorithmic Complexity & Optimization",
-        "body": "Two different algorithms can solve the same problem, but one can be far more efficient than the other.<br><br>We evaluate algorithms based on:<br>\u2022 <strong>Time Complexity:</strong> How execution time scales with input size.<br>\u2022 <strong>Space Complexity:</strong> How memory consumption scales.<br><br>Writing 10 separate blocks vs 1 loop block produces vastly superior code maintainability and efficiency."
+        "body": "Two different algorithms can solve the same problem, but one can be far more efficient than the other.<br><br>We evaluate algorithms based on:<br>• <strong>Time Complexity:</strong> How execution time scales with input size.<br>• <strong>Space Complexity:</strong> How memory consumption scales.<br><br>Writing 10 separate blocks vs 1 loop block produces vastly superior code maintainability and efficiency."
       },
       {
         "type": "interactive",
@@ -2483,7 +2486,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Abstract Syntax Trees (AST)",
-        "body": "Visual programming blocks aren't a toy \u2014 they are a visual representation of an <strong>Abstract Syntax Tree (AST)</strong>!<br><br>A REPEAT block directly compiles to:<br><code>for (int i = 0; i &lt; times; i++) { ... }</code><br><br>An IF block directly compiles to:<br><code>if (condition) { ... }</code><br><br>In this lesson, inspect the generated textual code as you arrange your blocks."
+        "body": "Visual programming blocks aren't a toy — they are a visual representation of an <strong>Abstract Syntax Tree (AST)</strong>!<br><br>A REPEAT block directly compiles to:<br><code>for (int i = 0; i &lt; times; i++) { ... }</code><br><br>An IF block directly compiles to:<br><code>if (condition) { ... }</code><br><br>In this lesson, inspect the generated textual code as you arrange your blocks."
       },
       {
         "type": "interactive",
@@ -2562,7 +2565,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Software Architecture in Code Lab",
-        "body": "When solving complex software challenges, developers synthesize multiple concepts simultaneously:<br><br>\u2022 Sequential coordinate pathing<br>\u2022 Conditional obstacle avoidance<br>\u2022 Iterative loops for distance traversal<br><br>Plan your architecture before writing execution steps."
+        "body": "When solving complex software challenges, developers synthesize multiple concepts simultaneously:<br><br>• Sequential coordinate pathing<br>• Conditional obstacle avoidance<br>• Iterative loops for distance traversal<br><br>Plan your architecture before writing execution steps."
       },
       {
         "type": "interactive",
@@ -2571,6 +2574,9 @@ JSON
         "title": "Complex Arena Simulation",
         "body": "Observe an algorithm coordinating loops and turns through obstacles.",
         "commands": [
+          {
+            "type": "TURN_RIGHT"
+          },
           {
             "type": "REPEAT",
             "times": 3,
@@ -2581,7 +2587,7 @@ JSON
             ]
           },
           {
-            "type": "TURN_RIGHT"
+            "type": "TURN_LEFT"
           },
           {
             "type": "REPEAT",
@@ -2678,7 +2684,7 @@ JSON
         "type": "text",
         "badge": "LEARN",
         "title": "Teen Capstone: The Master Labyrinth",
-        "body": "You have mastered the foundations of computational engineering:<br><br>\u2714\ufe0f Computer architecture & the IPO model<br>\u2714\ufe0f Formal algorithms & deterministic sequences<br>\u2714\ufe0f Variables, data types, and state mutation<br>\u2714\ufe0f Relational comparisons & boolean logic<br>\u2714\ufe0f Control flow branching (if / else)<br>\u2714\ufe0f Bounded loops & the accumulator pattern<br>\u2714\ufe0f Nested logic & procedural abstraction<br>\u2714\ufe0f Debugging methodologies<br>\u2714\ufe0f Abstract Syntax Trees & code generation<br><br>Now solve the ultimate labyrinth challenge!"
+        "body": "You have mastered the foundations of computational engineering:<br><br>✔️ Computer architecture & the IPO model<br>✔️ Formal algorithms & deterministic sequences<br>✔️ Variables, data types, and state mutation<br>✔️ Relational comparisons & boolean logic<br>✔️ Control flow branching (if / else)<br>✔️ Bounded loops & the accumulator pattern<br>✔️ Nested logic & procedural abstraction<br>✔️ Debugging methodologies<br>✔️ Abstract Syntax Trees & code generation<br><br>Now solve the ultimate labyrinth challenge!"
       },
       {
         "type": "interactive",
@@ -2687,6 +2693,9 @@ JSON
         "title": "Master Solution Preview",
         "body": "Preview the labyrinth navigation solution.",
         "commands": [
+          {
+            "type": "TURN_RIGHT"
+          },
           {
             "type": "REPEAT",
             "times": 4,
@@ -2697,7 +2706,7 @@ JSON
             ]
           },
           {
-            "type": "TURN_RIGHT"
+            "type": "TURN_LEFT"
           },
           {
             "type": "REPEAT",

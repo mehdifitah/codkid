@@ -14,7 +14,7 @@
       <div v-if="auth.user?.is_demo" class="shrink-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-slate-950 font-black text-xs px-4 py-2 flex items-center justify-between shadow-lg z-50 border-b border-amber-400">
         <div class="flex items-center gap-2">
           <span class="text-base">🎓</span>
-          <span class="tracking-wide">Graduation Presentation Demo Mode <span class="hidden sm:inline opacity-80">(11/12 Levels Completed — Stage 12 Capstone Ready)</span></span>
+          <span class="tracking-wide">Graduation Presentation Demo Mode <span class="hidden sm:inline opacity-80">(All 12/12 Levels, Challenges, Games &amp; Projects Completed)</span></span>
         </div>
         <button 
           id="header-restart-demo-btn"
@@ -61,11 +61,7 @@
       <UserProfileModal :is-open="isProfileOpen" @close="isProfileOpen = false" />
 
       <main :class="['relative z-10 transition-all duration-300', isFullScreenApp ? 'flex-1 overflow-hidden' : 'flex-1 overflow-y-auto pb-64 pt-4 px-6 hide-scrollbar']">
-        <RouterView v-slot="{ Component }">
-          <Transition name="fade" mode="out-in">
-            <component :is="Component" />
-          </Transition>
-        </RouterView>
+        <RouterView />
       </main>
 
       <!-- Bottom Floating Nav -->

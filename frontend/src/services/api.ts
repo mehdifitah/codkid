@@ -49,15 +49,24 @@ export const getBaseURL = () => {
     return parseServerInput(saved)
   }
 
+  // Inside native Android APK container: never use localhost/127.0.0.1 dev env URLs
+  if (Capacitor.isNativePlatform()) {
+    const envApiUrl = (import.meta as any).env?.VITE_API_URL
+    if (
+      envApiUrl &&
+      typeof envApiUrl === 'string' &&
+      envApiUrl.trim() &&
+      !/(127\.0\.0\.1|localhost)/i.test(envApiUrl)
+    ) {
+      return parseServerInput(envApiUrl)
+    }
+    return `${DEFAULT_CLOUD_URL}/api`
+  }
+
   // Environment variable support for configurable deployments (Docker, Staging, LAN)
   const envApiUrl = (import.meta as any).env?.VITE_API_URL
   if (envApiUrl && typeof envApiUrl === 'string' && envApiUrl.trim()) {
     return parseServerInput(envApiUrl)
-  }
-
-  // Inside native Android APK container: default to live Cloudflare tunnel if remote requested
-  if (Capacitor.isNativePlatform()) {
-    return `${DEFAULT_CLOUD_URL}/api`
   }
 
   // Inside browser: dynamically adapt to host
@@ -90,7 +99,7 @@ export const testConnection = async (target?: string): Promise<{ success: boolea
   const testUrl = url.replace(/\/api\/?$/, '') + '/up'
   const start = Date.now()
   try {
-    const res = await fetch(testUrl, { method: 'GET', mode: 'cors', signal: AbortSignal.timeout(8000) })
+    const res = await fetch(testUrl, { method: 'GET', mode: 'cors', signal: AbortSignal.timeout(15000) })
     const ms = Date.now() - start
     if (res.ok || res.status < 400) {
       return { success: true, message: `Connected! (${ms}ms)`, ms }
@@ -170,7 +179,7 @@ const hybridAdapter: AxiosAdapter = async (config) => {
 
 const api = axios.create({
   baseURL: getBaseURL(),
-  timeout: 10000,
+  timeout: 30000,
   adapter: hybridAdapter,
   headers: {
     'Content-Type': 'application/json',

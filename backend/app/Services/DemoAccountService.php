@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\Level;
 use App\Models\Certificate;
 use App\Models\Achievement;
+use App\Models\Challenge;
+use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -52,14 +54,16 @@ class DemoAccountService
             ]
         );
 
-        // Put account in pre-graduation capstone state (11/12 levels completed)
+        // Put account in 100% completed graduation state (all levels, lessons, challenges, games, projects & certificate)
         $this->resetDemoState($user);
 
         return $user;
     }
 
     /**
-     * Atomically reset the demo student account back to the 11-level completed state.
+     * Atomically reset the demo student account to the 100% completed state:
+     * all Kid levels/lessons, all challenges, all code games, all 4 project types,
+     * all achievements, and the official graduation certificate.
      * Only works on verified demo users.
      */
     public function resetDemoState(User $user): bool
@@ -68,7 +72,7 @@ class DemoAccountService
             return false;
         }
 
-        // Fetch Kid track levels ordered by curriculum sequence
+        // 1. Complete ALL Kid track levels and lessons (12/12)
         $levels = Level::whereIn('age_group', ['kid', 'kids'])
             ->orderBy('order')
             ->with(['lessons' => function ($q) {
@@ -78,59 +82,143 @@ class DemoAccountService
 
         $completedLevelIds = [];
         $completedLessonIds = [];
-        $capstoneLevelId = null;
+        $lastLevelId = null;
 
-        // If 12 levels exist, levels 1..11 are marked completed; level 12 is current/unlocked
-        $totalLevels = $levels->count();
-        foreach ($levels as $index => $level) {
-            $isFinalLevel = ($level->order >= $totalLevels || $index === ($totalLevels - 1));
-
-            if (!$isFinalLevel) {
-                $completedLevelIds[] = $level->id;
-                foreach ($level->lessons as $lesson) {
-                    $completedLessonIds[] = $lesson->id;
-                }
-            } else {
-                $capstoneLevelId = $level->id;
+        foreach ($levels as $level) {
+            $completedLevelIds[] = $level->id;
+            $lastLevelId = $level->id;
+            foreach ($level->lessons as $lesson) {
+                $completedLessonIds[] = $lesson->id;
             }
         }
 
-        if (!$capstoneLevelId && $levels->isNotEmpty()) {
-            $capstoneLevelId = $levels->last()->id;
+        // 2. Complete ALL Coding Challenges
+        DB::table('challenge_attempts')->where('user_id', $user->id)->delete();
+        $challenges = Challenge::all();
+        $now = now();
+        foreach ($challenges as $challenge) {
+            DB::table('challenge_attempts')->insert([
+                'user_id' => $user->id,
+                'challenge_id' => $challenge->id,
+                'submitted_solution' => json_encode(['code' => 'repeat(3) { move(); }', 'completed_by' => 'demo']),
+                'blocks_used' => max(1, min(3, (int) ($challenge->max_blocks ?? 3))),
+                'execution_steps' => 5,
+                'success' => true,
+                'score' => 100,
+                'execution_result' => json_encode(['status' => 'SUCCESS']),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
 
         $completedLessonsCount = count($completedLessonIds);
-        $calculatedXp = $completedLessonsCount * 10; // 110 XP for 11 completed lessons
+        $completedChallengesCount = $challenges->count();
+        $calculatedXp = ($completedLessonsCount * 20) + ($completedChallengesCount * 50);
 
-        // Atomically update progress record
+        // 3. Atomically update progress record to 100% complete
         DB::table('progress')->updateOrInsert(
             ['user_id' => $user->id],
             [
-                'current_level_id' => $capstoneLevelId ?? 12,
+                'current_level_id' => $lastLevelId ?? 12,
                 'xp' => $calculatedXp,
                 'completed_lessons' => $completedLessonsCount,
-                'completed_challenges' => 0,
+                'completed_challenges' => $completedChallengesCount,
                 'completed_lesson_ids' => json_encode(array_values($completedLessonIds)),
                 'completed_level_ids' => json_encode(array_values($completedLevelIds)),
-                'journey_completed' => 0,
-                'journey_completed_at' => null,
-                'updated_at' => now(),
+                'journey_completed' => 1,
+                'journey_completed_at' => $now,
+                'updated_at' => $now,
             ]
         );
 
-        // Pre-issue the official demonstration certificate so it is immediately available for the graduation presentation
+        // 4. Complete ALL 3 Code Games (all 5 levels each = 15/15)
+        DB::table('code_game_progress')->where('user_id', $user->id)->delete();
+        foreach (['cube-counter', 'loop-runner', 'if-gate'] as $gameKey) {
+            for ($lvl = 1; $lvl <= 5; $lvl++) {
+                DB::table('code_game_progress')->insert([
+                    'user_id' => $user->id,
+                    'game_key' => $gameKey,
+                    'level_id' => $lvl,
+                    'completed' => true,
+                    'best_command_count' => max(1, $lvl),
+                    'completed_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        }
+
+        // 5. Create ALL 4 completed showcase projects (Maze, Story, Drawing, Blank Canvas)
+        Project::where('user_id', $user->id)->delete();
+        $demoProjects = [
+            [
+                'title' => 'Graduation Maze Adventure',
+                'description' => 'Completed maze navigation game using loops and turns',
+                'project_type' => 'maze',
+                'blocks_data' => json_encode([
+                    'text_code' => "repeat(3) {\n  move();\n}\n",
+                    'codingMode' => 'text',
+                ]),
+            ],
+            [
+                'title' => 'Robo Space Odyssey Story',
+                'description' => 'Completed interactive story with scenes and dialogue',
+                'project_type' => 'story',
+                'blocks_data' => json_encode([
+                    'text_code' => "changeScene(\"space\");\nshow(\"robot\");\nsay(\"robot\", \"Mission accomplished!\");\n",
+                    'codingMode' => 'text',
+                ]),
+            ],
+            [
+                'title' => 'Geometric Star Drawing',
+                'description' => 'Completed turtle drawing studio project',
+                'project_type' => 'drawing',
+                'blocks_data' => json_encode([
+                    'text_code' => "penDown();\nrepeat(4) {\n  move(80);\n  turnRight(90);\n}\npenUp();\n",
+                    'codingMode' => 'text',
+                ]),
+            ],
+            [
+                'title' => 'CodeKid Arcade Sandbox',
+                'description' => 'Completed blank canvas world with hero movement and score',
+                'project_type' => 'free',
+                'blocks_data' => json_encode([
+                    'text_code' => "int score = 100;\nshowScore(score);\nprint(\"All CodeKid projects completed!\");\n",
+                    'codingMode' => 'text',
+                ]),
+            ],
+        ];
+
+        foreach ($demoProjects as $projData) {
+            $project = Project::create([
+                'user_id' => $user->id,
+                'title' => $projData['title'],
+                'description' => $projData['description'],
+                'project_type' => $projData['project_type'],
+                'is_public' => false,
+            ]);
+
+            DB::table('project_blocks')->insert([
+                'project_id' => $project->id,
+                'blocks_data' => $projData['blocks_data'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+
+        // 6. Pre-issue the official demonstration certificate
         Certificate::where('user_id', $user->id)->delete();
         app(CertificateService::class)->issueCertificate($user);
 
-        // Reset achievements: grant 'First Step' (since lessons 1-11 are completed), clear others
+        // 7. Unlock ALL platform achievements
         DB::table('user_achievements')->where('user_id', $user->id)->delete();
-        $firstStep = Achievement::where('name', 'First Step')->first();
-        if ($firstStep) {
+        $achievements = Achievement::all();
+        foreach ($achievements as $ach) {
             DB::table('user_achievements')->insert([
                 'user_id' => $user->id,
-                'achievement_id' => $firstStep->id,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'achievement_id' => $ach->id,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
         }
 

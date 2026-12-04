@@ -62,7 +62,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // CRITICAL: NEVER cache API responses (keeps Sanctum sessions, student data, and admin panels live)
-            urlPattern: ({ url }) => url.pathname.startsWith('/api') || url.port === '8000',
+            urlPattern: ({ url }) => url.pathname.startsWith('/api') || ['8000', '8001', '8080'].includes(url.port),
             handler: 'NetworkOnly'
           },
           {
@@ -92,7 +92,7 @@ export default defineConfig({
         ]
       },
       devOptions: {
-        enabled: true
+        enabled: false
       }
     })
   ],

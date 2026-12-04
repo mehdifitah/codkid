@@ -60,7 +60,11 @@ export const useAuthStore = defineStore('auth', {
       } catch (err: any) {
         if (!err.response) {
           const currentUrl = api.defaults.baseURL || 'backend server'
-          this.error = `Cannot connect to server (${currentUrl}). Make sure your laptop backend is running on port 8000 on the same Wi-Fi.`
+          if (err.code === 'ECONNABORTED') {
+            this.error = `Server request timed out (${currentUrl}). Please try again.`
+          } else {
+            this.error = `Cannot connect to server (${currentUrl}). Make sure the CodeKid backend server is running.`
+          }
         } else {
           this.error = err.response?.data?.message || 'Login failed. Please check your credentials.'
         }

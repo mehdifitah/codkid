@@ -39,7 +39,16 @@
       <p class="text-sm font-bold opacity-75">Loading your journey...</p>
     </div>
 
-    <div v-else-if="journey" class="space-y-6">
+    <!-- Error / Empty Fallback -->
+    <div v-else-if="!journey" class="py-16 text-center space-y-4">
+      <div class="text-5xl">🗺️</div>
+      <p class="text-base font-bold text-white">Could not load your learning journey.</p>
+      <button @click="loadJourney" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-sm shadow-lg">
+        Try Again
+      </button>
+    </div>
+
+    <div v-else class="space-y-6">
 
       <!-- Overall Journey Progress Card -->
       <div :class="[
@@ -60,16 +69,16 @@
               {{ isTeen ? '🧑‍💻' : '🧒' }}
             </div>
             <div>
-              <h2 class="text-xl sm:text-2xl font-black">{{ journey.student.name }}</h2>
+              <h2 class="text-xl sm:text-2xl font-black">{{ journey.student?.name || auth.user?.name || 'Student' }}</h2>
               <p class="text-xs sm:text-sm font-medium opacity-80 mt-0.5">
-                {{ journey.path_info.expected_duration }}
+                {{ journey.path_info?.expected_duration || (isTeen ? '16 Levels · 16 Modules' : '12 Levels · 12 Modules') }}
               </p>
               <div class="flex items-center gap-3 mt-2 flex-wrap justify-center sm:justify-start text-xs font-bold">
                 <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-300/30">
-                  ⚡ {{ journey.student.xp }} XP
+                  ⚡ {{ journey.student?.xp ?? journey.progress?.xp ?? 0 }} XP
                 </span>
                 <span class="px-2.5 py-1 rounded-lg bg-cyan-400/20 text-cyan-300 border border-cyan-300/30">
-                  🎯 {{ journey.progress.completed_levels_count }} / {{ journey.progress.total_levels_count }} Levels
+                  🎯 {{ journey.progress?.completed_levels_count ?? 0 }} / {{ journey.progress?.total_levels_count ?? 0 }} Levels
                 </span>
               </div>
             </div>
@@ -228,7 +237,7 @@
             <!-- Action Button -->
             <div class="pt-3 border-t border-white/10 flex items-center justify-between">
               <span class="text-[11px] font-bold opacity-70">
-                {{ level.completed_lessons_count }} / {{ level.lessons_count }} Lessons
+                {{ level.completed_lessons_count ?? 0 }} / {{ level.lessons_count ?? level.total_lessons_count ?? 0 }} Lessons
               </span>
 
               <RouterLink v-if="level.is_unlocked" :to="`/learn/${level.id}`"

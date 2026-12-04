@@ -18,10 +18,11 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         // Create Roles / Users
+        $adminPass = env('ADMIN_INITIAL_PASSWORD') ?: \Illuminate\Support\Str::password(20);
         $admin = \App\Models\User::factory()->create([
             'name' => 'Admin User',
             'email' => 'admin@codekid.com',
-            'password' => bcrypt('password'),
+            'password' => bcrypt($adminPass),
             'role' => 'admin',
         ]);
 

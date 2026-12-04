@@ -122,27 +122,43 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Capacitor } from '@capacitor/core'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 
 const { t } = useI18n()
+const isNativeApp = Capacitor.isNativePlatform()
 
-// Service Worker update registration
-const { needRefresh, updateServiceWorker } = useRegisterSW({
-  immediate: true,
-  onRegistered(r) {
-    if (r) {
-      // Check for updates periodically (every 1 hour)
-      setInterval(() => {
-        r.update()
-      }, 60 * 60 * 1000)
+// Service Worker update registration (web browser only — skip inside Capacitor native APK)
+let needRefresh = ref(false)
+let updateServiceWorker: (reloadPage?: boolean) => Promise<void> = async () => {}
+
+if (!isNativeApp) {
+  const sw = useRegisterSW({
+    immediate: true,
+    onRegistered(r) {
+      if (r) {
+        // Check for updates periodically (every 1 hour)
+        setInterval(() => {
+          r.update().catch(() => {})
+        }, 60 * 60 * 1000)
+      }
+    },
+    onRegisterError() {
+      // Ignore offline/webview SW registration errors gracefully
     }
-  }
-})
+  })
+  needRefresh = sw.needRefresh
+  updateServiceWorker = sw.updateServiceWorker
+}
 
 const updateApp = async () => {
-  await updateServiceWorker(true)
+  try {
+    await updateServiceWorker(true)
+  } catch {
+    // Ignore SW update errors
+  }
 }
 
 // Installation prompt state
@@ -163,6 +179,10 @@ const checkStandalone = () => {
 }
 
 onMounted(() => {
+  if (isNativeApp) {
+    isStandalone.value = true
+    return
+  }
   isStandalone.value = checkStandalone()
 
   // Check if dismissed within the last 3 days
