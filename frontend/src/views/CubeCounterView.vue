@@ -373,6 +373,7 @@ const saveProgress = async () => {
   if (!currentLevel.value) return
   try {
     await api.post(`/code-games/cube-counter/levels/${currentLevel.value.id}/complete`, {
+      commands: commands.value,
       final_x: state.x,
       target_x: currentLevel.value.targetX,
       command_count: commands.value.length

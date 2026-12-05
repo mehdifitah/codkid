@@ -418,6 +418,7 @@ const checkWin = async () => {
     triggerWinEffect()
     try {
       await api.post(`/code-games/if-gate/levels/${currentLevel.value.id}/complete`, {
+        commands: commands.value,
         command_count: getCommandCount(),
         reached_target: true,
         hit_trap: false

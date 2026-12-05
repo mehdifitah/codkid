@@ -1056,4 +1056,159 @@ class SecurityRegressionTest extends TestCase
         $validRes->assertStatus(200);
         $this->assertNotEmpty($validRes->json('token'));
     }
+
+    /**
+     * SEC-28 — Challenge attempts are simulated server-side and XP cannot be duplicated
+     */
+    public function test_sec_28_challenge_server_verification_and_no_duplicate_xp(): void
+    {
+        $lvl = Level::create([
+            'name' => 'Kid Level 1',
+            'description' => 'First level',
+            'order' => 1,
+            'age_group' => 'kid',
+            'difficulty' => 'easy',
+        ]);
+        $challenge = \App\Models\Challenge::create([
+            'level_id' => $lvl->id,
+            'title' => 'Mission 1: First Commands',
+            'description' => 'Move 3 tiles east.',
+            'difficulty' => 'easy',
+            'initial_world' => json_encode(['x' => 0, 'y' => 0, 'dir' => 'EAST']),
+            'goal' => json_encode(['x' => 3, 'y' => 0]),
+            'max_blocks' => 5,
+            'allowed_blocks' => json_encode(['MOVE']),
+        ]);
+
+        $student = User::create([
+            'name' => 'Challenge Tester',
+            'email' => 'chal_' . uniqid() . '@codekid.test',
+            'password' => bcrypt('StrongPassphrase2026!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+        DB::table('progress')->insert([
+            'user_id' => $student->id,
+            'xp' => 0,
+            'completed_lessons' => 0,
+            'completed_challenges' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Sanctum::actingAs($student);
+
+        // Forged success=true with non-solving commands must be rejected (422) and award 0 XP
+        $forged = $this->postJson("/api/challenges/{$challenge->id}/attempts", [
+            'blocks_used' => 1,
+            'execution_steps' => 1,
+            'success' => true,
+            'score' => 100,
+            'commands' => [['type' => 'MOVE']],
+        ]);
+        $forged->assertStatus(422);
+        $this->assertEquals(0, DB::table('progress')->where('user_id', $student->id)->value('xp'));
+
+        // Valid solution succeeds and awards +50 XP once
+        $validPayload = [
+            'blocks_used' => 3,
+            'execution_steps' => 3,
+            'success' => true,
+            'score' => 100,
+            'commands' => [['type' => 'MOVE'], ['type' => 'MOVE'], ['type' => 'MOVE']],
+        ];
+        $pass1 = $this->postJson("/api/challenges/{$challenge->id}/attempts", $validPayload);
+        $pass1->assertStatus(201);
+        $this->assertEquals(50, $pass1->json('xp_awarded'));
+        $this->assertEquals(50, DB::table('progress')->where('user_id', $student->id)->value('xp'));
+
+        // Resubmitting same solved challenge must NOT award duplicate XP
+        $pass2 = $this->postJson("/api/challenges/{$challenge->id}/attempts", $validPayload);
+        $pass2->assertStatus(201);
+        $this->assertEquals(0, $pass2->json('xp_awarded'));
+        $this->assertEquals(50, DB::table('progress')->where('user_id', $student->id)->value('xp'));
+    }
+
+    /**
+     * SEC-29 — Code Games verify actual command execution server-side
+     */
+    public function test_sec_29_code_games_verify_commands_server_side(): void
+    {
+        $student = User::create([
+            'name' => 'Game Tester',
+            'email' => 'game_' . uniqid() . '@codekid.test',
+            'password' => bcrypt('StrongPassphrase2026!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+        Sanctum::actingAs($student);
+
+        // Cube Counter L1 (start 0 -> target 1): forged final_x with wrong commands must fail
+        $this->postJson('/api/code-games/cube-counter/levels/1/complete', [
+            'final_x' => 1,
+            'command_count' => 1,
+            'commands' => [['type' => 'DECREMENT']],
+        ])->assertStatus(422);
+
+        // Cube Counter L1 valid INCREMENT succeeds
+        $this->postJson('/api/code-games/cube-counter/levels/1/complete', [
+            'commands' => [['type' => 'INCREMENT']],
+        ])->assertStatus(200);
+
+        // Loop Runner L1 (3 moves east): wrong commands rejected, REPEAT(3){MOVE} accepted
+        $this->postJson('/api/code-games/loop-runner/levels/1/complete', [
+            'reached_target' => true,
+            'items_collected' => 1,
+            'commands' => [['type' => 'MOVE']],
+        ])->assertStatus(422);
+
+        $this->postJson('/api/code-games/loop-runner/levels/1/complete', [
+            'commands' => [['type' => 'REPEAT', 'times' => 3, 'body' => [['type' => 'MOVE']]]],
+        ])->assertStatus(200);
+
+        // If Gate L1 (2 moves east): forged without reaching target fails, valid succeeds
+        $this->postJson('/api/code-games/if-gate/levels/1/complete', [
+            'reached_target' => true,
+            'hit_trap' => false,
+            'commands' => [['type' => 'TURN_LEFT']],
+        ])->assertStatus(422);
+
+        $this->postJson('/api/code-games/if-gate/levels/1/complete', [
+            'commands' => [['type' => 'MOVE'], ['type' => 'MOVE']],
+        ])->assertStatus(200);
+    }
+
+    /**
+     * SEC-30 — Empty, invalid JSON, or empty-array lesson content cannot complete
+     */
+    public function test_sec_30_lesson_validation_rejects_empty_or_invalid_json_content(): void
+    {
+        $lvl = Level::create([
+            'name' => 'Kid Level 1',
+            'description' => 'First level',
+            'order' => 1,
+            'age_group' => 'kid',
+            'difficulty' => 'easy',
+        ]);
+        $student = User::create([
+            'name' => 'Lesson Validator',
+            'email' => 'lv_' . uniqid() . '@codekid.test',
+            'password' => bcrypt('StrongPassphrase2026!'),
+            'role' => 'student',
+            'age_group' => 'kid',
+        ]);
+        Sanctum::actingAs($student);
+
+        foreach (['', '{not-json', '[]'] as $badContent) {
+            $lesson = Lesson::create([
+                'level_id' => $lvl->id,
+                'title' => 'Corrupted Lesson',
+                'description' => 'Bad content',
+                'order' => 1,
+                'age_group' => 'kid',
+                'content' => $badContent,
+            ]);
+            $this->postJson("/api/lessons/{$lesson->id}/complete", [])->assertStatus(422);
+        }
+    }
 }

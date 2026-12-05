@@ -401,6 +401,7 @@ const world = ref<World>(JSON.parse(JSON.stringify(defaultWorld)))
 let engine = new ExecutionEngine(world.value)
 let runTimer: ReturnType<typeof setTimeout> | null = null
 const lastCommandsCount = ref(0)
+const lastExecutedCommands = ref<Command[]>([])
 
 const engineState = ref<ExecutionState>(JSON.parse(JSON.stringify(engine.currentState)))
 const bumpState = ref<{x: number, y: number} | null>(null)
@@ -480,6 +481,7 @@ const getCommands = (): Command[] => {
   if (editorMode.value === 'blocks') {
     const cmds = BlockParser.parseWorkspace(workspace!)
     lastCommandsCount.value = cmds.length
+    lastExecutedCommands.value = cmds
     return cmds
   } else {
     try {
@@ -497,6 +499,7 @@ const getCommands = (): Command[] => {
         return []
       }
       lastCommandsCount.value = parsed.commands.length
+      lastExecutedCommands.value = parsed.commands
       return parsed.commands
     } catch (e: any) {
       const linePrefix = e?.line ? ` (Line ${e.line})` : ''
@@ -607,7 +610,8 @@ const checkCompletion = async () => {
         execution_steps: Math.max(1, engineState.value.step),
         success: true,
         score: 100,
-        submitted_solution: editorMode.value === 'code' ? codeText.value : JSON.stringify(getCommands())
+        commands: lastExecutedCommands.value,
+        submitted_solution: editorMode.value === 'code' ? codeText.value : JSON.stringify(lastExecutedCommands.value)
       })
       if (res.data.new_achievements && res.data.new_achievements.length > 0) {
         terminalEvents.value.push({ id: 'ach', type: 'PROGRAM_COMPLETED', message: `Unlocked: ${res.data.new_achievements.map((a:any)=>a.name).join(', ')}`, timestamp: Date.now() })

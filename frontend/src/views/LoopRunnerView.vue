@@ -409,6 +409,7 @@ const checkWin = async () => {
     triggerWinEffect()
     try {
       await api.post(`/code-games/loop-runner/levels/${currentLevel.value.id}/complete`, {
+        commands: commands.value,
         command_count: getCommandCount(),
         items_collected: gameState.value.collected.length,
         required_items: currentLevel.value.requiredItems,

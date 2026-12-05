@@ -9,7 +9,7 @@ import java.io.File;
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "codekid_native_prefs";
     private static final String KEY_CLEANED_VERSION = "cleaned_webview_version";
-    private static final int CURRENT_CACHE_EPOCH = 3;
+    private static final int CURRENT_CACHE_EPOCH = 4;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

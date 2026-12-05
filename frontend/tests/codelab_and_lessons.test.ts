@@ -42,6 +42,44 @@ repeat(3) {
     expect(engine.currentState.variables.score).toBe(3);
   });
 
+  it('accurately executes += and -= variable operators (x = 5; x += 2 => 7)', () => {
+    const code = `x = 5;
+x += 2;
+`;
+    const parsed = TextParser.parse(code);
+    expect(parsed.errors).toEqual([]);
+
+    const engine = new ExecutionEngine({
+      width: 5,
+      height: 5,
+      playerStart: { x: 0, y: 0 },
+      playerStartDirection: 'EAST',
+      target: { x: -1, y: -1 },
+      obstacles: [],
+      collectibles: []
+    });
+    engine.loadProgram(parsed.commands);
+
+    let guard = 0;
+    while (engine.currentState.status !== 'SUCCESS' && engine.currentState.status !== 'ERROR' && guard < 20) {
+      engine.step();
+      guard++;
+    }
+    expect(engine.currentState.status).toBe('SUCCESS');
+    expect(engine.currentState.variables.x).toBe(7);
+
+    // Also test -=
+    const parsedSub = TextParser.parse('x = 5\nx += 2\nx -= 3\n');
+    expect(parsedSub.errors).toEqual([]);
+    engine.loadProgram(parsedSub.commands);
+    guard = 0;
+    while (engine.currentState.status !== 'SUCCESS' && engine.currentState.status !== 'ERROR' && guard < 20) {
+      engine.step();
+      guard++;
+    }
+    expect(engine.currentState.variables.x).toBe(4);
+  });
+
   it('solves Mission 10 (goal x:7, y:2) cleanly on dynamically sized grid', () => {
     const mission10 = (curriculumRaw.challenges as any[]).find(c => c.id === 10);
     expect(mission10).toBeDefined();

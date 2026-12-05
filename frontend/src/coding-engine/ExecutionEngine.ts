@@ -211,6 +211,7 @@ export class ExecutionEngine {
         } else {
           this.currentState.variables[command.variable] = 1;
         }
+        this.emitEvent('VARIABLE_CHANGED', `${command.variable} increased to ${this.currentState.variables[command.variable]}`, command.sourceLine);
         if (this.stack.length > 0) this.stack[this.stack.length - 1].pc++;
         break;
       case 'ADD_TO_VARIABLE':
@@ -219,6 +220,7 @@ export class ExecutionEngine {
         } else {
           this.currentState.variables[command.variable] = command.value;
         }
+        this.emitEvent('VARIABLE_CHANGED', `${command.variable} updated to ${this.currentState.variables[command.variable]}`, command.sourceLine);
         if (this.stack.length > 0) this.stack[this.stack.length - 1].pc++;
         break;
       case 'DECREMENT':

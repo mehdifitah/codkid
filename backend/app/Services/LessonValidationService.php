@@ -24,9 +24,9 @@ class LessonValidationService
         }
 
         $steps = json_decode($lesson->content, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($steps)) {
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($steps) || count($steps) === 0) {
             throw ValidationException::withMessages([
-                'lesson' => ['Lesson content is corrupted or contains invalid JSON structure.'],
+                'lesson' => ['Lesson content is corrupted, empty, or contains invalid JSON structure.'],
             ]);
         }
 
