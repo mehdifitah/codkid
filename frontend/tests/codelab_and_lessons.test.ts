@@ -242,4 +242,134 @@ describe('LocalBackend Journey & Demo Account Full Completion', () => {
     expect(LocalBackend.handleRequest('get', '/admin/users')?.status).toBe(403);
     expect(LocalBackend.handleRequest('get', '/admin/journeys')?.status).toBe(403);
   });
+
+  it('verifies challenges deterministically and blocks duplicate XP farming in standalone app mode', () => {
+    const loginRes = LocalBackend.handleRequest('post', '/login', {
+      email: 'student@codekid.com',
+      password: 'password123'
+    });
+    expect(loginRes?.status).toBe(200);
+    localStorage.setItem('token', loginRes!.data.token);
+
+    // 1. Spoofed success with empty/missing commands rejected
+    const spoofed = LocalBackend.handleRequest('post', '/challenges/1/attempts', {
+      blocks_used: 1,
+      execution_steps: 1,
+      success: true,
+      commands: []
+    });
+    expect(spoofed?.status).toBe(422);
+
+    // 2. Wrong commands (only 1 move, does not reach goal x=3) rejected
+    const wrong = LocalBackend.handleRequest('post', '/challenges/1/attempts', {
+      blocks_used: 1,
+      execution_steps: 1,
+      success: true,
+      commands: [{ type: 'MOVE' }]
+    });
+    expect(wrong?.status).toBe(422);
+
+    // 3. Valid Mission 1 solution accepted and awards +50 XP
+    const validCmds = [{ type: 'REPEAT', times: 3, body: [{ type: 'MOVE' }] }];
+    const first = LocalBackend.handleRequest('post', '/challenges/1/attempts', {
+      blocks_used: 2,
+      execution_steps: 3,
+      commands: validCmds
+    });
+    expect(first?.status).toBe(201);
+    expect(first?.data.xp_awarded).toBe(50);
+
+    // 4. Re-submitting same challenge awards 0 XP (no XP duplication)
+    const second = LocalBackend.handleRequest('post', '/challenges/1/attempts', {
+      blocks_used: 2,
+      execution_steps: 3,
+      commands: validCmds
+    });
+    expect(second?.status).toBe(201);
+    expect(second?.data.xp_awarded).toBe(0);
+
+    const prog = LocalBackend.handleRequest('get', '/progress');
+    expect(prog?.data.stats.xp).toBe(50);
+    expect(prog?.data.stats.completed_challenges).toBe(1);
+  });
+
+  it('verifies Code Games deterministically in standalone app mode', () => {
+    const loginRes = LocalBackend.handleRequest('post', '/login', {
+      email: 'student@codekid.com',
+      password: 'password123'
+    });
+    expect(loginRes?.status).toBe(200);
+    localStorage.setItem('token', loginRes!.data.token);
+
+    // Cube Counter Level 2 requires startX=0 -> targetX=3 (3x INCREMENT)
+    const fakeCube = LocalBackend.handleRequest('post', '/code-games/cube-counter/levels/2/complete', {
+      commands: [{ type: 'INCREMENT' }],
+      command_count: 1
+    });
+    expect(fakeCube?.status).toBe(422);
+
+    const realCube = LocalBackend.handleRequest('post', '/code-games/cube-counter/levels/2/complete', {
+      commands: [{ type: 'INCREMENT' }, { type: 'INCREMENT' }, { type: 'INCREMENT' }],
+      command_count: 1 // spoofed lower count must be ignored in favor of verified count 3
+    });
+    expect(realCube?.status).toBe(200);
+    expect(realCube?.data.verified_command_count).toBe(3);
+
+    // Loop Runner Level 1: repeat(3) { MOVE }
+    const fakeLoop = LocalBackend.handleRequest('post', '/code-games/loop-runner/levels/1/complete', {
+      commands: [{ type: 'MOVE' }]
+    });
+    expect(fakeLoop?.status).toBe(422);
+
+    const realLoop = LocalBackend.handleRequest('post', '/code-games/loop-runner/levels/1/complete', {
+      commands: [{ type: 'REPEAT', times: 3, body: [{ type: 'MOVE' }] }]
+    });
+    expect(realLoop?.status).toBe(200);
+
+    // If Gate Level 1: 2x MOVE
+    const realGate = LocalBackend.handleRequest('post', '/code-games/if-gate/levels/1/complete', {
+      commands: [{ type: 'MOVE' }, { type: 'MOVE' }]
+    });
+    expect(realGate?.status).toBe(200);
+  });
+
+  it('validates lesson completion payloads and prevents duplicate XP in standalone app mode', () => {
+    const loginRes = LocalBackend.handleRequest('post', '/login', {
+      email: 'student@codekid.com',
+      password: 'password123'
+    });
+    expect(loginRes?.status).toBe(200);
+    localStorage.setItem('token', loginRes!.data.token);
+
+    const firstLevel = (curriculumRaw.levels as any[]).find(l => l.age_group === 'kid');
+    const firstLesson = firstLevel.lessons[0];
+    const steps = JSON.parse(firstLesson.content);
+    const thinkStep = steps.find((s: any) => s.interactiveType === 'think');
+    const tryStep = steps.find((s: any) => s.interactiveType === 'try' || s.interactiveType === 'blocks_to_code');
+
+    // Reject empty/unanswered completion payload
+    const badLesson = LocalBackend.handleRequest('post', `/lessons/${firstLesson.id}/complete`, {});
+    if (thinkStep || tryStep) {
+      expect(badLesson?.status).toBe(422);
+    }
+
+    // Solve cleanly using valid think answer + valid try commands (move forward to target)
+    const targetX = tryStep?.world?.target?.x ?? 2;
+    const startX = tryStep?.world?.playerStart?.x ?? 0;
+    const moves = Array.from({ length: Math.max(1, targetX - startX) }, () => ({ type: 'MOVE' }));
+    const goodLesson = LocalBackend.handleRequest('post', `/lessons/${firstLesson.id}/complete`, {
+      think_answer: thinkStep?.correct ?? 0,
+      try_commands: moves
+    });
+    expect(goodLesson?.status).toBe(200);
+    expect(goodLesson?.data.xp_awarded).toBe(20);
+
+    // Repeat completion awards 0 XP
+    const repeatLesson = LocalBackend.handleRequest('post', `/lessons/${firstLesson.id}/complete`, {
+      think_answer: thinkStep?.correct ?? 0,
+      try_commands: moves
+    });
+    expect(repeatLesson?.status).toBe(200);
+    expect(repeatLesson?.data.xp_awarded).toBe(0);
+  });
 });

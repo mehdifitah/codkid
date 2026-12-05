@@ -1,4 +1,308 @@
 import curriculumRaw from './curriculumData.json'
+import { ExecutionEngine } from '../coding-engine/ExecutionEngine'
+import type { Command, World } from '../coding-engine/types'
+
+const MISSION_OBSTACLES: Record<number, Array<{ x: number; y: number }>> = {
+  1: [{ x: 0, y: 1 }, { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+  2: [{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 3, y: 0 }, { x: 3, y: 1 }],
+  3: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 2, y: 2 }],
+  4: [{ x: 1, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 2 }, { x: 3, y: 2 }],
+  5: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }],
+  6: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 3 }],
+  7: [{ x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 3 }],
+  8: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 2 }, { x: 1, y: 3 }],
+  9: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 2 }],
+  10: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }, { x: 6, y: 1 }],
+  11: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 1, y: 4 }],
+  12: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 5, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }, { x: 1, y: 4 }],
+}
+
+function countNestedCommands(commands: any[]): number {
+  let count = 0
+  for (const cmd of commands) {
+    if (!cmd || typeof cmd !== 'object') continue
+    count++
+    if (Array.isArray(cmd.body) && cmd.body.length > 0) {
+      count += countNestedCommands(cmd.body)
+    }
+    if (Array.isArray(cmd.elseBody) && cmd.elseBody.length > 0) {
+      count += countNestedCommands(cmd.elseBody)
+    }
+  }
+  return Math.max(1, count)
+}
+
+function buildAuthoritativeChallengeWorld(challenge: any): World {
+  let init: any = {}
+  let goal: any = {}
+  try {
+    init = typeof challenge.initial_world === 'string' ? JSON.parse(challenge.initial_world) : (challenge.initial_world || {})
+  } catch { init = {} }
+  try {
+    goal = typeof challenge.goal === 'string' ? JSON.parse(challenge.goal) : (challenge.goal || {})
+  } catch { goal = {} }
+
+  const startX = Number(init.x ?? 0)
+  const startY = Number(init.y ?? 0)
+  const startDir = String(init.dir ?? init.playerStartDirection ?? 'EAST').toUpperCase() as World['playerStartDirection']
+  const targetX = Number(goal.x ?? 3)
+  const targetY = Number(goal.y ?? 0)
+
+  const width = Math.max(Number(init.width ?? 6), startX + 2, targetX + 1)
+  const height = Math.max(Number(init.height ?? 5), startY + 2, targetY + 1)
+
+  const rawObstacles: Array<{ x: number; y: number }> = Array.isArray(init.obstacles)
+    ? init.obstacles
+    : (MISSION_OBSTACLES[Number(challenge.id)] || [])
+
+  const obstacles = rawObstacles.filter((o) => {
+    const ox = Number(o?.x ?? -1)
+    const oy = Number(o?.y ?? -1)
+    return ox >= 0 && ox < width && oy >= 0 && oy < height &&
+      !(ox === startX && oy === startY) &&
+      !(ox === targetX && oy === targetY)
+  })
+
+  return {
+    width,
+    height,
+    playerStart: { x: startX, y: startY },
+    playerStartDirection: startDir,
+    target: { x: targetX, y: targetY },
+    obstacles,
+    collectibles: []
+  }
+}
+
+function simulateWorldCommands(world: World, commands: Command[]): { success: boolean; error?: string } {
+  const safeWorld: World = JSON.parse(JSON.stringify({
+    width: world.width ?? 6,
+    height: world.height ?? 5,
+    playerStart: world.playerStart ?? { x: 0, y: 0 },
+    playerStartDirection: world.playerStartDirection ?? 'EAST',
+    target: world.target ?? { x: -1, y: -1 },
+    obstacles: Array.isArray(world.obstacles) ? world.obstacles : [],
+    collectibles: Array.isArray(world.collectibles) ? world.collectibles : []
+  }))
+  const engine = new ExecutionEngine(safeWorld)
+  engine.loadProgram(commands)
+
+  let guard = 0
+  while (
+    engine.currentState.status !== 'SUCCESS' &&
+    engine.currentState.status !== 'ERROR' &&
+    engine.currentState.status !== 'FAILED' &&
+    guard < engine.maxSteps + 10
+  ) {
+    const res = engine.step()
+    guard++
+    if (!res && engine.currentState.status !== 'RUNNING') break
+  }
+
+  if (engine.currentState.status === 'SUCCESS') {
+    return { success: true }
+  }
+  return {
+    success: false,
+    error: engine.currentState.errorMessage || engine.currentState.friendlyError || 'Program finished without reaching the goal.'
+  }
+}
+
+function simulateCubeCounter(levelId: number, commands: any[]): { success: boolean; command_count?: number; error?: string } {
+  const levels: Record<number, { startX: number; targetX: number; minX: number; maxX: number }> = {
+    1: { startX: 0, targetX: 1, minX: -2, maxX: 5 },
+    2: { startX: 0, targetX: 3, minX: -2, maxX: 5 },
+    3: { startX: 3, targetX: 1, minX: -2, maxX: 5 },
+    4: { startX: 1, targetX: 4, minX: -2, maxX: 5 },
+    5: { startX: 2, targetX: 0, minX: -2, maxX: 5 },
+  }
+  const lvl = levels[levelId]
+  if (!lvl) return { success: false, error: 'Invalid Cube Counter level.' }
+
+  let x = lvl.startX
+  let count = 0
+  for (const cmd of commands) {
+    if (!cmd || typeof cmd !== 'object') continue
+    const type = String(cmd.type || '').toUpperCase()
+    count++
+    if (count > 100) return { success: false, error: 'Too many commands submitted.' }
+    if (type === 'INCREMENT') x++
+    else if (type === 'DECREMENT') x--
+    else return { success: false, error: `Unsupported Cube Counter command '${type}'.` }
+    if (x < lvl.minX || x > lvl.maxX) return { success: false, error: `Cube moved out of bounds at x=${x}.` }
+  }
+  if (x !== lvl.targetX) {
+    return { success: false, error: `Cube finished at x=${x}, expected target x=${lvl.targetX}.` }
+  }
+  return { success: true, command_count: Math.max(1, count) }
+}
+
+function simulateLoopRunner(levelId: number, commands: any[]): { success: boolean; command_count?: number; error?: string } {
+  const levels: Record<number, { w: number; h: number; sx: number; sy: number; dir: string; tx: number; ty: number; items: number[][]; req: number; max: number | null }> = {
+    1: { w: 5, h: 1, sx: 0, sy: 0, dir: 'RIGHT', tx: 3, ty: 0, items: [[3, 0]], req: 1, max: 2 },
+    2: { w: 6, h: 1, sx: 0, sy: 0, dir: 'RIGHT', tx: 5, ty: 0, items: [[1, 0], [3, 0], [5, 0]], req: 3, max: null },
+    3: { w: 4, h: 4, sx: 0, sy: 0, dir: 'RIGHT', tx: 3, ty: 3, items: [[3, 0], [3, 3]], req: 2, max: null },
+    4: { w: 5, h: 5, sx: 0, sy: 0, dir: 'RIGHT', tx: 0, ty: 0, items: [[4, 0], [4, 4], [0, 4]], req: 3, max: null },
+    5: { w: 6, h: 6, sx: 1, sy: 1, dir: 'RIGHT', tx: 1, ty: 1, items: [[4, 1], [4, 4], [1, 4]], req: 3, max: 4 },
+  }
+  const lvl = levels[levelId]
+  if (!lvl) return { success: false, error: 'Invalid Loop Runner level.' }
+
+  const cmdCount = countNestedCommands(commands)
+  if (lvl.max !== null && cmdCount > lvl.max) {
+    return { success: false, error: `Used ${cmdCount} commands, exceeding limit of ${lvl.max}.` }
+  }
+
+  let x = lvl.sx
+  let y = lvl.sy
+  const dirs = ['UP', 'RIGHT', 'DOWN', 'LEFT']
+  let dirIdx = dirs.indexOf(lvl.dir)
+  const collected = new Set<string>()
+  let steps = 0
+  let err: string | null = null
+
+  const exec = (list: any[]) => {
+    for (const cmd of list) {
+      if (err !== null || !cmd || typeof cmd !== 'object') return
+      const type = String(cmd.type || '').toUpperCase()
+      if (type === 'REPEAT') {
+        const times = Number(cmd.times ?? 0)
+        if (!Number.isFinite(times) || times < 0 || times > 50) {
+          err = 'Invalid repeat count.'
+          return
+        }
+        const body = Array.isArray(cmd.body) ? cmd.body : []
+        for (let i = 0; i < times; i++) {
+          exec(body)
+          if (err !== null) return
+        }
+        continue
+      }
+
+      steps++
+      if (steps > 300) {
+        err = 'Execution exceeded maximum step limit.'
+        return
+      }
+
+      if (type === 'TURN_LEFT') dirIdx = (dirIdx + 3) % 4
+      else if (type === 'TURN_RIGHT') dirIdx = (dirIdx + 1) % 4
+      else if (type === 'MOVE') {
+        const d = dirs[dirIdx]
+        const nx = x + (d === 'RIGHT' ? 1 : (d === 'LEFT' ? -1 : 0))
+        const ny = y + (d === 'DOWN' ? 1 : (d === 'UP' ? -1 : 0))
+        if (nx < 0 || nx >= lvl.w || ny < 0 || ny >= lvl.h) {
+          err = `Moved out of bounds at (${nx}, ${ny}).`
+          return
+        }
+        x = nx
+        y = ny
+        for (const item of lvl.items) {
+          if (item[0] === x && item[1] === y) collected.add(`${x},${y}`)
+        }
+      } else {
+        err = `Unsupported Loop Runner command '${type}'.`
+        return
+      }
+    }
+  }
+
+  exec(commands)
+  if (err !== null) return { success: false, error: err }
+  if (collected.size < lvl.req) return { success: false, error: 'Not all required items were collected.' }
+  if (x !== lvl.tx || y !== lvl.ty) return { success: false, error: `Runner stopped at (${x}, ${y}), expected (${lvl.tx}, ${lvl.ty}).` }
+  return { success: true, command_count: cmdCount }
+}
+
+function simulateIfGate(levelId: number, commands: any[]): { success: boolean; command_count?: number; error?: string } {
+  const levels: Record<number, { w: number; h: number; sx: number; sy: number; dir: string; tx: number; ty: number; gates: Array<[number, number, boolean]>; traps: number[][]; max: number | null }> = {
+    1: { w: 3, h: 1, sx: 0, sy: 0, dir: 'RIGHT', tx: 2, ty: 0, gates: [], traps: [], max: 3 },
+    2: { w: 4, h: 1, sx: 0, sy: 0, dir: 'RIGHT', tx: 3, ty: 0, gates: [[1, 0, true]], traps: [], max: null },
+    3: { w: 3, h: 3, sx: 0, sy: 0, dir: 'RIGHT', tx: 0, ty: 2, gates: [], traps: [[2, 0]], max: null },
+    4: { w: 4, h: 4, sx: 0, sy: 0, dir: 'RIGHT', tx: 3, ty: 3, gates: [[2, 0, false]], traps: [[1, 3]], max: null },
+    5: { w: 5, h: 5, sx: 0, sy: 0, dir: 'RIGHT', tx: 4, ty: 4, gates: [[2, 0, true], [0, 2, false]], traps: [[4, 0], [2, 2]], max: null },
+  }
+  const lvl = levels[levelId]
+  if (!lvl) return { success: false, error: 'Invalid If Gate level.' }
+
+  const cmdCount = countNestedCommands(commands)
+  if (lvl.max !== null && cmdCount > lvl.max) {
+    return { success: false, error: `Used ${cmdCount} commands, exceeding limit of ${lvl.max}.` }
+  }
+
+  let x = lvl.sx
+  let y = lvl.sy
+  const dirs = ['UP', 'RIGHT', 'DOWN', 'LEFT']
+  let dirIdx = dirs.indexOf(lvl.dir)
+  let steps = 0
+  let err: string | null = null
+
+  const nextOf = (cx: number, cy: number, dIdx: number): [number, number] => {
+    const d = dirs[dIdx]
+    return [
+      cx + (d === 'RIGHT' ? 1 : (d === 'LEFT' ? -1 : 0)),
+      cy + (d === 'DOWN' ? 1 : (d === 'UP' ? -1 : 0))
+    ]
+  }
+
+  const execBasic = (type: string) => {
+    steps++
+    if (steps > 200) {
+      err = 'Execution exceeded maximum step limit.'
+      return
+    }
+    if (type === 'TURN_LEFT') dirIdx = (dirIdx + 3) % 4
+    else if (type === 'TURN_RIGHT') dirIdx = (dirIdx + 1) % 4
+    else if (type === 'MOVE') {
+      const [nx, ny] = nextOf(x, y, dirIdx)
+      if (nx < 0 || nx >= lvl.w || ny < 0 || ny >= lvl.h) {
+        err = `Moved out of bounds at (${nx}, ${ny}).`
+        return
+      }
+      x = nx
+      y = ny
+      if (lvl.traps.some(t => t[0] === x && t[1] === y)) {
+        err = `Triggered a trap at (${x}, ${y}).`
+        return
+      }
+      if (lvl.gates.some(g => g[0] === x && g[1] === y && !g[2])) {
+        err = `Hit a closed gate at (${x}, ${y}).`
+        return
+      }
+    } else {
+      err = `Unsupported If Gate command '${type}'.`
+    }
+  }
+
+  for (const cmd of commands) {
+    if (err !== null || !cmd || typeof cmd !== 'object') break
+    const type = String(cmd.type || '').toUpperCase()
+    if (type === 'IF_CLEAR' || type === 'IF_GATE_OPEN') {
+      const [nx, ny] = nextOf(x, y, dirIdx)
+      const inBounds = nx >= 0 && nx < lvl.w && ny >= 0 && ny < lvl.h
+      let cond = false
+      if (type === 'IF_CLEAR') {
+        const isTrap = lvl.traps.some(t => t[0] === nx && t[1] === ny)
+        const isClosedGate = lvl.gates.some(g => g[0] === nx && g[1] === ny && !g[2])
+        cond = inBounds && !isTrap && !isClosedGate
+      } else {
+        cond = lvl.gates.some(g => g[0] === nx && g[1] === ny && g[2])
+      }
+      if (cond && Array.isArray(cmd.body)) {
+        for (const child of cmd.body) {
+          if (err !== null || !child || typeof child !== 'object') break
+          execBasic(String(child.type || '').toUpperCase())
+        }
+      }
+    } else {
+      execBasic(type)
+    }
+  }
+
+  if (err !== null) return { success: false, error: err }
+  if (x !== lvl.tx || y !== lvl.ty) return { success: false, error: `Character stopped at (${x}, ${y}), expected (${lvl.tx}, ${lvl.ty}).` }
+  return { success: true, command_count: cmdCount }
+}
 
 export interface LocalUser {
   id: number
@@ -108,7 +412,8 @@ const buildDemoProgress = () => {
   const kidLevels = (curriculumRaw.levels as any[]).filter(l => l.age_group === 'kid')
   const allLevelIds = kidLevels.map(l => l.id)
   const allLessonIds = kidLevels.flatMap(l => (l.lessons || []).map((ls: any) => ls.id))
-  const totalChallenges = (curriculumRaw.challenges as any[]).length
+  const allChallengeIds = (curriculumRaw.challenges as any[]).map(c => c.id)
+  const totalChallenges = allChallengeIds.length
   const completedAt = new Date().toISOString()
 
   return {
@@ -117,6 +422,7 @@ const buildDemoProgress = () => {
     completed_lessons: allLessonIds.length,
     completed_challenges: totalChallenges,
     completed_lesson_ids: allLessonIds,
+    completed_challenge_ids: allChallengeIds,
     completed_level_ids: allLevelIds,
     journey_completed: true,
     journey_completed_at: completedAt
@@ -146,6 +452,7 @@ const buildDefaultProgress = (user: Omit<LocalUser, 'passwordHash'>) => {
     completed_lessons: 0,
     completed_challenges: 0,
     completed_lesson_ids: [] as number[],
+    completed_challenge_ids: [] as number[],
     completed_level_ids: [] as number[],
     journey_completed: false,
     journey_completed_at: null as string | null
@@ -618,17 +925,75 @@ export class LocalBackend {
       return { status: 200, data: (curriculumRaw.levels[0] as any).lessons[0] }
     }
 
-    // 11. Complete Lesson: /lessons/:id/complete
+    // 11. Complete Lesson: /lessons/:id/complete (deterministic validation matching LessonValidationService)
     const lessonCompleteMatch = cleanUrl.match(/^\/lessons\/(\d+)\/complete$/)
     if (lessonCompleteMatch && method.toLowerCase() === 'post') {
       const user = activeUser!
       const id = Number(lessonCompleteMatch[1])
-      const prog = this.getUserProgress(user)
 
+      let targetLesson: any = null
+      for (const lvl of curriculumRaw.levels as any[]) {
+        const found = (lvl.lessons || []).find((l: any) => l.id === id)
+        if (found) {
+          targetLesson = found
+          break
+        }
+      }
+      if (!targetLesson) {
+        return { status: 404, data: { message: 'Lesson not found.' } }
+      }
+
+      if (!targetLesson.content || (typeof targetLesson.content === 'string' && targetLesson.content.trim() === '')) {
+        return { status: 422, data: { message: 'Lesson content is empty or unconfigured. Cannot register completion on an empty lesson.' } }
+      }
+
+      let steps: any[] = []
+      try {
+        steps = typeof targetLesson.content === 'string' ? JSON.parse(targetLesson.content) : targetLesson.content
+      } catch {
+        return { status: 422, data: { message: 'Lesson content is corrupted, empty, or contains invalid JSON structure.' } }
+      }
+      if (!Array.isArray(steps) || steps.length === 0) {
+        return { status: 422, data: { message: 'Lesson content is corrupted, empty, or contains invalid JSON structure.' } }
+      }
+
+      const thinkStep = steps.find((s: any) => s?.interactiveType === 'think')
+      const tryStep = steps.find((s: any) => s?.interactiveType === 'try' || s?.interactiveType === 'blocks_to_code')
+
+      if (thinkStep) {
+        const submittedAnswer = data?.think_answer ?? data?.think_solution
+        if (submittedAnswer === undefined || submittedAnswer === null) {
+          return { status: 422, data: { message: 'Missing answer for the interactive quiz step.' } }
+        }
+        if (thinkStep.correct !== undefined && thinkStep.correct !== null && Number(submittedAnswer) !== Number(thinkStep.correct)) {
+          return { status: 422, data: { message: 'The submitted quiz answer is incorrect.' } }
+        }
+      }
+
+      if (tryStep) {
+        let commands = data?.try_commands ?? data?.commands ?? data?.solution ?? null
+        if (typeof commands === 'string') {
+          try { commands = JSON.parse(commands) } catch { commands = null }
+        }
+        if (!Array.isArray(commands) || commands.length === 0) {
+          return { status: 422, data: { message: 'A valid sequence of commands is required to complete the coding activity.' } }
+        }
+        if (!tryStep.world) {
+          return { status: 422, data: { message: 'Lesson world is not properly configured.' } }
+        }
+        const sim = simulateWorldCommands(tryStep.world, commands)
+        if (!sim.success) {
+          return { status: 422, data: { message: sim.error || 'Submitted solution did not solve the lesson activity.' } }
+        }
+      }
+
+      const prog = this.getUserProgress(user)
+      let xpAwarded = 0
       if (!prog.completed_lesson_ids.includes(id)) {
         prog.completed_lesson_ids.push(id)
         prog.completed_lessons = prog.completed_lesson_ids.length
         prog.xp = (prog.xp || 0) + 20
+        xpAwarded = 20
       }
 
       const userLevels = (curriculumRaw.levels as any[]).filter(l => l.age_group === user.age_group)
@@ -645,8 +1010,8 @@ export class LocalBackend {
         status: 200,
         data: {
           valid: true,
-          message: 'Lesson completed successfully! +20 XP awarded.',
-          xp_awarded: 20,
+          message: xpAwarded > 0 ? 'Lesson completed successfully! +20 XP awarded.' : 'Lesson already completed.',
+          xp_awarded: xpAwarded,
           next_lesson_id: id + 1
         }
       }
@@ -759,23 +1124,47 @@ export class LocalBackend {
       }
     }
 
-    // 16. Code Games Complete
+    // 16. Code Games Complete (deterministic simulation matching CodeGameController)
     const gameCompleteMatch = cleanUrl.match(/^\/code-games\/([^/]+)\/levels\/(\d+)\/complete$/)
     if (gameCompleteMatch && method.toLowerCase() === 'post') {
       const user = activeUser!
       const gameKey = gameCompleteMatch[1]
       const lvlId = Number(gameCompleteMatch[2])
+
+      if (!Number.isInteger(lvlId) || lvlId < 1 || lvlId > 5) {
+        return { status: 400, data: { error: 'Invalid level identifier.' } }
+      }
+
+      const commands = data?.commands
+      if (!Array.isArray(commands) || commands.length === 0) {
+        return { status: 422, data: { error: 'A non-empty commands array is required to verify this level.' } }
+      }
+
+      let sim: { success: boolean; command_count?: number; error?: string }
+      if (gameKey === 'cube-counter') {
+        sim = simulateCubeCounter(lvlId, commands)
+      } else if (gameKey === 'loop-runner') {
+        sim = simulateLoopRunner(lvlId, commands)
+      } else if (gameKey === 'if-gate') {
+        sim = simulateIfGate(lvlId, commands)
+      } else {
+        return { status: 400, data: { error: 'Unknown game key specified.' } }
+      }
+
+      if (!sim.success) {
+        return { status: 422, data: { error: sim.error || 'Level solution failed verification.' } }
+      }
+
+      const verifiedCount = sim.command_count || 1
       const gameData = this.getUserGameData(user, gameKey)
       if (!gameData.completed_levels.includes(lvlId)) {
         gameData.completed_levels.push(lvlId)
       }
-      if (data?.command_count) {
-        const prev = gameData.best_scores?.[lvlId]
-        gameData.best_scores = gameData.best_scores || {}
-        gameData.best_scores[lvlId] = prev ? Math.min(prev, Number(data.command_count)) : Number(data.command_count)
-      }
+      const prev = gameData.best_scores?.[lvlId]
+      gameData.best_scores = gameData.best_scores || {}
+      gameData.best_scores[lvlId] = prev ? Math.min(prev, verifiedCount) : verifiedCount
       this.setItem(this.getUserKey(user.id, `game_${gameKey}`), gameData)
-      return { status: 200, data: { success: true, message: 'Game level recorded' } }
+      return { status: 200, data: { success: true, verified_command_count: verifiedCount, message: 'Game level verified and recorded' } }
     }
 
     // 17. Certificates: /certificates/my-certificate, /certificates/claim, verify, download
@@ -820,21 +1209,76 @@ export class LocalBackend {
       return { status: 503, data: { message: 'PDF download requires an active server connection. Use Print instead in standalone mode.' } }
     }
 
-    // 18. Challenge Attempts: /challenges/:id/attempts
+    // 18. Challenge Attempts: /challenges/:id/attempts (deterministic simulation + duplicate XP protection matching ChallengeController)
     const challengeAttemptMatch = cleanUrl.match(/^\/challenges\/(\d+)\/attempts$/)
     if (challengeAttemptMatch && method.toLowerCase() === 'post') {
       const user = activeUser!
+      const challengeId = Number(challengeAttemptMatch[1])
+      const challenge = (curriculumRaw.challenges as any[]).find(c => c.id === challengeId)
+      if (!challenge) {
+        return { status: 404, data: { message: 'Challenge not found.' } }
+      }
+
+      let commands: any = data?.commands
+      if (!Array.isArray(commands) && typeof data?.submitted_solution === 'string') {
+        try {
+          const parsed = JSON.parse(data.submitted_solution)
+          if (Array.isArray(parsed)) commands = parsed
+        } catch {
+          commands = null
+        }
+      }
+      if (!Array.isArray(commands) || commands.length === 0) {
+        return {
+          status: 422,
+          data: { message: 'A valid executable command sequence is required to verify this challenge.' }
+        }
+      }
+
+      const world = buildAuthoritativeChallengeWorld(challenge)
+      const sim = simulateWorldCommands(world, commands)
+      const effectiveBlocks = Math.max(Number(data?.blocks_used || 0), countNestedCommands(commands))
+      const exceededLimit = Boolean(challenge.max_blocks && effectiveBlocks > Number(challenge.max_blocks))
+      const isSuccess = sim.success && !exceededLimit
+
+      if (!isSuccess) {
+        return {
+          status: 422,
+          data: {
+            success: false,
+            passed: false,
+            xp_awarded: 0,
+            message: exceededLimit
+              ? `Solution used ${effectiveBlocks} blocks, exceeding limit of ${challenge.max_blocks}.`
+              : (sim.error || 'Submitted solution did not satisfy challenge constraints.')
+          }
+        }
+      }
+
       const prog = this.getUserProgress(user)
-      prog.xp = (prog.xp || 0) + 50
-      prog.completed_challenges = Math.min((curriculumRaw.challenges as any[]).length, (prog.completed_challenges || 0) + 1)
-      this.setItem(this.getUserKey(user.id, 'progress'), prog)
+      if (!Array.isArray(prog.completed_challenge_ids)) {
+        prog.completed_challenge_ids = []
+      }
+
+      let xpAwarded = 0
+      if (!prog.completed_challenge_ids.includes(challengeId)) {
+        prog.completed_challenge_ids.push(challengeId)
+        prog.xp = (prog.xp || 0) + 50
+        prog.completed_challenges = Math.min((curriculumRaw.challenges as any[]).length, prog.completed_challenge_ids.length)
+        xpAwarded = 50
+        this.setItem(this.getUserKey(user.id, 'progress'), prog)
+      }
+
       return {
-        status: 200,
+        status: 201,
         data: {
           success: true,
-          message: 'Challenge completed! +50 XP awarded.',
-          xp_awarded: 50,
-          passed: true
+          passed: true,
+          score: 100,
+          blocks_used: effectiveBlocks,
+          xp_awarded: xpAwarded,
+          new_achievements: [],
+          message: xpAwarded > 0 ? 'Challenge completed! +50 XP awarded.' : 'Challenge verified (already completed previously; no duplicate XP).'
         }
       }
     }
